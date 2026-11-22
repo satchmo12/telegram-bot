@@ -1,4 +1,6 @@
 import asyncio
+import csv
+import io
 import html
 import json
 import os
@@ -33,6 +35,11 @@ from game.points_lottery_core import (
 from group.points_rules import (
     CHECKIN_POINTS_AMOUNT_MAX,
     CHECKIN_POINTS_AMOUNT_MIN,
+    POINTS_DROP_AMOUNT_MAX,
+    POINTS_DROP_AMOUNT_MIN,
+    POINTS_DROP_FIXED_ITEMS_MAX,
+    POINTS_DROP_PROBABILITY_MAX,
+    POINTS_DROP_PROBABILITY_MIN,
     INVITE_POINTS_AMOUNT_MAX,
     INVITE_POINTS_AMOUNT_MIN,
     INVITE_POINTS_DAILY_LIMIT_MAX,
@@ -45,6 +52,7 @@ from group.points_rules import (
     TALK_POINTS_MIN_LENGTH_MIN,
     get_checkin_points_config,
     get_invite_points_config,
+    get_points_drop_config,
     get_talk_points_config,
 )
 from group.ai_group_reply import (
@@ -72,7 +80,8 @@ from group.talk_lottery_settings import (
     open_settings_panel as _open_talk_lottery_settings_panel,
 )
 from game.talk_lottery_core import list_prizes as list_talk_lottery_prizes
-from info.economy import clean_point
+from info.economy import clean_point, change_points, get_all_users
+from info.storage import group_info_exists, load_group_info
 from admin_permissions import has_admin_permission
 
 from utils import (
@@ -150,6 +159,7 @@ LOTTERY_TOGGLE_FIELDS = [
     ("talk_points_enabled", "发言积分"),
     ("checkin_points_enabled", "签到积分"),
     ("invite_points_enabled", "邀请积分"),
+    ("points_drop_enabled", "积分掉落"),
     ("invite_username_enabled", "无用户名不加积分"),
 ]
 
@@ -772,9 +782,16 @@ def _build_points_rules_text(chat_id: str, cfg: dict) -> str:
     talk_points = get_talk_points_config(cfg)
     checkin_points = get_checkin_points_config(cfg)
     invite_points = get_invite_points_config(cfg)
+    points_drop = get_points_drop_config(cfg)
+    drop_detail = (
+        f"随机 {points_drop['min_amount']}-{points_drop['max_amount']} 分"
+        if points_drop["mode"] == "random"
+        else f"固定 {len(points_drop['fixed_drops'])} 项"
+    )
     return "\n".join([
         "🪙 积分规则",
         f"发言积分：{_toggle_text(bool(cfg.get('talk_points_enabled', False)))} ｜每次 {talk_points['amount']} 分，每日上限 {talk_points['daily_limit']} 分",
+        f"积分掉落：{_toggle_text(points_drop['enabled'])} ｜触发 {points_drop['probability']}%，{drop_detail}",
         f"签到积分：{_toggle_text(bool(cfg.get('checkin_points_enabled', True)))} ｜每次 {checkin_points['amount']} 分",
         f"邀请积分：{_toggle_text(bool(cfg.get('invite_points_enabled', False)))} ｜每人 {invite_points['amount']} 分，每日上限 {invite_points['daily_limit']} 分",
         f"邀请需用户名：{_toggle_text(bool(cfg.get('invite_username_enabled', False)))}",
@@ -782,6 +799,99 @@ def _build_points_rules_text(chat_id: str, cfg: dict) -> str:
         f"积分自定义头衔：{'✅ 开启' if bool(cfg.get(POINTS_TITLES_ENABLED_KEY, False)) else '🚫 关闭'}"
         f"（{len(normalize_title_levels(cfg))} 个等级）",
     ])
+
+
+def _build_points_drop_text(chat_id: str, cfg: dict) -> str:
+    settings = get_points_drop_config(cfg)
+    status = _toggle_text(settings["enabled"])
+    lines = [
+        "🎁 积分掉落",
+        f"开关：{status}",
+        f"每条正常发言触发概率：{settings['probability']}%",
+        f"掉落模式：{'🎲 随机掉落' if settings['mode'] == 'random' else '📌 固定掉落'}",
+    ]
+    if settings["mode"] == "random":
+        lines.append(
+            f"随机掉落区间：{settings['min_amount']} - {settings['max_amount']} 分"
+        )
+    else:
+        fixed_drops = settings["fixed_drops"]
+        if fixed_drops:
+            lines.append("固定掉落值（命中掉落后按以下概率选择）：")
+            lines.extend(
+                f"{index}. {item['amount']} 分 ｜ {item['probability']}%"
+                for index, item in enumerate(fixed_drops, start=1)
+            )
+        else:
+            lines.append("固定掉落值：暂未添加")
+        total = settings["fixed_probability_total"]
+        suffix = "✅ 可生效" if total == 100 and fixed_drops else "⚠️ 需合计 100% 才会掉落"
+        lines.append(f"固定值概率合计：{total}% ｜{suffix}")
+    return "\n".join(lines)
+
+
+def _build_points_drop_keyboard(chat_id: str, cfg: dict) -> InlineKeyboardMarkup:
+    settings = get_points_drop_config(cfg)
+    mode = settings["mode"]
+    rows = [
+        [InlineKeyboardButton(
+            f"{'✅' if settings['enabled'] else '🚫'} 积分掉落开关",
+            callback_data=f"{CALLBACK_PREFIX}:toggle:{chat_id}:points_drop_enabled:points_drop",
+        )],
+        [InlineKeyboardButton(
+            f"🎯 设置掉落概率（当前 {settings['probability']}%）",
+            callback_data=f"{CALLBACK_PREFIX}:points_drop_probability:{chat_id}",
+        )],
+        [
+            InlineKeyboardButton(
+                f"{'✅ ' if mode == 'random' else ''}🎲 随机掉落",
+                callback_data=f"{CALLBACK_PREFIX}:points_drop_mode:{chat_id}:random",
+            ),
+            InlineKeyboardButton(
+                f"{'✅ ' if mode == 'fixed' else ''}📌 固定掉落",
+                callback_data=f"{CALLBACK_PREFIX}:points_drop_mode:{chat_id}:fixed",
+            ),
+        ],
+    ]
+    if mode == "random":
+        rows.append([InlineKeyboardButton(
+            f"🎲 设置掉落区间（当前 {settings['min_amount']}-{settings['max_amount']} 分）",
+            callback_data=f"{CALLBACK_PREFIX}:points_drop_range:{chat_id}",
+        )])
+    else:
+        rows.append([InlineKeyboardButton(
+            "➕ 添加固定掉落值",
+            callback_data=f"{CALLBACK_PREFIX}:points_drop_add:{chat_id}",
+        )])
+        for index, item in enumerate(settings["fixed_drops"]):
+            rows.append([InlineKeyboardButton(
+                f"🗑 删除：{item['amount']} 分 / {item['probability']}%",
+                callback_data=f"{CALLBACK_PREFIX}:points_drop_delete:{chat_id}:{index}",
+            )])
+    rows.append([InlineKeyboardButton(
+        "⬅️ 返回积分规则",
+        callback_data=f"{CALLBACK_PREFIX}:points_rules_menu:{chat_id}",
+    )])
+    return InlineKeyboardMarkup(rows)
+
+
+async def _open_points_drop_panel(
+    query, context: ContextTypes.DEFAULT_TYPE, chat_id_str: str, user_id: int
+):
+    chat_id = _parse_chat_id(chat_id_str)
+    if chat_id is None:
+        return await query.answer("群ID无效。", show_alert=True)
+    if not await _can_manage_group(context, user_id, chat_id):
+        return await query.answer("你不是该群管理员，无法修改。", show_alert=True)
+    if not await _is_bot_group_admin(context, chat_id):
+        return await query.answer("机器人不是该群管理员，无法配置积分掉落。", show_alert=True)
+    cfg = get_group_whitelist(context).get(chat_id_str, {})
+    if not isinstance(cfg, dict):
+        cfg = {}
+    return await query.edit_message_text(
+        _build_points_drop_text(chat_id_str, cfg),
+        reply_markup=_build_points_drop_keyboard(chat_id_str, cfg),
+    )
 
 
 def _build_points_rules_keyboard(chat_id: str, cfg: dict) -> InlineKeyboardMarkup:
@@ -800,7 +910,11 @@ def _build_points_rules_keyboard(chat_id: str, cfg: dict) -> InlineKeyboardMarku
             InlineKeyboardButton("👥 邀请积分规则", callback_data=f"{CALLBACK_PREFIX}:invite_points:{chat_id}"),
             InlineKeyboardButton("🪙 积分别名", callback_data=f"{CALLBACK_PREFIX}:points_alias:{chat_id}"),
         ],
+        [InlineKeyboardButton("🎁 积分掉落设置", callback_data=f"{CALLBACK_PREFIX}:points_drop_menu:{chat_id}")],
         [InlineKeyboardButton("🏷 积分自定义头衔", callback_data=f"{CALLBACK_PREFIX}:points_titles:{chat_id}")],
+        [InlineKeyboardButton("📥 从群文件导入", callback_data=f"{CALLBACK_PREFIX}:points_import_group:{chat_id}"),
+         InlineKeyboardButton("📄 上传CSV导入", callback_data=f"{CALLBACK_PREFIX}:points_import_csv:{chat_id}")],
+        [InlineKeyboardButton("📤 导出积分", callback_data=f"{CALLBACK_PREFIX}:points_export:{chat_id}")],
         [InlineKeyboardButton("🧹 清空积分", callback_data=f"{CALLBACK_PREFIX}:clean_point:{chat_id}")],
         [InlineKeyboardButton("⬅️ 返回积分与抽奖", callback_data=f"{CALLBACK_PREFIX}:category:{chat_id}:points")],
     ])
@@ -4033,6 +4147,10 @@ async def group_setting_callback(update: Update, context: ContextTypes.DEFAULT_T
                 return await _open_points_rules_panel(
                     query, context, chat_id_str, user_id
                 )
+            if destination == "points_drop":
+                return await _open_points_drop_panel(
+                    query, context, chat_id_str, user_id
+                )
             return await _open_lottery_settings_panel(
                 query, context, chat_id_str, user_id
             )
@@ -4261,9 +4379,138 @@ async def group_setting_callback(update: Update, context: ContextTypes.DEFAULT_T
         )
         return await query.answer("已开始后台同步已记录成员。", show_alert=True)
 
+    if action == "points_export" and len(parts) >= 3:
+        chat_id_str = parts[2]
+        chat_id = _parse_chat_id(chat_id_str)
+        if chat_id is None or not await _can_manage_group(context, user_id, chat_id):
+            return await query.answer("群ID无效或你没有该群管理权限。", show_alert=True)
+        users = get_all_users(chat_id_str)
+        output = io.StringIO(newline="")
+        writer = csv.writer(output)
+        writer.writerow(["user_id", "name", "username", "points"])
+        for uid, profile in users.items():
+            if not isinstance(profile, dict):
+                continue
+            writer.writerow([uid, profile.get("name") or "", profile.get("username") or "", profile.get("points", 0)])
+        payload = io.BytesIO(output.getvalue().encode("utf-8-sig"))
+        payload.name = f"points_{chat_id_str}.csv"
+        await query.answer("正在导出积分…")
+        return await context.bot.send_document(
+            chat_id=query.message.chat_id, document=payload,
+            caption=f"群 {chat_id_str} 积分导出（CSV，可用于积分导入）",
+        )
+
+    if action in {"points_import_group", "points_import_csv"} and len(parts) >= 3:
+        chat_id_str = parts[2]
+        chat_id = _parse_chat_id(chat_id_str)
+        if chat_id is None or not await _can_manage_group(context, user_id, chat_id):
+            return await query.answer("群ID无效或你没有该群管理权限。", show_alert=True)
+        context.user_data["group_setting_chat_id"] = chat_id_str
+        if action == "points_import_group":
+            context.user_data["group_setting_stage"] = "points_import_source_group_id"
+            prompt = "请输入当前机器人下要读取积分的来源群 ID（从该群积分文件导入到本群；发送“取消”退出）。"
+        else:
+            context.user_data["group_setting_stage"] = "points_import_file"
+            prompt = "请上传 CSV 积分文件，必需包含 user_id、points 列；导入到当前配置的群。"
+        await query.answer()
+        return await query.message.reply_text(prompt)
+
     if action == "points_rules_menu" and len(parts) >= 3:
         await query.answer()
         return await _open_points_rules_panel(query, context, parts[2], user_id)
+
+    if action == "points_drop_menu" and len(parts) >= 3:
+        await query.answer()
+        return await _open_points_drop_panel(query, context, parts[2], user_id)
+
+    if action in {"points_drop_probability", "points_drop_range", "points_drop_add"} and len(parts) >= 3:
+        chat_id_str = parts[2]
+        chat_id = _parse_chat_id(chat_id_str)
+        if chat_id is None:
+            return await query.answer("群ID无效。", show_alert=True)
+        if not await _can_manage_group(context, user_id, chat_id):
+            return await query.answer("你不是该群管理员，无法修改。", show_alert=True)
+        cfg = data.get(chat_id_str, {})
+        if not isinstance(cfg, dict):
+            cfg = {}
+        settings = get_points_drop_config(cfg)
+        context.user_data["group_setting_chat_id"] = chat_id_str
+        back_markup = InlineKeyboardMarkup([[
+            InlineKeyboardButton(
+                "⬅️ 返回积分掉落",
+                callback_data=f"{CALLBACK_PREFIX}:points_drop_menu:{chat_id_str}",
+            )
+        ]])
+        if action == "points_drop_probability":
+            context.user_data["group_setting_stage"] = "points_drop_probability"
+            prompt = (
+                "请输入积分掉落触发概率（0-100）。\n"
+                f"当前：{settings['probability']}%\n"
+                "例如：15"
+            )
+        elif action == "points_drop_range":
+            context.user_data["group_setting_stage"] = "points_drop_range"
+            prompt = (
+                "请输入随机积分掉落区间：最小积分 最大积分\n"
+                f"当前：{settings['min_amount']} {settings['max_amount']}\n"
+                f"范围：{POINTS_DROP_AMOUNT_MIN}-{POINTS_DROP_AMOUNT_MAX}\n"
+                "例如：1 10"
+            )
+        else:
+            if len(settings["fixed_drops"]) >= POINTS_DROP_FIXED_ITEMS_MAX:
+                return await query.answer(
+                    f"固定掉落值最多 {POINTS_DROP_FIXED_ITEMS_MAX} 个。", show_alert=True
+                )
+            context.user_data["group_setting_stage"] = "points_drop_add"
+            prompt = (
+                "请输入固定掉落值：积分 概率\n"
+                f"单项积分范围：{POINTS_DROP_AMOUNT_MIN}-{POINTS_DROP_AMOUNT_MAX}，概率范围：1-100\n"
+                "示例：5 30\n"
+                "所有固定掉落值的概率合计必须为 100%，才会实际掉落。"
+            )
+        await query.answer()
+        return await query.edit_message_text(prompt, reply_markup=back_markup)
+
+    if action == "points_drop_mode" and len(parts) >= 4:
+        chat_id_str, mode = parts[2], parts[3]
+        chat_id = _parse_chat_id(chat_id_str)
+        if chat_id is None or mode not in {"random", "fixed"}:
+            return await query.answer("参数无效。", show_alert=True)
+        if not await _can_manage_group(context, user_id, chat_id):
+            return await query.answer("你不是该群管理员，无法修改。", show_alert=True)
+        cfg = data.get(chat_id_str, {})
+        if not isinstance(cfg, dict):
+            cfg = {}
+        cfg["points_drop_mode"] = mode
+        data[chat_id_str] = cfg
+        save_json(GROUP_LIST_FILE, data)
+        await query.answer("✅ 已切换掉落模式")
+        return await _open_points_drop_panel(query, context, chat_id_str, user_id)
+
+    if action == "points_drop_delete" and len(parts) >= 4:
+        chat_id_str, index_raw = parts[2], parts[3]
+        chat_id = _parse_chat_id(chat_id_str)
+        if chat_id is None:
+            return await query.answer("群ID无效。", show_alert=True)
+        if not await _can_manage_group(context, user_id, chat_id):
+            return await query.answer("你不是该群管理员，无法修改。", show_alert=True)
+        try:
+            index = int(index_raw)
+        except ValueError:
+            return await query.answer("参数无效。", show_alert=True)
+        cfg = data.get(chat_id_str, {})
+        if not isinstance(cfg, dict):
+            cfg = {}
+        values = cfg.get("points_drop_fixed_values", [])
+        if not isinstance(values, list) or not 0 <= index < len(values):
+            return await query.answer("该固定掉落值不存在。", show_alert=True)
+        values = list(values)
+        values.pop(index)
+        cfg["points_drop_fixed_values"] = values
+        data[chat_id_str] = cfg
+        save_json(GROUP_LIST_FILE, data)
+        await query.answer("✅ 已删除")
+        return await _open_points_drop_panel(query, context, chat_id_str, user_id)
 
     if action == "lottery_menu" and len(parts) >= 3:
         chat_id_str = parts[2]
@@ -5430,6 +5677,44 @@ async def handle_group_setting_text(update: Update, context: ContextTypes.DEFAUL
         return
     stage = context.user_data.get("group_setting_stage")
 
+    if stage == "points_import_source_group_id":
+        source_id = str(update.message.text or "").strip()
+        destination_id = str(context.user_data.get("group_setting_chat_id") or "")
+        user = update.effective_user
+        if source_id in {"取消", "返回"}:
+            context.user_data.pop("group_setting_stage", None)
+            context.user_data.pop("group_setting_chat_id", None)
+            return await update.message.reply_text("已取消积分导入。")
+        source_chat_id = _parse_chat_id(source_id)
+        destination_chat_id = _parse_chat_id(destination_id)
+        if not user or source_chat_id is None:
+            return await update.message.reply_text("❗ 群ID无效，请重新输入，或发送“取消”。")
+        if not await _can_manage_group(context, user.id, destination_chat_id):
+            context.user_data.pop("group_setting_stage", None)
+            return await update.message.reply_text("❌ 你没有当前目标群的管理权限，已取消导入。")
+        if not group_info_exists(source_id):
+            return await update.message.reply_text("❗ 当前机器人下未找到该群的积分文件，请检查群 ID。")
+        source_data = load_group_info(source_id)
+        source_users = source_data.get("users", {})
+        entries = []
+        if isinstance(source_users, dict):
+            for uid, profile in source_users.items():
+                if not isinstance(profile, dict):
+                    continue
+                try:
+                    points = int(profile.get("points", 0) or 0)
+                except (TypeError, ValueError):
+                    continue
+                if points > 0:
+                    entries.append((str(uid), points, profile.get("name"), profile.get("username")))
+        if not entries:
+            return await update.message.reply_text("❗ 来源群文件中没有可导入的正积分记录。")
+        count = _apply_points_import(destination_id, entries)
+        context.user_data.pop("group_setting_stage", None)
+        context.user_data.pop("group_setting_chat_id", None)
+        await update.message.reply_text(f"✅ 已从群 {source_id} 导入到群 {destination_id}：{count} 名用户，积分与目标群原有积分相加；积分流水记为“积分导入”。")
+        return
+
     if isinstance(stage, str) and stage in GROUP_LOCK_TEXT_STAGES:
         user = update.effective_user
         chat_id_str = str(context.user_data.get("group_setting_chat_id") or "")
@@ -5951,6 +6236,9 @@ async def handle_group_setting_text(update: Update, context: ContextTypes.DEFAUL
         "group_broadcast",
         "talk_points",
         "points_alias",
+        "points_drop_probability",
+        "points_drop_range",
+        "points_drop_add",
         "checkin_points",
         "invite_points",
         "lottery_cost",
@@ -6318,6 +6606,65 @@ async def handle_group_setting_text(update: Update, context: ContextTypes.DEFAUL
             await update.message.reply_text(
                 f"✅ 已设置发言积分规则：每次 {amount} 分，每日上限 {daily_limit} 分，最小字数 {min_length}"
             )
+        elif stage == "points_drop_probability":
+            if not text or not text.isdigit():
+                return await update.message.reply_text("❗ 请输入 0-100 的整数概率。")
+            probability = int(text)
+            if not (POINTS_DROP_PROBABILITY_MIN <= probability <= POINTS_DROP_PROBABILITY_MAX):
+                return await update.message.reply_text(
+                    f"❗ 掉落概率范围：{POINTS_DROP_PROBABILITY_MIN}-{POINTS_DROP_PROBABILITY_MAX}"
+                )
+            cfg["points_drop_probability"] = probability
+            await update.message.reply_text(f"✅ 已设置积分掉落触发概率：{probability}%")
+        elif stage == "points_drop_range":
+            parts = text.replace("，", " ").replace("-", " ").split()
+            if len(parts) != 2 or not all(part.isdigit() for part in parts):
+                return await update.message.reply_text("❗ 请输入 2 个数字，例如：1 10")
+            min_amount, max_amount = map(int, parts)
+            if not (
+                POINTS_DROP_AMOUNT_MIN <= min_amount <= POINTS_DROP_AMOUNT_MAX
+                and POINTS_DROP_AMOUNT_MIN <= max_amount <= POINTS_DROP_AMOUNT_MAX
+            ):
+                return await update.message.reply_text(
+                    f"❗ 积分范围：{POINTS_DROP_AMOUNT_MIN}-{POINTS_DROP_AMOUNT_MAX}"
+                )
+            if min_amount > max_amount:
+                return await update.message.reply_text("❗ 最小积分不能大于最大积分。")
+            cfg["points_drop_min"] = min_amount
+            cfg["points_drop_max"] = max_amount
+            await update.message.reply_text(
+                f"✅ 已设置随机积分掉落区间：{min_amount}-{max_amount} 分"
+            )
+        elif stage == "points_drop_add":
+            parts = text.replace("，", " ").split()
+            if len(parts) != 2 or not all(part.isdigit() for part in parts):
+                return await update.message.reply_text("❗ 请输入 2 个数字，例如：5 30")
+            amount, probability = map(int, parts)
+            if not (POINTS_DROP_AMOUNT_MIN <= amount <= POINTS_DROP_AMOUNT_MAX):
+                return await update.message.reply_text(
+                    f"❗ 固定掉落积分范围：{POINTS_DROP_AMOUNT_MIN}-{POINTS_DROP_AMOUNT_MAX}"
+                )
+            if not (1 <= probability <= POINTS_DROP_PROBABILITY_MAX):
+                return await update.message.reply_text("❗ 固定掉落概率范围：1-100")
+            values = cfg.get("points_drop_fixed_values", [])
+            if not isinstance(values, list):
+                values = []
+            else:
+                values = list(values)
+            if len(values) >= POINTS_DROP_FIXED_ITEMS_MAX:
+                return await update.message.reply_text(
+                    f"❗ 固定掉落值最多 {POINTS_DROP_FIXED_ITEMS_MAX} 个。"
+                )
+            if sum(int(item.get("probability", 0) or 0) for item in values if isinstance(item, dict)) + probability > 100:
+                return await update.message.reply_text(
+                    "❗ 添加后固定掉落概率会超过 100%，请调整已有值后再添加。"
+                )
+            values.append({"amount": amount, "probability": probability})
+            cfg["points_drop_fixed_values"] = values
+            total = sum(int(item.get("probability", 0) or 0) for item in values if isinstance(item, dict))
+            await update.message.reply_text(
+                f"✅ 已添加固定掉落：{amount} 分，概率 {probability}%（当前合计 {total}%）"
+            )
         elif stage == "points_alias":
             if text in {"无", "-", "清空"}:
                 cfg["points_alias"] = ""
@@ -6485,6 +6832,58 @@ async def send_message_payload(
     )
 
 
+def _apply_points_import(destination_chat_id: str, entries: list) -> int:
+    imported = 0
+    for uid, points, name, username in entries:
+        if int(points) <= 0:
+            continue
+        options = {"name": name} if name else {}
+        if username:
+            options["telegram_username"] = username
+        change_points(destination_chat_id, uid, int(points), reason="积分导入", **options)
+        imported += 1
+    return imported
+
+
+async def handle_points_import_document(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not update.message or context.user_data.get("group_setting_stage") != "points_import_file":
+        return
+    user = update.effective_user
+    chat_id_str = str(context.user_data.get("group_setting_chat_id") or "")
+    chat_id = _parse_chat_id(chat_id_str)
+    if not user or chat_id is None or not await _can_manage_group(context, user.id, chat_id):
+        context.user_data.pop("group_setting_stage", None)
+        return await update.message.reply_text("❌ 你没有当前目标群的管理权限，已取消导入。")
+    document = update.message.document
+    if not document or not str(document.file_name or "").lower().endswith(".csv"):
+        return await update.message.reply_text("❗ 请上传 CSV 文件。")
+    try:
+        file = await context.bot.get_file(document.file_id)
+        raw = bytes(await file.download_as_bytearray())
+        reader = csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
+        if not reader.fieldnames or not {"user_id", "points"}.issubset(set(reader.fieldnames)):
+            raise ValueError("CSV 必须包含 user_id 和 points 列。")
+        entries = []
+        for row in reader:
+            uid = str(row.get("user_id") or "").strip()
+            points_text = str(row.get("points") or "").strip()
+            if not re.fullmatch(r"\d+", uid) or not re.fullmatch(r"-?\d+", points_text):
+                raise ValueError("存在无效的 user_id 或 points，未执行导入。")
+            points = int(points_text)
+            if points < 0:
+                raise ValueError("积分不能为负数，未执行导入。")
+            entries.append((uid, points, str(row.get("name") or "").strip(), str(row.get("username") or "").strip()))
+        if not entries:
+            raise ValueError("文件中没有可导入的用户记录。")
+    except Exception as exc:
+        return await update.message.reply_text(f"❗ 导入文件读取失败：{exc}")
+
+    imported = _apply_points_import(chat_id_str, entries)
+    context.user_data.pop("group_setting_stage", None)
+    context.user_data.pop("group_setting_chat_id", None)
+    await update.message.reply_text(f"✅ 积分导入完成：处理 {len(entries)} 条记录，新增积分 {imported} 人。已有积分已累加；积分流水记为“积分导入”。")
+
+
 def register_group_setting_handlers(app):
     # Lock/unlock commands are handled before ordinary group command routers.
     app.add_handler(
@@ -6512,6 +6911,13 @@ def register_group_setting_handlers(app):
     app.add_handler(CommandHandler("group", group_help))
     app.add_handler(
         CallbackQueryHandler(group_setting_callback, pattern=rf"^{CALLBACK_PREFIX}:")
+    )
+    app.add_handler(
+        MessageHandler(
+            filters.ChatType.PRIVATE & filters.Document.ALL,
+            handle_points_import_document,
+        ),
+        group=-19,
     )
     app.add_handler(
         MessageHandler(

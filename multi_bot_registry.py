@@ -3,7 +3,7 @@ import os
 import re
 import time
 import json
-from typing import Optional
+from typing import Optional, Union
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from feature_flags import ALL_FEATURES, parse_feature_list, sanitize_features
@@ -204,6 +204,8 @@ def load_managed_bot_configs() -> list[dict]:
                 "managed": True,
                 "source_type": "managed",
                 "clone_from": _normalize_name(item.get("clone_from", "")),
+                "relay_channel_enabled": bool(item.get("relay_channel_enabled", False)),
+                "relay_channel_id": str(item.get("relay_channel_id", "") or "").strip(),
             }
         )
     if changed:
@@ -286,6 +288,8 @@ def save_managed_bot(record: dict) -> dict:
         ),
         "timezone": normalize_bot_timezone(record.get("timezone", DEFAULT_BOT_TIMEZONE)),
         "clone_from": _normalize_name(record.get("clone_from", "")),
+        "relay_channel_enabled": bool(record.get("relay_channel_enabled", False)),
+        "relay_channel_id": str(record.get("relay_channel_id", "") or "").strip(),
     }
 
     replaced = False
@@ -319,6 +323,22 @@ def delete_managed_bot(name: str) -> bool:
     data["bots"] = new_bots
     _save_managed_data(data)
     return True
+
+
+def update_managed_bot_relay_channel(
+    name: str, *, enabled: bool, channel_id: Optional[Union[int, str]] = None
+) -> Optional[dict]:
+    """Persist relay-channel settings for one managed bot."""
+    record = get_managed_bot_by_name(name)
+    if not record:
+        return None
+    record["relay_channel_enabled"] = bool(enabled)
+    if channel_id is not None:
+        try:
+            record["relay_channel_id"] = str(int(channel_id))
+        except (TypeError, ValueError):
+            record["relay_channel_id"] = ""
+    return save_managed_bot(record)
 
 
 def update_managed_bot_features(name: str, features: list[str]) -> Optional[dict]:

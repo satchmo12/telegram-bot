@@ -2,6 +2,7 @@ import asyncio
 import hashlib
 import json
 import os
+import sqlite3
 from types import SimpleNamespace
 from typing import Dict, List, Any, TYPE_CHECKING
 import re
@@ -74,6 +75,9 @@ if TYPE_CHECKING:
 
 SESSION_CLIENTS_BY_BOT: Dict[str, Dict[str, "TelethonClient"]] = {}
 SESSION_RULES_BY_BOT: Dict[str, Dict[str, List[dict]]] = {}
+# Opening one SQLite-backed Telethon session twice concurrently raises
+# ``database is locked``. Keep a per-bot/per-session startup lock.
+CLIENT_INIT_LOCKS: Dict[tuple[str, str], asyncio.Lock] = {}
 FORWARD_TASKS: Dict[str, asyncio.Task] = {}
 REFRESH_EVENTS: Dict[str, asyncio.Event] = {}
 DEBUG_FORWARD = False
@@ -82,10 +86,14 @@ FLOOD_RETRY_MAX_ATTEMPTS = 5
 # post arrives.  The bot also keeps a permit queue, which handles bursts where
 # updates still overlap.
 SUBMISSION_ARM_DELAY_SECONDS = 0.8
-# Telethon's Album event is normally emitted after it groups NewMessage
-# updates.  Keep a NewMessage-based fallback so albums are still forwarded if
-# that grouping callback is missed by a reconnect/update race.
-ALBUM_FALLBACK_DELAY_SECONDS = 1.25
+# A channel can deliver a large media album in several update batches. Wait
+# briefly, then reload recent messages for the same grouped_id before forwarding
+# so the submission bot receives the complete album rather than the first batch.
+ALBUM_SETTLE_DELAY_SECONDS = 3.0
+ALBUM_RECENT_MESSAGE_LIMIT = 20
+# Telethon's Album event can be missed while catching up after reconnecting.
+# NewMessage uses a longer trailing debounce as a complete-album fallback.
+ALBUM_FALLBACK_DELAY_SECONDS = 5.0
 ALBUM_DEDUP_TTL_SECONDS = 5 * 60
 _FLOOD_WAIT_RE = re.compile(r"(?:retry in|wait of)\s+(\d+)\s+seconds?", re.IGNORECASE)
 
@@ -174,8 +182,66 @@ def _normalize_entities(entities):
         return None
 
 
-async def _send_message_safe(client, target_id, text: str, *, entities=None, file=None):
+def _entity_text_slice(text: str, offset: int, length: int) -> str:
+    """Extract a Telethon entity span using Telegram's UTF-16 offsets."""
+    if not text or length <= 0 or offset < 0:
+        return ""
+    try:
+        encoded = text.encode("utf-16-le")
+        return encoded[offset * 2 : (offset + length) * 2].decode("utf-16-le")
+    except (UnicodeEncodeError, UnicodeDecodeError):
+        return ""
+
+
+def _repair_visible_url_text_links(text: str, entities):
+    """Keep full deep-link targets when a URL label is cloned verbatim.
+
+    Some older historical clones contain a ``MessageEntityTextUrl`` whose
+    visible label is the complete Telegram deep link but whose stored target
+    stopped at an underscore (for example ``start=report_``). Telegram then
+    displays the full text while opening the truncated target. Whenever the
+    label itself is a complete URL and extends the stored URL, the label is
+    the authoritative target.
+    """
     normalized = _normalize_entities(entities)
+    if not text or not normalized or MessageEntityTextUrl is None:
+        return normalized
+    repaired = []
+    for entity in normalized:
+        if not isinstance(entity, MessageEntityTextUrl):
+            repaired.append(entity)
+            continue
+        try:
+            offset = int(getattr(entity, "offset", 0))
+            length = int(getattr(entity, "length", 0))
+            target = str(getattr(entity, "url", "") or "")
+        except (TypeError, ValueError):
+            repaired.append(entity)
+            continue
+        label = _entity_text_slice(text, offset, length).strip()
+        # Do not rewrite ordinary named links. Only repair a visible URL that
+        # is a strict extension of the existing (truncated) target.
+        if (
+            re.match(r"^https?://[^\s]+$", label, flags=re.IGNORECASE)
+            and target
+            and label.startswith(target)
+            and len(label) > len(target)
+        ):
+            try:
+                clone = entity.__class__(offset=offset, length=length, url=label)
+            except Exception:
+                repaired.append(entity)
+            else:
+                repaired.append(clone)
+                if DEBUG_FORWARD:
+                    print(f"🔗 已修复克隆深链: {target} -> {label}")
+            continue
+        repaired.append(entity)
+    return repaired
+
+
+async def _send_message_safe(client, target_id, text: str, *, entities=None, file=None):
+    normalized = _repair_visible_url_text_links(text or "", entities)
     try:
         if normalized:
             return await client.send_message(
@@ -189,7 +255,7 @@ async def _send_message_safe(client, target_id, text: str, *, entities=None, fil
 
 
 async def _send_file_safe(client, target_id, files, *, caption: str = "", entities=None):
-    normalized = _normalize_entities(entities)
+    normalized = _repair_visible_url_text_links(caption or "", entities)
     try:
         if normalized:
             return await client.send_file(
@@ -219,7 +285,11 @@ def _caption_to_parse_mode(text: str, entities):
 
 
 async def _send_album_with_caption(client, target_id, files, *, caption: str = "", entities=None):
-    normalized = _normalize_entities(entities)
+    # Telethon's album ``formatting_entities`` path can drop premium/custom
+    # emoji on some versions. Serialize to HTML instead: its ``tg-emoji`` tags
+    # preserve the custom-emoji document ID, while the repaired TextUrl entity
+    # retains the complete deep-link target.
+    normalized = _repair_visible_url_text_links(caption or "", entities)
     if normalized and caption:
         parsed_caption, parse_mode = _caption_to_parse_mode(caption, normalized)
         if parsed_caption and parse_mode:
@@ -229,7 +299,9 @@ async def _send_album_with_caption(client, target_id, files, *, caption: str = "
                 caption=parsed_caption,
                 parse_mode=parse_mode,
             )
-    return await _send_file_safe(client, target_id, files, caption=caption or "", entities=normalized)
+    return await _send_file_safe(
+        client, target_id, files, caption=caption or "", entities=normalized
+    )
 
 
 async def _send_text_split(client, target_id, text: str, *, entities=None, limit: int = 4096):
@@ -277,6 +349,38 @@ def _album_event_is_outgoing(event, messages) -> bool:
     if event_out is not None:
         return bool(event_out)
     return any(bool(getattr(message, "out", False)) for message in (messages or []))
+
+
+async def _complete_album_messages(client, chat_id, grouped_id, messages) -> list:
+    """Merge delivered messages with a fresh server read of one media album.
+
+    Telethon's Album event can be emitted before every item of a large album has
+    reached the local update stream. Reading the latest messages after a short
+    settling delay gives us all items that Telegram has already committed.
+    """
+    by_id = {}
+    for message in messages or []:
+        try:
+            message_id = int(getattr(message, "id", 0) or 0)
+        except (TypeError, ValueError):
+            continue
+        if message_id:
+            by_id[message_id] = message
+    try:
+        recent = await client.get_messages(chat_id, limit=ALBUM_RECENT_MESSAGE_LIMIT)
+    except Exception as exc:
+        print(f"⚠️ 补全频道相册失败 chat={chat_id} grouped_id={grouped_id}: {exc}")
+        recent = []
+    for message in recent or []:
+        if getattr(message, "grouped_id", None) != grouped_id:
+            continue
+        try:
+            message_id = int(getattr(message, "id", 0) or 0)
+        except (TypeError, ValueError):
+            continue
+        if message_id:
+            by_id[message_id] = message
+    return [by_id[message_id] for message_id in sorted(by_id)]
 
 
 def _submission_bot_username(rule: dict) -> str:
@@ -1022,7 +1126,7 @@ def _mapped_target_message_ids(state: dict, mapping_key: str, source_message_id:
 
 async def _edit_message_safe(client, target_id, message_id: int, text: str, *, entities=None):
     """Edit a copied text or media caption while preserving entities when possible."""
-    normalized = _normalize_entities(entities)
+    normalized = _repair_visible_url_text_links(text or "", entities)
     try:
         if normalized:
             return await client.edit_message(
@@ -1123,6 +1227,38 @@ async def _ensure_client(
     *,
     allow_shared_session: bool = False,
 ):
+    """Return one connected client without concurrent SQLite session opens."""
+    key = (str(bot_name or ""), str(session_name or ""))
+    lock = CLIENT_INIT_LOCKS.setdefault(key, asyncio.Lock())
+    async with lock:
+        for attempt in range(3):
+            try:
+                return await _ensure_client_unlocked(
+                    bot_name,
+                    session_name,
+                    api_id,
+                    api_hash,
+                    allow_shared_session=allow_shared_session,
+                )
+            except sqlite3.OperationalError as exc:
+                if "locked" not in str(exc).lower() or attempt >= 2:
+                    raise
+                delay = 0.5 * (attempt + 1)
+                print(
+                    f"⚠️ 协议号 session 正被占用，{delay:.1f} 秒后重试 "
+                    f"session={session_name}"
+                )
+                await asyncio.sleep(delay)
+
+
+async def _ensure_client_unlocked(
+    bot_name: str,
+    session_name: str,
+    api_id: int,
+    api_hash: str,
+    *,
+    allow_shared_session: bool = False,
+):
     per_bot_clients = SESSION_CLIENTS_BY_BOT.setdefault(bot_name, {})
     client = per_bot_clients.get(session_name)
     if client:
@@ -1194,7 +1330,8 @@ async def _ensure_client(
                     chat_id=chat_id,
                     messages=messages,
                     out=bool(current.get("out", False)),
-                )
+                ),
+                already_settled=True,
             )
 
         asyncio.create_task(
@@ -1290,6 +1427,9 @@ async def _ensure_client(
                     )
                 except Exception as e:
                     print(f"⚠️ 协议号投稿转发失败: {e} (来源: {chat_id} → @{submission_bot})")
+                # 投稿机器人负责后续格式化和发布；不能再同时按 targets
+                # 直接克隆，否则一条源消息会发布两遍。
+                targets = []
 
             apply_processing = _needs_processing(rule)
             for target_id in targets:
@@ -1429,7 +1569,7 @@ async def _ensure_client(
 
 
     @client.on(events.Album)
-    async def _on_album(event):
+    async def _on_album(event, *, already_settled: bool = False):
         if not getattr(event, "is_channel", False) or getattr(event, "is_group", False):
             return
         rules = SESSION_RULES_BY_BOT.get(bot_name, {}).get(session_name, [])
@@ -1442,8 +1582,12 @@ async def _ensure_client(
         if not messages:
             return
         grouped_id = getattr(event, "grouped_id", None) or getattr(messages[0], "grouped_id", None)
-        if grouped_id and not _claim_album(chat_id, grouped_id):
-            return
+        if grouped_id:
+            if not already_settled:
+                await asyncio.sleep(ALBUM_SETTLE_DELAY_SECONDS)
+            messages = await _complete_album_messages(client, chat_id, grouped_id, messages)
+            if not messages or not _claim_album(chat_id, grouped_id):
+                return
         if DEBUG_FORWARD:
             print(f"📥 监听到频道消息: session={session_name} source={chat_id} (相册)")
 
@@ -1521,6 +1665,9 @@ async def _ensure_client(
                     )
                 except Exception as e:
                     print(f"⚠️ 协议号相册投稿失败: {e} (来源: {chat_id} → @{submission_bot})")
+                # Same route ownership as a single post: the submission bot
+                # publishes the album, so do not clone it to targets again.
+                targets = []
 
             apply_processing = _needs_processing(rule)
             if not files:
@@ -1670,34 +1817,68 @@ async def _ensure_client(
     return client
 
 
+def _publish_profiles_for_backup_transport() -> list[dict]:
+    """Return channel-specific publish profiles used by backup mirroring.
+
+    The root publish config is only the publication-channel registry. Backup
+    settings are saved in ``publish_profiles/<target id>.json`` after an
+    administrator opens a channel profile in the bot.
+    """
+    root = load_json(PUBLISH_CONFIG_FILE)
+    if not isinstance(root, dict):
+        return []
+    targets = root.get("submission_targets")
+    if not isinstance(targets, list):
+        return [root]
+
+    profiles = []
+    for target in targets:
+        if not isinstance(target, dict):
+            continue
+        try:
+            profile_id = int(target.get("id"))
+        except (TypeError, ValueError):
+            continue
+        profile = load_json(
+            os.path.join("config_data", "publish_profiles", f"{profile_id}.json")
+        )
+        if isinstance(profile, dict) and profile:
+            profiles.append(profile)
+    # Old single-channel configurations may not have a profile file yet.
+    return profiles or [root]
+
+
 def _backup_transport_sessions() -> set[str]:
-    """Return protocol accounts needed for backup-channel copy transport."""
-    config = load_json(PUBLISH_CONFIG_FILE)
-    if not isinstance(config, dict) or not bool(config.get("backup_channel_use_telethon", False)):
-        return set()
-    forward_session = str(
-        config.get("backup_channel_forward_session")
-        or config.get("backup_channel_session")
-        or ""
-    ).strip()
-    listen_session = str(
-        config.get("backup_channel_listen_session")
-        or forward_session
-        or ""
-    ).strip()
-    return {name for name in (listen_session, forward_session) if name}
+    """Return protocol accounts needed for every profile's backup transport."""
+    sessions = set()
+    for config in _publish_profiles_for_backup_transport():
+        if not bool(config.get("backup_channel_use_telethon", False)):
+            continue
+        forward_session = str(
+            config.get("backup_channel_forward_session")
+            or config.get("backup_channel_session")
+            or ""
+        ).strip()
+        listen_session = str(
+            config.get("backup_channel_listen_session")
+            or forward_session
+            or ""
+        ).strip()
+        sessions.update(name for name in (listen_session, forward_session) if name)
+    return sessions
 
 
 def _discussion_mapping_session() -> str:
-    """Return the protocol account used to resolve channel discussion posts."""
-    config = load_json(PUBLISH_CONFIG_FILE)
-    if not isinstance(config, dict) or not bool(config.get("comment_forward_enabled", False)):
-        return ""
-    return str(
-        config.get("discussion_mapping_session")
-        or config.get("backup_channel_session")
-        or "main"
-    ).strip()
+    """Return the default profile's protocol account for discussion mapping."""
+    for config in _publish_profiles_for_backup_transport():
+        if not bool(config.get("comment_forward_enabled", False)):
+            continue
+        return str(
+            config.get("discussion_mapping_session")
+            or config.get("backup_channel_session")
+            or "main"
+        ).strip()
+    return ""
 
 
 async def _refresh_sessions(app):
@@ -1963,6 +2144,10 @@ async def _process_history_requests():
                     state=state,
                     request_id=request_id,
                 )
+                # Historical submission forwarding reaches the final publish
+                # channel through the bot. Skipping the direct target loop
+                # prevents every source post from being cloned a second time.
+                targets = []
             start_id = rule.get("start_id")
             end_id = rule.get("end_id")
             min_id = int(start_id) - 1 if start_id else None
@@ -2240,6 +2425,10 @@ async def telethon_forwarder_loop(app):
 
 async def stop_telethon_forwarder(app) -> None:
     """Cancel a bot's forward loop and gracefully disconnect all Telethon clients."""
+    # The job queue has a periodic start guard. Mark shutdown before cancelling
+    # so it cannot create a replacement Telethon loop while clients are being
+    # disconnected.
+    app.bot_data["telethon_forwarder_stopping"] = True
     bot_name = str(app.bot_data.get("name", "") or "")
     task = FORWARD_TASKS.pop(bot_name, None)
     if task and task is not asyncio.current_task() and not task.done():
@@ -2252,19 +2441,33 @@ async def stop_telethon_forwarder(app) -> None:
             print(f"⚠️ 协议号转发任务关闭异常 bot={bot_name}: {exc}")
 
     clients = SESSION_CLIENTS_BY_BOT.pop(bot_name, {})
-    disconnects = []
-    for client in clients.values():
+
+    async def _disconnect_client(client):
         try:
-            disconnects.append(client.disconnect())
-        except Exception:
-            pass
-    if disconnects:
-        results = await asyncio.gather(*disconnects, return_exceptions=True)
-        for result in results:
-            if isinstance(result, Exception):
-                print(f"⚠️ 协议号断开连接失败 bot={bot_name}: {result}")
+            await client.disconnect()
+            # ``disconnect`` normally awaits this itself, but waiting for the
+            # public completion future closes sender/receiver loops reliably
+            # across Telethon versions before asyncio tears down the app loop.
+            disconnected = getattr(client, "disconnected", None)
+            if disconnected is not None:
+                await asyncio.wait_for(asyncio.shield(disconnected), timeout=10)
+        except asyncio.TimeoutError:
+            print(f"⚠️ 协议号断开超时 bot={bot_name}")
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            print(f"⚠️ 协议号断开连接失败 bot={bot_name}: {exc}")
+
+    if clients:
+        await asyncio.gather(
+            *(_disconnect_client(client) for client in clients.values()),
+            return_exceptions=True,
+        )
 
     SESSION_RULES_BY_BOT.pop(bot_name, None)
+    for key in list(CLIENT_INIT_LOCKS):
+        if key[0] == bot_name:
+            CLIENT_INIT_LOCKS.pop(key, None)
     refresh_event = REFRESH_EVENTS.pop(bot_name, None)
     if refresh_event is not None:
         refresh_event.set()
@@ -2272,10 +2475,36 @@ async def stop_telethon_forwarder(app) -> None:
 
 
 async def start_telethon_forwarder_job(context):
+    """Start (or recover) the singleton Telethon forwarding task for one bot."""
     app = context.application
-    if app.bot_data.get("telethon_forwarder_started"):
+    if app.bot_data.get("telethon_forwarder_stopping"):
         return
     bot_name = str(app.bot_data.get("name", "") or "")
+    current = FORWARD_TASKS.get(bot_name)
+    if current is not None and not current.done():
+        app.bot_data["telethon_forwarder_started"] = True
+        return
+    if current is not None:
+        FORWARD_TASKS.pop(bot_name, None)
+    # A previously crashed/cancelled task must not leave the boolean guard set,
+    # otherwise history-forward requests remain queued forever.
     app.bot_data["telethon_forwarder_started"] = True
-    task = asyncio.create_task(telethon_forwarder_loop(app), name=f"telethon-forwarder:{bot_name}")
+    task = asyncio.create_task(
+        telethon_forwarder_loop(app), name=f"telethon-forwarder:{bot_name}"
+    )
     FORWARD_TASKS[bot_name] = task
+
+    def _forwarder_finished(done_task):
+        if FORWARD_TASKS.get(bot_name) is done_task:
+            FORWARD_TASKS.pop(bot_name, None)
+            app.bot_data["telethon_forwarder_started"] = False
+        if done_task.cancelled():
+            return
+        try:
+            exc = done_task.exception()
+        except asyncio.CancelledError:
+            return
+        if exc is not None:
+            print(f"⚠️ 协议号转发任务异常退出 bot={bot_name}: {exc}")
+
+    task.add_done_callback(_forwarder_finished)

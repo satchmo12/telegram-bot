@@ -25,6 +25,7 @@ from multi_bot_registry import (
     normalize_bot_timezone,
     update_managed_bot_auto_start,
     update_managed_bot_features,
+    update_managed_bot_relay_channel,
     update_bot_timezone,
 )
 from start_welcome_settings import (
@@ -94,7 +95,8 @@ def _publish_config_path_for_bot(name: str) -> Optional[str]:
     return os.path.join(PUBLISH_CONFIG_DIR, name, PUBLISH_CONFIG_FILENAME)
 
 
-def _load_bot_publish_config(name: str) -> dict:
+def _load_bot_publish_registry(name: str) -> dict:
+    """Load the selected bot's channel/profile registry."""
     path = _publish_config_path_for_bot(name)
     if not path:
         return {}
@@ -106,9 +108,44 @@ def _load_bot_publish_config(name: str) -> dict:
     return data if isinstance(data, dict) else {}
 
 
+def _default_publish_profile_path_for_bot(name: str, registry: dict) -> Optional[str]:
+    """Resolve the profile backing the selected bot's default channel."""
+    targets = registry.get("submission_targets") if isinstance(registry, dict) else None
+    if not isinstance(targets, list):
+        return None
+    valid_targets = [item for item in targets if isinstance(item, dict)]
+    target = next((item for item in valid_targets if item.get("name") == "默认频道"), None)
+    if target is None:
+        target = next((item for item in valid_targets if item.get("enabled", True)), None)
+    if target is None and valid_targets:
+        target = valid_targets[0]
+    try:
+        profile_id = int((target or {}).get("id"))
+    except (TypeError, ValueError):
+        return None
+    return os.path.join(PUBLISH_CONFIG_DIR, str(name).strip(), "publish_profiles", f"{profile_id}.json")
+
+
+def _load_bot_publish_config(name: str) -> dict:
+    """Load effective settings from the default channel's latest profile."""
+    registry = _load_bot_publish_registry(name)
+    profile_path = _default_publish_profile_path_for_bot(name, registry)
+    if profile_path:
+        try:
+            with open(profile_path, "r", encoding="utf-8") as handle:
+                profile = json.load(handle)
+        except (OSError, ValueError, json.JSONDecodeError):
+            profile = None
+        if isinstance(profile, dict) and profile:
+            return profile
+    # Compatibility fallback for an unmigrated single-channel bot.
+    return registry
+
+
 def _save_bot_publish_config(name: str, config: dict) -> bool:
-    """Atomically save one selected bot's isolated 投稿 configuration."""
-    path = _publish_config_path_for_bot(name)
+    """Atomically save one bot's effective default-channel profile."""
+    registry = _load_bot_publish_registry(name)
+    path = _default_publish_profile_path_for_bot(name, registry) or _publish_config_path_for_bot(name)
     if not path:
         return False
     directory = os.path.dirname(path)
@@ -658,6 +695,14 @@ def _build_detail_keyboard(cfg: dict, *, can_edit: bool, can_control: bool) -> I
                 callback_data=f"{CALLBACK_PREFIX}:teacher_list_toggle:{name}",
             )
         ])
+        if cfg.get("managed"):
+            relay_enabled = bool(cfg.get("relay_channel_enabled", False))
+            rows.append([
+                InlineKeyboardButton(
+                    f"{'✅' if relay_enabled else '🚫'} 中转频道",
+                    callback_data=f"{CALLBACK_PREFIX}:relay_toggle:{name}",
+                )
+            ])
 
     if can_control and cfg.get("managed") and name != MASTER_BOT_NAME:
         rows.append(
@@ -666,6 +711,124 @@ def _build_detail_keyboard(cfg: dict, *, can_edit: bool, can_control: bool) -> I
 
     rows.append([InlineKeyboardButton("⬅️ 返回列表", callback_data=f"{CALLBACK_PREFIX}:list")])
     return InlineKeyboardMarkup(rows)
+
+
+def _forwarded_channel_metadata(message) -> tuple[Optional[int], Optional[int]]:
+    """Extract source channel and source-message IDs from a forwarded post."""
+    origin = getattr(message, "forward_origin", None)
+    channel = getattr(origin, "chat", None) if origin else None
+    channel = channel or getattr(message, "forward_from_chat", None)
+    if not channel:
+        return None, None
+    chat_type = getattr(channel, "type", None)
+    chat_type_name = str(getattr(chat_type, "name", chat_type) or "").upper()
+    if chat_type_name != "CHANNEL":
+        return None, None
+    try:
+        channel_id = int(channel.id)
+    except (TypeError, ValueError):
+        return None, None
+
+    source_message_id = (
+        getattr(origin, "message_id", None)
+        or getattr(message, "forward_from_message_id", None)
+    )
+    try:
+        source_message_id = int(source_message_id) if source_message_id is not None else None
+    except (TypeError, ValueError):
+        source_message_id = None
+    return channel_id, source_message_id
+
+
+def _forwarded_channel_id(message) -> Optional[int]:
+    """Backward-compatible channel-ID accessor for relay configuration."""
+    return _forwarded_channel_metadata(message)[0]
+
+
+def _apply_runtime_relay_settings(name: str, record: dict) -> None:
+    app = get_running_app(name)
+    if not app:
+        return
+    app.bot_data["relay_channel_enabled"] = bool(record.get("relay_channel_enabled", False))
+    app.bot_data["relay_channel_id"] = str(record.get("relay_channel_id", "") or "").strip()
+
+
+async def _set_relay_channel_from_message(update: Update, context: ContextTypes.DEFAULT_TYPE, state: dict):
+    """Handle the one-shot channel-forward/channel-ID input from the panel."""
+    message = update.message
+    if not message:
+        return
+    name = str(state.get("bot_name") or "").strip()
+    cfg = get_managed_bot_by_name(name)
+    if not cfg or not _can_edit_bot(cfg, update.effective_user.id):
+        context.user_data.pop(TEXT_STAGE_KEY, None)
+        await _panel_reply(update, context, "⚠️ 机器人不存在或你没有修改权限。")
+        raise ApplicationHandlerStop
+
+    channel_id, source_message_id = _forwarded_channel_metadata(message)
+    if channel_id is None and message.text:
+        try:
+            channel_id = int(message.text.strip())
+        except ValueError:
+            channel_id = None
+    if channel_id is None:
+        await _panel_reply(update, context, "请转发一条频道消息，或直接发送频道 ID（例如 -1001234567890）。")
+        raise ApplicationHandlerStop
+
+    if state.get("stage") == "relay_await_channel_id":
+        context.user_data.pop(TEXT_STAGE_KEY, None)
+        result = f"✅ 频道 ID：<code>{channel_id}</code>"
+        if source_message_id is not None:
+            result += f"\n消息 ID：<code>{source_message_id}</code>"
+        else:
+            result += "\n消息 ID：请转发一条频道消息后获取"
+        await _panel_reply(update, context, result, parse_mode="HTML")
+        raise ApplicationHandlerStop
+
+    # Validate through the selected bot when it is running.  Validating with
+    # the master-panel bot would incorrectly reject a channel that only the
+    # selected bot has joined.
+    target_app = get_running_app(name)
+    if target_app:
+        try:
+            chat = await target_app.bot.get_chat(channel_id)
+        except Exception:
+            await _panel_reply(update, context, "无法访问该频道。请先把该机器人加入频道并授予发布消息权限，再重新转发频道消息。")
+            raise ApplicationHandlerStop
+        chat_type = str(getattr(getattr(chat, "type", None), "name", getattr(chat, "type", "")) or "").upper()
+        if chat_type != "CHANNEL":
+            await _panel_reply(update, context, "该 ID 不是频道，请重新发送频道消息或频道 ID。")
+            raise ApplicationHandlerStop
+
+    updated = update_managed_bot_relay_channel(name, enabled=bool(cfg.get("relay_channel_enabled", False)), channel_id=channel_id)
+    if not updated:
+        await _panel_reply(update, context, "保存中转频道失败。")
+        raise ApplicationHandlerStop
+    _apply_runtime_relay_settings(name, updated)
+    context.user_data.pop(TEXT_STAGE_KEY, None)
+    await _panel_reply(
+        update,
+        context,
+        f"✅ 已设置中转频道：<code>{channel_id}</code>。{'当前已开启中转。' if updated.get('relay_channel_enabled') else '请在机器人详情面板开启中转频道。'}",
+        parse_mode="HTML",
+    )
+    raise ApplicationHandlerStop
+
+
+async def handle_relay_channel_setup_input(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not update.message or not update.effective_chat or update.effective_chat.type != "private":
+        return
+    state = (context.user_data or {}).get(TEXT_STAGE_KEY)
+    if not isinstance(state, dict) or state.get("stage") not in {"relay_await_channel", "relay_await_channel_id"}:
+        return
+    cfg = get_managed_bot_by_name(str(state.get("bot_name") or ""))
+    if not update.effective_user or not cfg or not _can_edit_bot(cfg, update.effective_user.id):
+        return
+    if (update.message.text or "").strip() in {"取消", "返回"}:
+        context.user_data.pop(TEXT_STAGE_KEY, None)
+        await _panel_reply(update, context, "已取消。")
+        raise ApplicationHandlerStop
+    await _set_relay_channel_from_message(update, context, state)
 
 
 async def _show_list(query):
@@ -725,6 +888,24 @@ def _build_current_bot_settings_keyboard(cfg: dict) -> InlineKeyboardMarkup:
                     callback_data=f"{CALLBACK_PREFIX}:input_search_toggle",
                 )
             ],
+            *(
+                [
+                    [
+                        InlineKeyboardButton(
+                            "📮 设置中转频道",
+                            callback_data=f"{CALLBACK_PREFIX}:relay_set:{bot_name}",
+                        )
+                    ],
+                    [
+                        InlineKeyboardButton(
+                            "🆔 获取频道 ID",
+                            callback_data=f"{CALLBACK_PREFIX}:relay_channel_id:{bot_name}",
+                        )
+                    ],
+                ]
+                if cfg.get("managed")
+                else []
+            ),
             # [
             #     InlineKeyboardButton(
             #         f"{'✅' if teacher_list_enabled else '🚫'} 老师列表功能",
@@ -741,7 +922,9 @@ async def _show_current_bot_settings(query, cfg: dict):
     return await query.edit_message_text(
         "⚙️ 机器人设置\n\n"
         f"当前机器人：{html.escape(name)}\n"
-        f"时区：{html.escape(_timezone_label(cfg.get('timezone', 'Asia/Shanghai')))}",
+        f"时区：{html.escape(_timezone_label(cfg.get('timezone', 'Asia/Shanghai')))}\n"
+        f"中转频道：{'✅ 开启' if cfg.get('relay_channel_enabled', False) else '🚫 关闭'}"
+        f"（{html.escape(str(cfg.get('relay_channel_id') or '未设置'))}）",
         reply_markup=_build_current_bot_settings_keyboard(cfg),
         parse_mode="HTML",
     )
@@ -1026,6 +1209,49 @@ async def handle_multi_bot_callback(update: Update, context: ContextTypes.DEFAUL
 
     cfg = get_bot_config_by_name(name)
     allow_self_service_clone = _can_self_service_clone(update, context, name)
+
+    if action in {"relay_toggle", "relay_set", "relay_channel_id"}:
+        managed = get_managed_bot_by_name(name)
+        if not managed:
+            return await query.answer("只能为面板托管机器人设置中转频道。", show_alert=True)
+        if not _can_edit_bot(managed, query.from_user.id):
+            return await query.answer("仅机器人所有者或超级管理员可修改中转频道。", show_alert=True)
+        if action == "relay_toggle":
+            updated = update_managed_bot_relay_channel(
+                name,
+                enabled=not bool(managed.get("relay_channel_enabled", False)),
+            )
+            if not updated:
+                return await query.answer("保存中转频道设置失败。", show_alert=True)
+            _apply_runtime_relay_settings(name, updated)
+            await query.answer("已开启中转频道。" if updated.get("relay_channel_enabled") else "已关闭中转频道。")
+            # save_managed_bot() returns the raw stored record, which does not
+            # include runtime metadata such as ``managed``. Re-load the full
+            # config before rebuilding the keyboard; otherwise the managed-only
+            # feature buttons disappear after toggling.
+            fresh = get_bot_config_by_name(name) or {**updated, "managed": True}
+            # Remain on this exact detail screen; only redraw this message's
+            # keyboard to reflect the new on/off state.
+            return await query.edit_message_reply_markup(
+                reply_markup=_build_detail_keyboard(
+                    fresh,
+                    can_edit=_can_edit_bot(fresh, query.from_user.id),
+                    can_control=_can_control_bot(fresh, query.from_user.id),
+                )
+            )
+
+        context.user_data[TEXT_STAGE_KEY] = {
+            "stage": "relay_await_channel" if action == "relay_set" else "relay_await_channel_id",
+            "bot_name": name,
+        }
+        await query.answer()
+        prompt = (
+            "请转发一条频道消息，或直接发送频道 ID。\n\n发送“取消”可退出。"
+            if action == "relay_set"
+            else "请转发一条频道消息，我会返回原频道 ID 和消息 ID。\n\n发送“取消”可退出。"
+        )
+        return await query.edit_message_text(prompt, parse_mode="HTML")
+
 
     if action == "clone":
         await query.answer()
@@ -1436,6 +1662,13 @@ def register_multi_bot_manager_handlers(app):
     )
     app.add_handler(
         CallbackQueryHandler(handle_multi_bot_callback, pattern=rf"^{CALLBACK_PREFIX}:")
+    )
+    app.add_handler(
+        MessageHandler(
+            filters.ChatType.PRIVATE & ~filters.COMMAND,
+            handle_relay_channel_setup_input,
+        ),
+        group=-25,
     )
     app.add_handler(
         MessageHandler(

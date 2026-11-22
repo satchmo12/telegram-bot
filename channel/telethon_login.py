@@ -1526,12 +1526,34 @@ async def _get_session_label(context: ContextTypes.DEFAULT_TYPE, session_name: s
         from telethon import TelegramClient
     except Exception:
         return session_name
-    session_path = get_session_path(context, session_name)
-    client = TelegramClient(session_path, api_id, api_hash)
+
+    bot_name = str(context.application.bot_data.get("name", "") or "")
+    client = None
+    owns_client = False
     try:
-        await client.connect()
-    except sqlite3.OperationalError:
-        return session_name
+        # Reuse the forwarding connection whenever possible. Opening a second
+        # client for a cosmetic session label can lock Telethon's SQLite file
+        # while history forwarding is starting.
+        from channel.telethon_forwarder import get_active_session_client
+        client = get_active_session_client(bot_name, session_name)
+    except Exception:
+        client = None
+
+    if client is None:
+        owns_client = True
+        client = TelegramClient(get_session_path(context, session_name), api_id, api_hash)
+        try:
+            for attempt in range(3):
+                try:
+                    await client.connect()
+                    break
+                except sqlite3.OperationalError:
+                    if attempt >= 2:
+                        return session_name
+                    await asyncio.sleep(0.5 * (attempt + 1))
+        except Exception:
+            return session_name
+
     try:
         if not await client.is_user_authorized():
             return session_name
@@ -1545,10 +1567,11 @@ async def _get_session_label(context: ContextTypes.DEFAULT_TYPE, session_name: s
         _update_session_label(session_name, label)
         return label
     finally:
-        try:
-            await client.disconnect()
-        except Exception:
-            pass
+        if owns_client:
+            try:
+                await client.disconnect()
+            except Exception:
+                pass
 
 
 async def handle_telethon_login_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):

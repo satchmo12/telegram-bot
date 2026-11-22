@@ -1,14 +1,14 @@
 {
-    "channel_id": -1002667629429,
-    "backup_channel_id": -1001496240512,
+    "channel_id": -1002750050910,
+    "backup_channel_id": -1002667629429,
     "backup_channel_use_telethon": true,
     "backup_channel_session": "+13218329173",
-    "backup_channel_listen_session": "+13218329173",
+    "backup_channel_listen_session": "",
     "backup_channel_forward_session": "+13218329173",
     "pending_history_post_migration": {
-        "old_channel_id": -1001951594315,
-        "new_channel_id": -1002667629429,
-        "changed_at": 1794719014
+        "old_channel_id": -1002667629429,
+        "new_channel_id": -1002750050910,
+        "changed_at": 1795179808
     },
     "channel_change_history": [
         {
@@ -35,6 +35,11 @@
             "old_channel_id": -1001951594315,
             "new_channel_id": -1002667629429,
             "changed_at": 1794719014
+        },
+        {
+            "old_channel_id": -1002667629429,
+            "new_channel_id": -1002750050910,
+            "changed_at": 1795179808
         }
     ],
     "review_enabled": true,
@@ -130,5 +135,8 @@
         "艺名",
         "联系",
         "区域"
-    ]
+    ],
+    "backup_channel_routes": {
+        "-1002750050910": -1002667629429
+    }
 }

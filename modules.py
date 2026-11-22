@@ -9,6 +9,7 @@ from group.ai_group_reply import register_ai_group_reply_handlers
 from group.favorite import register_favorite
 from group.note import register_note
 from multi_bot_manager import register_multi_bot_manager_handlers
+from relay_channel import register_relay_channel_handlers
 from reply_keyboard_buttons import register_reply_keyboard_button_handlers
 from registries.economy_registry import register_economy_handlers_group
 from registries.entertainment_registry import register_entertainment_handlers
@@ -18,6 +19,7 @@ from registries.simulation_registry import register_simulation_handlers
 def register_all_handlers(app):
     register_admin_permission_handlers(app)
     register_multi_bot_manager_handlers(app)
+    register_relay_channel_handlers(app)
     register_reply_keyboard_button_handlers(app)
     register_format_output_handlers(app)
     register_economy_handlers_group(app)

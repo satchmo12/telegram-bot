@@ -1,10 +1,10 @@
 {
     "channel_id": -1002667629429,
-    "backup_channel_id": -1001496240512,
-    "backup_channel_use_telethon": true,
-    "backup_channel_session": "+13218329173",
-    "backup_channel_listen_session": "+13218329173",
-    "backup_channel_forward_session": "+13218329173",
+    "backup_channel_id": null,
+    "backup_channel_use_telethon": false,
+    "backup_channel_session": "",
+    "backup_channel_listen_session": "",
+    "backup_channel_forward_session": "",
     "pending_history_post_migration": {
         "old_channel_id": -1001951594315,
         "new_channel_id": -1002667629429,
@@ -124,18 +124,23 @@
         {
             "id": 1,
             "name": "默认频道",
-            "channel_id": -1002667629429,
+            "channel_id": -1002750050910,
+            "enabled": true
+        },
+        {
+            "id": 2,
+            "name": "福利",
+            "channel_id": -1111,
             "enabled": true
         }
     ],
-    "submission_target_next_id": 2,
+    "submission_target_next_id": 3,
     "bot_publish_rule_enabled": false,
     "bot_publish_rule_fields": [],
     "collection_display_channel": "main",
     "keyword_search_channel": "main",
     "checkin_channel": "main",
     "backup_channel_routes": {
-        "-1001951594315": -1002667629429,
-        "-1002667629429": -1001496240512
+        "-1001951594315": -1002667629429
     }
 }

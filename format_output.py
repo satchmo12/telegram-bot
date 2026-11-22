@@ -206,6 +206,46 @@ def _restore_custom_emojis(text: str, tokens: dict[str, tuple[str, str]]) -> tup
     return "".join(output_parts), entities
 
 
+_VISIBLE_URL_RE = re.compile(r"https?://[^\s<>()]+", re.IGNORECASE)
+_URL_TRAILING_PUNCTUATION = ".,，。!！?？:：;；、)]}〉》」』”’"
+
+
+def _restore_visible_url_entities(text: str, entities: list[MessageEntity]) -> list[MessageEntity]:
+    """Keep complete visible URLs clickable after a formatted repost.
+
+    Formatter templates preserve custom emoji explicitly, but source URL/TextUrl
+    entities used to be omitted when ``{content}`` was rendered. Telegram then
+    auto-detected a shortened deep link such as ``?start=report_``. Recreate a
+    URL entity from the visible, complete URL text using UTF-16 offsets.
+    """
+    restored = list(entities or [])
+    existing_ranges = {
+        (int(entity.offset), int(entity.length))
+        for entity in restored
+        if getattr(entity, "type", None) in {"url", "text_link"}
+    }
+    for match in _VISIBLE_URL_RE.finditer(text or ""):
+        url = match.group(0).rstrip(_URL_TRAILING_PUNCTUATION)
+        if not url:
+            continue
+        start = match.start()
+        length = len(url)
+        offset_utf16 = _utf16_length((text or "")[:start])
+        length_utf16 = _utf16_length(url)
+        identity = (offset_utf16, length_utf16)
+        if identity in existing_ranges:
+            continue
+        restored.append(
+            MessageEntity(
+                type="url",
+                offset=offset_utf16,
+                length=length_utf16,
+            )
+        )
+        existing_ranges.add(identity)
+    return restored
+
+
 def _apply_content_rule(text: str, rule: dict) -> str:
     result = text
     for replacement in rule.get("replacements", []):
@@ -251,6 +291,23 @@ def _transformed_source_content(message, rule: dict) -> str:
     return restored
 
 
+def _is_identity_publish_rule(rule: dict) -> bool:
+    """Whether a rule leaves forwarded content completely unchanged.
+
+    A native Bot API copy preserves every source entity, including premium
+    custom emoji and hidden TextUrl links, better than rebuilding an identical
+    message from text/entities. Do not render an identity rule in the publish
+    pipeline.
+    """
+    return bool(
+        str((rule or {}).get("output_template") or DEFAULT_TEMPLATE) == DEFAULT_TEMPLATE
+        and not (rule or {}).get("output_entities")
+        and not (rule or {}).get("cut_words")
+        and not (rule or {}).get("replacements")
+        and not bool((rule or {}).get("personal_report_link_enabled", False))
+    )
+
+
 def format_forwarded_message(message, rule: dict) -> tuple[str, list[MessageEntity]]:
     source_text = message.text if message.text is not None else (message.caption or "")
     source_entities = message.entities if message.text is not None else message.caption_entities
@@ -267,12 +324,16 @@ def format_forwarded_message(message, rule: dict) -> tuple[str, list[MessageEnti
     final_text, entities = _restore_custom_emojis(
         rendered, {**template_tokens, **source_tokens}
     )
-    return final_text, entities
+    # ``{content}`` can contain an existing report deep link. Restore its URL
+    # entity explicitly so Telegram does not re-detect/truncate the parameter.
+    return final_text, _restore_visible_url_entities(final_text, entities)
 
 
 async def format_message_for_publish(
     context: ContextTypes.DEFAULT_TYPE,
     message,
+    *,
+    allow_native_copy: bool = False,
 ) -> Optional[tuple[str, list[MessageEntity], dict]]:
     """Apply the enabled source-channel rule to a 投稿 message once.
 
@@ -298,6 +359,10 @@ async def format_message_for_publish(
         None,
     )
     if not rule:
+        return None
+    if allow_native_copy and _is_identity_publish_rule(rule):
+        # Let the normal 投稿 copy path retain the source post's exact media,
+        # custom emoji, URL entities, and all other native formatting.
         return None
 
     output_text, entities = format_forwarded_message(message, rule)
@@ -329,14 +394,16 @@ def _append_personal_report_link(
 ) -> tuple[str, list[MessageEntity]]:
     """Append a clickable personal-report deep link below formatted content."""
     prefix = "📋 个人报告："
+    link_label = "点击查看"
     link_offset = _utf16_length(output_text + prefix)
-    output_text = f"{output_text}{prefix}{report_link}"
+    output_text = f"{output_text}{prefix}{link_label}"
     return output_text, [
         *entities,
         MessageEntity(
-            type="url",
+            type="text_link",
             offset=link_offset,
-            length=_utf16_length(report_link),
+            length=_utf16_length(link_label),
+            url=report_link,
         ),
     ]
 

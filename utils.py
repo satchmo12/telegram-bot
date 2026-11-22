@@ -617,6 +617,13 @@ GROUP_CONFIG_DEFAULTS = {
     "talk_points_amount": 1,
     "talk_points_daily_limit": 20,
     "talk_points_min_length": 5,
+    # Per-message point drops. Fixed reward probabilities must total 100.
+    "points_drop_enabled": False,
+    "points_drop_probability": 10,
+    "points_drop_mode": "random",
+    "points_drop_min": 1,
+    "points_drop_max": 10,
+    "points_drop_fixed_values": [],
     "checkin_points_enabled": True,
     
     "checkin_points_amount": 10,

@@ -1,5 +1,5 @@
 {
-    "channel_id": -1002812766397,
+    "channel_id": -1002667629429,
     "review_enabled": true,
     "daily_limit": 0,
     "ads_enabled": false,
@@ -115,9 +115,9 @@
         }
     ],
     "pending_history_post_migration": {
-        "old_channel_id": -1002667629429,
-        "new_channel_id": -1002812766397,
-        "changed_at": 1794712895
+        "old_channel_id": -1001496240512,
+        "new_channel_id": -1002667629429,
+        "changed_at": 1795197205
     },
     "channel_change_history": [
         {
@@ -139,6 +139,16 @@
             "old_channel_id": -1002667629429,
             "new_channel_id": -1002812766397,
             "changed_at": 1794712895
+        },
+        {
+            "old_channel_id": -1002812766397,
+            "new_channel_id": -1001496240512,
+            "changed_at": 1795184152
+        },
+        {
+            "old_channel_id": -1001496240512,
+            "new_channel_id": -1002667629429,
+            "changed_at": 1795197205
         }
     ],
     "keyword_group_reply_enabled": true,
@@ -157,7 +167,7 @@
     "keyword_post_search_display_mode": "main",
     "backup_channel_use_telethon": true,
     "backup_channel_session": "+13218329173",
-    "backup_channel_listen_session": "+13218329173",
+    "backup_channel_listen_session": "",
     "backup_channel_forward_session": "+13218329173",
     "checkin_enabled": true,
     "checkin_duration_hours": 8,
@@ -199,5 +209,10 @@
     "input_search_enabled": false,
     "input_search_restore_private_forward": false,
     "bot_publish_rule_enabled": false,
-    "bot_publish_rule_fields": []
+    "bot_publish_rule_fields": [],
+    "backup_channel_routes": {
+        "-1002812766397": -1004494933562,
+        "-1001496240512": -1004494933562,
+        "-1002667629429": -1004494933562
+    }
 }

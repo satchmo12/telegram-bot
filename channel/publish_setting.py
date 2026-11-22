@@ -285,7 +285,7 @@ def _is_submission_administrator(context: ContextTypes.DEFAULT_TYPE, user_id: in
 # 配置读写
 # =========================
 
-def load_publish_config():
+def load_publish_registry():
     # Config files are often edited directly in the management workspace.
     # Invalidate the five-minute JSON cache so keyword_extract_labels takes
     # effect on the very next publish or edit event.
@@ -485,7 +485,9 @@ def _new_publish_profile(root: dict, channel_id: int) -> dict:
     A new target may share ordinary posting settings with the root profile, but
     it must never inherit another channel's mirror/backup destination.
     """
-    profile = copy.deepcopy(root)
+    # New channels inherit the latest default profile, not stale fields from
+    # the registry file. The registry only owns destination metadata.
+    profile = copy.deepcopy(load_default_publish_profile(root))
     # Destination registry belongs to the root file, never to a profile.
     profile.pop(SUBMISSION_TARGETS_KEY, None)
     profile.pop(SUBMISSION_TARGET_NEXT_ID_KEY, None)
@@ -501,7 +503,7 @@ def _new_publish_profile(root: dict, channel_id: int) -> dict:
 
 def load_publish_profile(profile_id: int) -> dict:
     """Load an independent settings profile for one configured publish channel."""
-    root = load_publish_config()
+    root = load_publish_registry()
     target = _find_submission_target(root, profile_id)
     if not target:
         return root
@@ -525,6 +527,59 @@ def load_publish_profile(profile_id: int) -> dict:
     profile["channel_id"] = target["channel_id"]
     profile[PUBLISH_PROFILE_META_KEY] = target["id"]
     return profile
+
+
+def load_publish_config_for_channel(channel_id, root_config: Optional[dict] = None):
+    """Load the saved profile for one configured publish channel.
+
+    ``publish_config.json`` is the root registry for the list of publication
+    channels. Channel-specific settings, however, live in
+    ``publish_profiles/<target id>.json``. Direct channel updates must resolve
+    through that registry; otherwise they keep using stale legacy settings in
+    the root file after an administrator edits the default channel.
+    """
+    channel_id = _as_int(channel_id)
+    if channel_id is None:
+        return None
+    root = root_config if isinstance(root_config, dict) else load_publish_registry()
+    target = next(
+        (
+            item
+            for item in _submission_targets(root)
+            if _as_int(item.get("channel_id")) == channel_id
+        ),
+        None,
+    )
+    if not target:
+        return None
+    return load_publish_profile(target["id"])
+
+
+def load_default_publish_profile(root_config: Optional[dict] = None) -> dict:
+    """Load the profile used by global commands such as ``老师``.
+
+    Group commands have no source publish-channel ID, so use the configured
+    target named ``默认频道``. This keeps their roster, labels, and channel links
+    aligned with ``publish_profiles/1.json`` instead of legacy root settings.
+    """
+    root = root_config if isinstance(root_config, dict) else load_publish_registry()
+    targets = _submission_targets(root)
+    target = next((item for item in targets if item["name"] == "默认频道"), None)
+    if target is None:
+        target = next((item for item in targets if item.get("enabled", False)), None)
+    if target is None and targets:
+        target = targets[0]
+    return load_publish_profile(target["id"]) if target else root
+
+
+def load_publish_config() -> dict:
+    """Load effective settings from the current default channel profile.
+
+    ``publish_config.json`` deliberately remains only as the lightweight
+    channel/profile registry. All bot behavior reads the latest configuration
+    saved in ``publish_profiles/<target id>.json``.
+    """
+    return load_default_publish_profile()
 
 
 def save_publish_config(data):
@@ -1168,8 +1223,11 @@ async def _flush_main_channel_media_group_backup(context: ContextTypes.DEFAULT_T
     if main_channel_id is None or not message_ids:
         return
 
-    # Reload the configuration so a just-changed backup target is respected.
-    config = load_publish_config()
+    # Reload the profile for this channel so a just-changed backup target is
+    # respected. The root file is only the profile registry.
+    config = load_publish_config_for_channel(main_channel_id)
+    if config is None:
+        return
     source_message = entry.get("source_message")
     if (
         bool(config.get("channel_post_write_report_enabled", False))
@@ -2209,7 +2267,7 @@ async def send_online_babies_to_group(
     chat_id: int,
 ) -> bool:
     """Proactively publish the online-baby roster to one configured group."""
-    config = load_publish_config()
+    config = load_default_publish_profile()
     if not bool(config.get("checkin_enabled", False)):
         return False
     payload = _online_baby_payload(config)
@@ -2232,7 +2290,7 @@ async def send_teachers_to_group(
     filter_text: str = "",
 ) -> bool:
     """Proactively publish the same filtered roster as ``老师 [参数]``."""
-    config = load_publish_config()
+    config = load_default_publish_profile()
     if not bool(config.get("collection_display_enabled", False)):
         return False
 
@@ -2274,7 +2332,7 @@ async def _handle_checkin_group_message(update: Update, context: ContextTypes.DE
     if not chat or chat.type not in {"group", "supergroup"}:
         return False
     command = msg.text.strip()
-    config = load_publish_config()
+    config = load_default_publish_profile()
     checkin_command = _checkin_command_text(config, "checkin_command_text", "打卡")
     cancel_command = _checkin_command_text(config, "checkin_cancel_command_text", "取消打卡")
     online_command = _checkin_command_text(config, "checkin_online_command_text", "在线宝宝")
@@ -2842,7 +2900,7 @@ def _promote_backup_channel_to_main(config: dict) -> dict:
     # one, which looks like a failed promotion to administrators.
     profile_id = config.get(PUBLISH_PROFILE_META_KEY)
     if profile_id is not None:
-        root_config = load_publish_config()
+        root_config = load_publish_registry()
         targets = _submission_targets(root_config)
         for target in targets:
             if target["id"] == profile_id:
@@ -3710,7 +3768,9 @@ async def _finalize_queued_main_publication(
     if not message_ids:
         return
     first_message_id = message_ids[0]
-    config = load_publish_config()
+    config = load_publish_config_for_channel(channel_id)
+    if config is None:
+        return
     entries = _extract_routing_keywords(source_message, config)
     report_id = str(publication.get("report_id") or "")
     report_url = str(publication.get("report_url") or "")
@@ -3884,8 +3944,12 @@ async def _append_post_deep_links(
 
     lines: list[tuple[str, int, int, str]] = []
     if report_url:
+        # Do not use the raw deep-link URL as the visible anchor text. Telegram
+        # can auto-detect/shorten ``?start=report_xxx`` and override the entity
+        # target. A neutral label keeps the complete URL in TEXT_LINK.url.
         prefix = "📋 老师个人报告："
-        lines.append((f"{prefix}{report_url}", len(prefix), len(report_url), report_url))
+        report_label = "点击查看"
+        lines.append((f"{prefix}{report_label}", len(prefix), len(report_label), report_url))
     if comment_url:
         label = "✍️ 写报告"
         lines.append((label, 0, len(label), comment_url))
@@ -3977,10 +4041,20 @@ async def _append_report_link_to_original_post(
 async def _send_report_link_companion(
     context: ContextTypes.DEFAULT_TYPE, channel_id: int, report_url: str
 ) -> None:
-    """Fallback: send only a plain link text immediately after the source post."""
+    """Fallback: send a stable named report link after the source post."""
+    prefix = "📋 老师个人报告："
+    label = "点击查看"
     await context.bot.send_message(
         chat_id=channel_id,
-        text=f"📋 老师个人报告：{report_url}",
+        text=f"{prefix}{label}",
+        entities=[
+            MessageEntity(
+                type=MessageEntity.TEXT_LINK,
+                offset=len(prefix.encode("utf-16-le")) // 2,
+                length=len(label.encode("utf-16-le")) // 2,
+                url=report_url,
+            )
+        ],
         disable_web_page_preview=True,
     )
 
@@ -6146,7 +6220,7 @@ def _find_keyword_routes(
     # Searches are scoped to the configured search source. It defaults to the
     # main channel, but a continuously mirrored backup may be selected when
     # public searches must open the backup's posts instead.
-    search_config = load_publish_config()
+    search_config = load_default_publish_profile()
     search_channel_id = _keyword_search_channel_id(search_config)
     matches = []
     for stored_key, records in data.items():
@@ -6212,7 +6286,7 @@ async def _restore_missing_discussion_mappings_for_keyword(
     if not missing_by_channel:
         return 0, 0
 
-    config = load_publish_config()
+    config = load_default_publish_profile()
     comment_map = _load_comment_map()
     keyword_data = _load_keyword_map()
     resolved_total = 0
@@ -6694,7 +6768,7 @@ def _has_active_non_search_input_state(user_data: dict) -> bool:
 
 async def _handle_keyword_post_search_input(update: Update, context: ContextTypes.DEFAULT_TYPE) -> bool:
     """Handle explicit or always-on private collected-post lookup."""
-    config = load_publish_config()
+    config = load_default_publish_profile()
     always_on = bool(config.get("input_search_enabled", False))
     user_data = context.user_data or {}
     if not always_on and not user_data.get(KEYWORD_POST_SEARCH_INPUT_KEY):
@@ -6737,7 +6811,7 @@ async def _handle_keyword_post_search_input(update: Update, context: ContextType
     # A new keyword invalidates buttons generated for the previous one.
     context.user_data.pop(KEYWORD_POST_RESULTS_KEY, None)
     context.user_data.pop(KEYWORD_POST_RESULTS_PAGE_KEY, None)
-    config = load_publish_config()
+    config = load_default_publish_profile()
     routes = _keyword_post_display_routes(
         _find_keyword_routes_with_artist(query, require_discussion=False),
         config,
@@ -6895,7 +6969,7 @@ def _find_group_keyword_reply_values(query: str, input_label: str, reply_label: 
     if not query_key:
         return []
     data = _load_keyword_map()
-    search_channel_id = _keyword_search_channel_id(load_publish_config())
+    search_channel_id = _keyword_search_channel_id(load_default_publish_profile())
     source_posts = set()
     for stored_key, records in data.items():
         if query_key != _normalize_routing_keyword(stored_key):
@@ -6954,7 +7028,7 @@ def _find_group_keyword_condition_values(query: str, input_label: str) -> list[d
     if not query_key:
         return []
     data = _load_keyword_map()
-    search_channel_id = _keyword_search_channel_id(load_publish_config())
+    search_channel_id = _keyword_search_channel_id(load_default_publish_profile())
     matched_posts = set()
     for stored_key, records in data.items():
         if query_key != _normalize_routing_keyword(stored_key):
@@ -7142,7 +7216,7 @@ async def _handle_group_keyword_reply(update: Update, context: ContextTypes.DEFA
     if not msg.text or (user and user.is_bot):
         return False
 
-    config = load_publish_config()
+    config = load_default_publish_profile()
     query = msg.text.strip()
     if (
         not query
@@ -7542,8 +7616,10 @@ async def _capture_comment_source_message(
     if not msg:
         return
 
-    config = load_publish_config()
-    main_channel_id = _as_int(config.get("channel_id"))
+    root_config = load_publish_registry()
+    message_channel_id = _as_int(getattr(getattr(msg, "chat", None), "id", None))
+    config = load_publish_config_for_channel(message_channel_id, root_config)
+    main_channel_id = _as_int(config.get("channel_id")) if config else None
     edited_channel_post = getattr(update, "edited_channel_post", None)
     if (
         edited_channel_post is not None
@@ -7682,7 +7758,10 @@ async def _capture_comment_source_message(
     )
     if channel_id is None or channel_message_id is None:
         return
-    if not bool(config.get("comment_forward_enabled", False)) or str(channel_id) != str(config.get("channel_id")):
+    # Discussion forwards originate from the configured publication channel,
+    # not from the discussion chat. Resolve that channel's profile as well.
+    config = load_publish_config_for_channel(channel_id, root_config)
+    if config is None or not bool(config.get("comment_forward_enabled", False)):
         return
 
     # Some bots receive an edit only through the linked discussion group's
@@ -8143,7 +8222,9 @@ async def _format_submission_once(
     """
     from format_output import format_message_for_publish
 
-    formatted = await format_message_for_publish(context, message)
+    formatted = await format_message_for_publish(
+        context, message, allow_native_copy=True
+    )
     if not formatted:
         return None
     output_text, entities, rule = formatted
@@ -9837,7 +9918,7 @@ async def _handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not query.data.startswith("publish:"):
         return
 
-    root_config = load_publish_config()
+    root_config = load_publish_registry()
     action = query.data.split(":")[1]
     parts = query.data.split(":")
 
@@ -9871,7 +9952,11 @@ async def _handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     root_actions = {"submission_targets", "submission_target_add", "submission_target_open", "submission_target_toggle", "submission_target_edit_name", "submission_target_edit_channel", "submission_target_delete", "submission_target_choose", "publish"}
     profile_id = context.user_data.get(PUBLISH_SETTINGS_PROFILE_KEY)
-    config = root_config if action in root_actions else (load_publish_profile(profile_id) if profile_id else root_config)
+    config = root_config if action in root_actions else (
+        load_publish_profile(profile_id)
+        if profile_id
+        else load_default_publish_profile(root_config)
+    )
     channel_id = config.get("channel_id")
 
     if action in {"user_mark_open", "user_mark_toggle", "user_mark_confirm", "user_mark_reset"}:
@@ -12254,7 +12339,8 @@ async def _start_publish_flow(
     # The “继续发” action reopens the input prompt for an already selected
     # destination; it must not ask the administrator to select it again.
     if not context.user_data.get("waiting_post") and _is_submission_administrator(context, user_id):
-        targets = [target for target in _submission_targets(config) if target.get("enabled")]
+        registry = load_publish_registry()
+        targets = [target for target in _submission_targets(registry) if target.get("enabled")]
         if len(targets) > 1:
             context.user_data.pop(SUBMISSION_TARGET_SELECTION_KEY, None)
             text = "📚 请选择本次投稿要发布到的频道：\n\n后续投稿、审核与发送流程保持不变。"
@@ -12303,7 +12389,7 @@ async def publish_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     enabled = context.user_data.get("post_no_name", True)
 
-    selected_target = _selected_submission_target(load_publish_config(), context)
+    selected_target = _selected_submission_target(load_publish_registry(), context)
     target_note = (
         f"\n\n📍 本次发布频道：{selected_target['name']}（{selected_target['channel_id']}）"
         if selected_target else ""
@@ -12465,9 +12551,13 @@ async def _handle_wall_publish_message(
             return
         dedup[source_key] = now
 
-    root_config = load_publish_config()
+    root_config = load_publish_registry()
     selected_target = _selected_submission_target(root_config, context)
-    config = load_publish_profile(selected_target["id"]) if selected_target else root_config
+    config = (
+        load_publish_profile(selected_target["id"])
+        if selected_target
+        else load_default_publish_profile(root_config)
+    )
     main_channel_id = _as_int(config.get("channel_id"))
     if main_channel_id is None:
         await msg.reply_text("✅ 暂未配置发布频道，感谢参与！")
@@ -13553,11 +13643,12 @@ async def _handle_text_input(update: Update, context: ContextTypes.DEFAULT_TYPE)
     if  not update.message or not update.message.text:
         return
 
-    root_config = load_publish_config()
+    root_config = load_publish_registry()
     target_input = context.user_data.get(SUBMISSION_TARGET_INPUT_KEY)
     config = root_config if isinstance(target_input, dict) else (
         load_publish_profile(context.user_data.get(PUBLISH_SETTINGS_PROFILE_KEY))
-        if context.user_data.get(PUBLISH_SETTINGS_PROFILE_KEY) else root_config
+        if context.user_data.get(PUBLISH_SETTINGS_PROFILE_KEY)
+        else load_default_publish_profile(root_config)
     )
 
     if isinstance(target_input, dict):
@@ -13787,7 +13878,7 @@ async def _handle_text_input(update: Update, context: ContextTypes.DEFAULT_TYPE)
         )
         profile_id = config.get(PUBLISH_PROFILE_META_KEY)
         if profile_id is not None:
-            root_config = load_publish_config()
+            root_config = load_publish_registry()
             targets = _submission_targets(root_config)
             for target in targets:
                 if target["id"] == profile_id:

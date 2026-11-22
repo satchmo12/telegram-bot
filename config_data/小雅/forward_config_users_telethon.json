@@ -40,7 +40,7 @@
                     "targets": [],
                     "source_title": "上海艺术展览会总榜单",
                     "target_title": "",
-                    "enabled": true,
+                    "enabled": false,
                     "mode": "listen",
                     "filter": "all",
                     "exclude_channels": [],
@@ -60,7 +60,7 @@
                     "suffix": "",
                     "media_replace": "",
                     "speed": "",
-                    "submit_to_bot": true,
+                    "submit_to_bot": false,
                     "session_name": "main"
                 }
             ]

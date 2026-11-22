@@ -14,7 +14,7 @@ import calendar
 from command_router import register_command
 from tool.pagination_helper import generic_pagination_callback, send_paginated_list
 from utils import bot_now, get_bot_path, get_group_whitelist, is_admin, is_bot_admin, load_json, save_json, safe_reply
-from group.points_rules import award_talk_points
+from group.points_rules import award_points_drop, award_talk_points
 
 # Version 1 stored every group in one growing JSON file. Version 2 keeps one
 # JSON file per group so recording a message only reads/writes that group.
@@ -285,6 +285,26 @@ async def count_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
             )
         except Exception as e:
             print(f"⚠️ 发言积分发放失败: chat={chat_id} user={user_id}, {e}")
+        try:
+            dropped_points = award_points_drop(
+                chat_id,
+                user_id,
+                update.message.text,
+                group_config,
+                name=user.full_name,
+                username=user.username,
+            )
+            # Only reply for an actual drop. Replying to the triggering message
+            # clearly tells the recipient where the newly awarded points came from.
+            if dropped_points > 0:
+                await safe_reply(
+                    update,
+                    context,
+                    f"🎁 积分掉落！你获得了 {dropped_points} 积分。",
+                    bot_reply=True,
+                )
+        except Exception as e:
+            print(f"⚠️ 积分掉落发放失败: chat={chat_id} user={user_id}, {e}")
 
     # ===== 实时频率统计（用于防刷屏）=====
     q = _get_user_freq_queue(chat_id, user_id)
@@ -600,7 +620,18 @@ async def talk_frequency(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 # 注册
 def register_talk_handlers(app):
-    app.add_handler(MessageHandler(filters.TEXT & (~filters.COMMAND), count_message))
+    # 发言积分/积分掉落不能依赖统一的 message_router（group=999）。
+    # ``my_bot.on_text`` 等通用文本处理器也在默认 group=0；PTB 在同一个
+    # handler group 中只执行第一个匹配项，导致 count_message 被跳过，发言
+    # 统计及积分掉落都不会执行。为它使用独立且靠前的 group，确保普通群消息
+    # 一定会经过积分规则；统一路由中的第二次调用会被消息去重安全跳过。
+    app.add_handler(
+        MessageHandler(
+            filters.ChatType.GROUPS & filters.TEXT & (~filters.COMMAND),
+            count_message,
+        ),
+        group=-17,
+    )
     app.add_handler(CommandHandler("talktop", talk_top))
     app.add_handler(CommandHandler("talkfreq", talk_frequency))
      # 财富排行榜分页回调

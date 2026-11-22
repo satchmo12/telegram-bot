@@ -1366,7 +1366,7 @@ async def _handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if action == "help":
         help_text = (
             "📌 频道配置帮助\n"
-            "1. 获取频道ID：私聊机器人转发一条频道消息，机器人会回复频道ID。\n"
+            "1. 获取频道ID：私聊机器人转发一条频道消息，机器人会回复频道 ID 和消息 ID。\n"
             "2. 搬运频道ID：填写来源频道ID（如 -1001234567890）。\n"
             "3. 目标频道ID：填写要发布的目标频道ID。\n"
             "4. 是否开启：决定是否执行该规则。\n"
@@ -1485,11 +1485,18 @@ async def _handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
             save_json(HISTORY_REQUESTS_FILE, requests)
             authorize_protocol_history_request(request_id)
             try:
-                from channel.telethon_forwarder import request_telethon_refresh
+                from channel.telethon_forwarder import (
+                    request_telethon_refresh,
+                    start_telethon_forwarder_job,
+                )
 
+                # Start immediately rather than waiting for the 30-second
+                # watchdog. This also recovers a prior forwarding task that
+                # ended unexpectedly before this history request was queued.
+                await start_telethon_forwarder_job(context)
                 request_telethon_refresh(str(context.application.bot_data.get("name", "") or ""))
-            except Exception:
-                pass
+            except Exception as exc:
+                print(f"⚠️ 启动历史转发协议号失败: {exc}")
             # The rule panel itself has not changed, so editing it here would
             # trigger Telegram's “Message is not modified” error. Send an
             # independent acknowledgement instead and retain the panel.

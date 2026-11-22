@@ -87,11 +87,16 @@ async def stop_bot(name: str) -> tuple[bool, str]:
     if not app:
         return False, f"{name} 当前未运行。"
 
+    app.bot_data["telethon_forwarder_stopping"] = True
     try:
         if app.updater and app.updater.running:
             await app.updater.stop()
         if app.running:
+            # Stop the job queue before disconnecting so it cannot recreate
+            # the periodic Telethon forwarder during shutdown.
             await app.stop()
+        from channel.telethon_forwarder import stop_telethon_forwarder
+        await stop_telethon_forwarder(app)
         await app.shutdown()
         unregister_running_app(name)
         return True, f"🛑 已停止机器人：{name}"

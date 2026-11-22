@@ -98,7 +98,7 @@ async def calculator_handler(
         return
     
     # 单个数字 / 小数不回复
-    if re.fullmatch(r"\d+(\.\d+)?", text):
+    if re.fullmatch(r"[+-]?\d+(\.\d+)?", text):
         return
 
     # 只允许包含数学表达式相关字符

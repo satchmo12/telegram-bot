@@ -862,7 +862,7 @@ async def show_teacher_list(update: Update, context: ContextTypes.DEFAULT_TYPE) 
     message = update.effective_message or update.message
     if not message:
         return
-    config = load_publish_config()
+    config = load_default_publish_profile()
     if not _teacher_list_is_available(context, config):
         await message.reply_text("老师列表暂未开启。")
         return
@@ -919,7 +919,7 @@ async def handle_teacher_list_callback(
     if not await _ensure_teacher_list_requester(query):
         return
 
-    config = load_publish_config()
+    config = load_default_publish_profile()
     if not _teacher_list_is_available(context, config):
         await query.answer("老师列表暂未开启。", show_alert=True)
         return

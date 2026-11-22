@@ -3,6 +3,7 @@ import asyncio
 import html
 import os
 import sys
+import signal
 import re
 import logging
 from datetime import datetime
@@ -83,6 +84,7 @@ from run_daily import (
 from feature_flags import ALL_FEATURES, is_feature_enabled, parse_feature_list, sanitize_features
 from multi_bot_registry import load_all_bot_configs
 from runtime_bot_manager import (
+    ACTIVE_APPS,
     configure_runtime_hooks,
     register_running_app,
     unregister_running_app,
@@ -484,54 +486,25 @@ async def private_forward_router(update: Update, context: ContextTypes.DEFAULT_T
                 or chat_type == "CHANNEL"
                 or chat_type_name == "CHANNEL"
             ):
-                channel = origin_chat
-
-                username = getattr(channel, "username", "") or ""
-                title = getattr(channel, "title", "") or ""
-                channel_id = channel.id
-
-                # 转发来源消息 ID
-                origin_msg_id = getattr(
-                    forward_origin,
-                    "message_id",
-                    None,
+                # A forwarded channel post is also the quickest way for an
+                # operator to obtain both IDs needed by channel tools.
+                source_message_id = (
+                    getattr(forward_origin, "message_id", None)
+                    or getattr(msg, "forward_from_message_id", None)
                 )
-
-                msg_id_val = (
-                    origin_msg_id
-                    if origin_msg_id is not None
-                    else msg.message_id
-                )
-
-                # print(
-                #     f"[private_forward_router] 转发频道消息："
-                #     f"channel_id={channel_id}, "
-                #     f"message_id={msg_id_val}, "
-                #     f"username={username}, "
-                #     f"title={title}"
-                # )
-
-                channel_id_text = f"<code>{channel_id}</code>"
-                msg_id_text = f"<code>{msg_id_val}</code>"
-
-                if username:
-                    text = (
-                        f"✅ 频道ID：{channel_id_text}\n"
-                        f"消息ID：{msg_id_text}\n"
-                        f"频道用户名：@{username}\n"
-                        f"频道名：{title}"
-                    )
+                channel_id = html.escape(str(origin_chat.id))
+                channel_title = html.escape(str(getattr(origin_chat, "title", "") or ""))
+                username = str(getattr(origin_chat, "username", "") or "").lstrip("@")
+                lines = [f"✅ 频道 ID：<code>{channel_id}</code>"]
+                if source_message_id is not None:
+                    lines.append(f"消息 ID：<code>{html.escape(str(source_message_id))}</code>")
                 else:
-                    text = (
-                        f"✅ 频道ID：{channel_id_text}\n"
-                        f"消息ID：{msg_id_text}\n"
-                        f"频道名：{title}"
-                    )
-
-                await msg.reply_text(
-                    text,
-                    parse_mode="HTML",
-                )
+                    lines.append("消息 ID：无法从这条转发消息中获取")
+                if username:
+                    lines.append(f"频道用户名：@{html.escape(username)}")
+                if channel_title:
+                    lines.append(f"频道名：{channel_title}")
+                await msg.reply_text("\n".join(lines), parse_mode="HTML")
                 return
 
         # -----------------------------------------------------
@@ -1359,6 +1332,9 @@ def create_app(bot_cfg: dict):
         enabled_features.discard("private_forward")
     app.bot_data["input_search_enabled"] = input_search_enabled
     app.bot_data["enabled_features"] = enabled_features
+    # Managed-bot relay settings are updated live by the management panel.
+    app.bot_data["relay_channel_enabled"] = bool(bot_cfg.get("relay_channel_enabled", False))
+    app.bot_data["relay_channel_id"] = str(bot_cfg.get("relay_channel_id", "") or "").strip()
     # Custom command edits can refresh Telegram's slash-command menu immediately.
     app.bot_data["refresh_bot_commands"] = set_bot_commands
     set_bot_owner(bot_name, owner_id)
@@ -1536,7 +1512,20 @@ async def restart_bot(update: Update, context: ContextTypes.DEFAULT_TYPE):
     print("♻️ 正在重启机器人...", flush=True)
     logging.warning("♻️ 正在重启机器人...")
 
-    await asyncio.sleep(0.8)
+    # ``os.execv`` replaces the process without running ``main``'s shutdown
+    # block. Disconnect every long-lived Telethon client explicitly first, or
+    # its sender/receiver tasks are destroyed mid-await during the restart.
+    for app in list(ACTIVE_APPS.values()):
+        try:
+            await stop_telethon_forwarder(app)
+        except Exception as exc:
+            logging.warning(
+                "重启前关闭协议号转发失败 [%s]: %s",
+                app.bot_data.get("name"),
+                exc,
+            )
+
+    await asyncio.sleep(0.2)
     # # 1️⃣ 先结束所有正在进行的成语接龙
     # for chat_id in group_list.keys():
     #     fake_update = Update(
@@ -1833,30 +1822,76 @@ async def main():
             #     f"   ↳ 启用功能: {', '.join(sorted(app.bot_data.get('enabled_features', [])))}"
             # )
 
-        await asyncio.Event().wait()
+        shutdown_event = asyncio.Event()
+        loop = asyncio.get_running_loop()
+        received_signal = {"value": ""}
+
+        def _request_shutdown(sig):
+            received_signal["value"] = getattr(sig, "name", str(sig))
+            shutdown_event.set()
+
+        # Process managers normally use SIGTERM for a restart. Without this
+        # handler Python can close the loop immediately, leaving Telethon's
+        # sender/receiver tasks pending instead of running the cleanup below.
+        registered_signals = []
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            try:
+                loop.add_signal_handler(sig, _request_shutdown, sig)
+                registered_signals.append(sig)
+            except (NotImplementedError, RuntimeError):
+                # Windows/non-main-thread fallback still reaches the
+                # KeyboardInterrupt branch for Ctrl+C.
+                pass
+
+        await shutdown_event.wait()
+        signal_name = received_signal["value"]
+        if signal_name:
+            write_startup_debug(f"[main] received signal={signal_name}")
+            print(f"🛑 收到 {signal_name}，正在安全关闭机器人...")
     except KeyboardInterrupt:
         write_startup_debug("[main] keyboard interrupt")
         print("🛑 收到 Ctrl+C，正在安全关闭机器人...")
     finally:
-        for app in reversed(apps):
+        for sig in locals().get("registered_signals", []):
             try:
-                # Stop the long-lived Telethon loop and await client disconnects
-                # before PTB shuts down the event loop.
-                await stop_telethon_forwarder(app)
+                asyncio.get_running_loop().remove_signal_handler(sig)
+            except (NotImplementedError, RuntimeError):
+                pass
+        for app in reversed(apps):
+            # Prevent the periodic job from starting a new Telethon loop while
+            # this application is stopping.
+            app.bot_data["telethon_forwarder_stopping"] = True
+            try:
                 if app.updater and app.updater.running:
                     await app.updater.stop()
                 if app.running:
+                    # Stops the PTB job queue before Telethon disconnects.
                     await app.stop()
-                await app.shutdown()
-                unregister_running_app(app.bot_data.get("name"))
-                write_startup_debug(f"[main] stopped bot={app.bot_data.get('name')}")
             except Exception as e:
                 write_startup_debug(
-                    f"[main] stop failed bot={app.bot_data.get('name')} error={e}"
+                    f"[main] PTB stop failed bot={app.bot_data.get('name')} error={e}"
                 )
                 logging.exception(
-                    "停止机器人失败 [%s]: %s", app.bot_data.get("name"), e
+                    "停止机器人 PTB 组件失败 [%s]: %s", app.bot_data.get("name"), e
                 )
+            finally:
+                try:
+                    await stop_telethon_forwarder(app)
+                except Exception as e:
+                    logging.exception(
+                        "停止协议号转发失败 [%s]: %s", app.bot_data.get("name"), e
+                    )
+                try:
+                    await app.shutdown()
+                    unregister_running_app(app.bot_data.get("name"))
+                    write_startup_debug(f"[main] stopped bot={app.bot_data.get('name')}")
+                except Exception as e:
+                    write_startup_debug(
+                        f"[main] shutdown failed bot={app.bot_data.get('name')} error={e}"
+                    )
+                    logging.exception(
+                        "关闭机器人失败 [%s]: %s", app.bot_data.get("name"), e
+                    )
   
 def debug_print_message(update: Update) -> None:
     """打印 Telegram 消息正文、实体、媒体和转发来源，方便调试。"""

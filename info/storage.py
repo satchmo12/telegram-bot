@@ -88,6 +88,14 @@ def ensure_info_migrated() -> None:
         print(f"⚠️ info.json 分组迁移完成，但归档旧文件失败: {exc}")
 
 
+def group_info_exists(chat_id) -> bool:
+    """Whether this runtime bot has a persisted economy file for a group."""
+    ensure_info_migrated()
+    bot_name = get_runtime_bot_name()
+    base = os.path.join("data", bot_name, "info_groups") if bot_name else INFO_GROUP_DIR
+    return os.path.isfile(os.path.join(base, f"{str(chat_id)}.json"))
+
+
 def load_group_info(chat_id) -> dict:
     ensure_info_migrated()
     return _ensure_group_shape(load_json(_group_file(chat_id)))

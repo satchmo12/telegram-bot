@@ -114,6 +114,12 @@ async def log_group(update: Update, context: ContextTypes.DEFAULT_TYPE):
             "talk_points_amount": 1,
             "talk_points_daily_limit": 20,
             "talk_points_min_length": 5,
+            "points_drop_enabled": False,
+            "points_drop_probability": 10,
+            "points_drop_mode": "random",
+            "points_drop_min": 1,
+            "points_drop_max": 10,
+            "points_drop_fixed_values": [],
             "invite_points_enabled": False,
             "invite_username_enabled": False,
             "invite_points_amount": 100,
@@ -191,6 +197,19 @@ async def log_group(update: Update, context: ContextTypes.DEFAULT_TYPE):
         if "talk_points_min_length" not in group:
             group["talk_points_min_length"] = 5
             changed = True
+        point_drop_defaults = {
+            "points_drop_enabled": False,
+            "points_drop_probability": 10,
+            "points_drop_mode": "random",
+            "points_drop_min": 1,
+            "points_drop_max": 10,
+            "points_drop_fixed_values": [],
+        }
+        for key, value in point_drop_defaults.items():
+            if key not in group:
+                # Lists must not be shared between per-group configurations.
+                group[key] = list(value) if isinstance(value, list) else value
+                changed = True
         if "invite_points_enabled" not in group:
             group["invite_points_enabled"] = False
             changed = True
