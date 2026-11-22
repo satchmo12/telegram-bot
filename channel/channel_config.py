@@ -79,6 +79,12 @@ def _normalize_newlines(value: str) -> str:
     return re.sub(r"\n{2,}", "\n", text)
 
 
+def _is_channel_id(value) -> bool:
+    """Whether ``value`` is a Bot API channel/supergroup numeric ID."""
+    raw = str(value or "").strip()
+    return bool(re.fullmatch(r"-100\d+", raw))
+
+
 def _today_date():
     return datetime.now().date()
 
@@ -678,18 +684,29 @@ def start_channel_config_new(
     return text, _build_rule_panel_keyboard(context, idx, rule)
 
 
-def _clear_history_requests(user_id: str, rule_index: int) -> None:
+def _clear_history_requests(user_id: str, rule_index: int) -> list[str]:
+    """Cancel all queued/running historical jobs for one forwarding rule."""
     data = load_json(HISTORY_REQUESTS_FILE)
     if not isinstance(data, list):
-        return
+        return []
     remaining = []
+    cancelled_ids = []
     for item in data:
         if not isinstance(item, dict):
             continue
         if str(item.get("user_id", "")) == str(user_id) and int(item.get("rule_index", -1)) == int(rule_index):
+            request_id = str(item.get("request_id", "") or "")
+            if request_id:
+                cancelled_ids.append(request_id)
             continue
         remaining.append(item)
-    save_json(HISTORY_REQUESTS_FILE, remaining)
+    if len(remaining) != len(data):
+        save_json(HISTORY_REQUESTS_FILE, remaining)
+    # The forwarder checks this authorization between messages/albums. Revoking
+    # it makes a task already in progress stop before it sends another post.
+    for request_id in cancelled_ids:
+        revoke_protocol_history_request(request_id)
+    return cancelled_ids
 
 
 def _clear_wizard(context: ContextTypes.DEFAULT_TYPE):
@@ -1128,6 +1145,7 @@ def _update_rule_field(context: ContextTypes.DEFAULT_TYPE, user_id: str, index: 
     if index < 0 or index >= len(rules):
         return False
     rule = rules[index]
+    previous_rule = dict(rule)
     if field in {"name", "filter", "replace_channel_user", "replace_group_name", "replace_submit_user"}:
         rule[field] = value
     elif field == "enabled":
@@ -1197,6 +1215,10 @@ def _update_rule_field(context: ContextTypes.DEFAULT_TYPE, user_id: str, index: 
         return False
     rules[index] = rule
     _set_user_rules(context, user_id, rules)
+    if rule != previous_rule:
+        # A history request contains a rule snapshot. Once this rule changes,
+        # running that stale snapshot would send posts with old settings.
+        _clear_history_requests(user_id, index)
     # Rules are normally refreshed every 30 seconds. Wake the listener now so
     # a newly selected channel/protocol account takes effect immediately.
     try:
@@ -1508,19 +1530,7 @@ async def _handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 "可点击原面板中的“停止历史转发”取消。"
             )
         elif sub == "history_stop":
-            queued_requests = load_json(HISTORY_REQUESTS_FILE)
-            request_ids = []
-            if isinstance(queued_requests, list):
-                request_ids = [
-                    str(item.get("request_id", "") or "")
-                    for item in queued_requests
-                    if isinstance(item, dict)
-                    and str(item.get("user_id", "")) == user_id
-                    and int(item.get("rule_index", -1)) == idx
-                ]
             _clear_history_requests(user_id, idx)
-            for request_id in request_ids:
-                revoke_protocol_history_request(request_id)
             try:
                 from channel.telethon_forwarder import request_telethon_refresh
 
@@ -2042,21 +2052,27 @@ async def _handle_text_input(update: Update, context: ContextTypes.DEFAULT_TYPE)
         elif field == "source":
             try:
                 source_id = int(text)
-                _update_rule_field(context, user_id, idx, "source_id", source_id)
-                title = await _resolve_chat_title(context, source_id)
-                _update_rule_field(context, user_id, idx, "source_title", title or "")
             except Exception:
-                await update.message.reply_text("❗ 请输入正确的频道ID（数字）。")
+                await update.message.reply_text("❗ 请输入正确的频道 ID（如 -1001234567890）。")
                 return True
+            if not _is_channel_id(source_id):
+                await update.message.reply_text("❗ 监听频道 ID 必须是以 -100 开头的频道 ID，不是消息 ID 或用户 ID。")
+                return True
+            _update_rule_field(context, user_id, idx, "source_id", source_id)
+            title = await _resolve_chat_title(context, source_id)
+            _update_rule_field(context, user_id, idx, "source_title", title or "")
         elif field == "target":
             try:
                 target_id = int(text)
-                _update_rule_field(context, user_id, idx, "target_id", target_id)
-                title = await _resolve_chat_title(context, target_id)
-                _update_rule_field(context, user_id, idx, "target_title", title or "")
             except Exception:
-                await update.message.reply_text("❗ 请输入正确的频道ID（数字）。")
+                await update.message.reply_text("❗ 请输入正确的频道 ID（如 -1001234567890）。")
                 return True
+            if not _is_channel_id(target_id):
+                await update.message.reply_text("❗ 目标频道 ID 必须是以 -100 开头的频道 ID，不是消息 ID 或用户 ID。")
+                return True
+            _update_rule_field(context, user_id, idx, "target_id", target_id)
+            title = await _resolve_chat_title(context, target_id)
+            _update_rule_field(context, user_id, idx, "target_title", title or "")
         elif field == "include":
             mode, cleaned = _parse_merge_mode(text)
             if cleaned in {"清空", "清除", "删除", "无", "-"}:
@@ -2182,12 +2198,15 @@ async def _handle_text_input(update: Update, context: ContextTypes.DEFAULT_TYPE)
     if stage == "source_id":
         try:
             source_id = int(text)
-            draft["source_id"] = source_id
-            title = await _resolve_chat_title(context, source_id)
-            draft["source_title"] = title or ""
         except Exception:
-            await update.message.reply_text("❗ 请输入正确的频道ID（数字）。", reply_markup=_build_cancel_keyboard())
+            await update.message.reply_text("❗ 请输入正确的频道 ID（如 -1001234567890）。", reply_markup=_build_cancel_keyboard())
             return True
+        if not _is_channel_id(source_id):
+            await update.message.reply_text("❗ 搬运频道 ID 必须以 -100 开头；请勿填写消息 ID 或用户 ID。", reply_markup=_build_cancel_keyboard())
+            return True
+        draft["source_id"] = source_id
+        title = await _resolve_chat_title(context, source_id)
+        draft["source_title"] = title or ""
         state["stage"] = "target_id"
         await update.message.reply_text("请输入目标频道ID（数字ID，如 -1001234567890）：", reply_markup=_build_cancel_keyboard())
         return True
@@ -2195,12 +2214,15 @@ async def _handle_text_input(update: Update, context: ContextTypes.DEFAULT_TYPE)
     if stage == "target_id":
         try:
             target_id = int(text)
-            draft["target_id"] = target_id
-            title = await _resolve_chat_title(context, target_id)
-            draft["target_title"] = title or ""
         except Exception:
-            await update.message.reply_text("❗ 请输入正确的频道ID（数字）。", reply_markup=_build_cancel_keyboard())
+            await update.message.reply_text("❗ 请输入正确的频道 ID（如 -1001234567890）。", reply_markup=_build_cancel_keyboard())
             return True
+        if not _is_channel_id(target_id):
+            await update.message.reply_text("❗ 目标频道 ID 必须以 -100 开头；请勿填写消息 ID 或用户 ID。", reply_markup=_build_cancel_keyboard())
+            return True
+        draft["target_id"] = target_id
+        title = await _resolve_chat_title(context, target_id)
+        draft["target_title"] = title or ""
         state["stage"] = "enabled"
         await update.message.reply_text(
             "是否开启该规则？",
@@ -2299,7 +2321,11 @@ async def _handle_text_input(update: Update, context: ContextTypes.DEFAULT_TYPE)
             try:
                 value = int(text)
             except Exception:
-                await update.message.reply_text("❗ 请输入正确的频道ID（数字）。")
+                await update.message.reply_text("❗ 请输入正确的频道 ID（如 -1001234567890）。")
+                return True
+            if not _is_channel_id(value):
+                label = "搬运频道" if field == "source_id" else "目标频道"
+                await update.message.reply_text(f"❗ {label} ID 必须以 -100 开头；请勿填写消息 ID 或用户 ID。")
                 return True
         ok = _update_rule_field(context, user_id, idx, field, value)
         if not ok:

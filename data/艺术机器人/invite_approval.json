@@ -21902,5 +21902,158 @@
                 "message_id": 100888
             }
         ]
+    },
+    "-1002651731839:5875568719": {
+        "chat_id": -1002651731839,
+        "user_id": 5875568719,
+        "username": null,
+        "full_name": "randy cheng",
+        "inviter_id": 1723636611,
+        "inviter_name": "干🀄️学",
+        "inviter_username": "gzx180",
+        "invite_code": "jyrYMd",
+        "invite_link": "https://t.me/+WELknJqW8Qw3Yzcx",
+        "status": "approved",
+        "created_at": 1795328997,
+        "reviewed_at": 1795329291,
+        "reviewer_id": 7357117687,
+        "approved_invite_link": "https://t.me/+errqXE7aUJRhNGY5",
+        "reject_count": 0,
+        "review_messages": [
+            {
+                "admin_id": 5902600013,
+                "message_id": 101029
+            },
+            {
+                "admin_id": 6901038501,
+                "message_id": 101030
+            },
+            {
+                "admin_id": 667253432,
+                "message_id": 101031
+            },
+            {
+                "admin_id": 8457871671,
+                "message_id": 101032
+            },
+            {
+                "admin_id": 6593994431,
+                "message_id": 101033
+            },
+            {
+                "admin_id": 1643319893,
+                "message_id": 101034
+            },
+            {
+                "admin_id": 6596730058,
+                "message_id": 101035
+            },
+            {
+                "admin_id": 7357117687,
+                "message_id": 101036
+            }
+        ]
+    },
+    "-1002651731839:9252216762": {
+        "chat_id": -1002651731839,
+        "user_id": 9252216762,
+        "username": "KingVampire_1",
+        "full_name": "Vampire",
+        "inviter_id": 8413690613,
+        "inviter_name": "子受 商",
+        "inviter_username": "YZzhouwang",
+        "invite_code": "GD6XVB",
+        "invite_link": "https://t.me/+Rp143AihdcI4ZWEx",
+        "status": "approved",
+        "created_at": 1795334270,
+        "reviewed_at": 1795334284,
+        "reviewer_id": 7357117687,
+        "approved_invite_link": "https://t.me/+0hOhnpL-MbI3Yjgx",
+        "reject_count": 0,
+        "review_messages": [
+            {
+                "admin_id": 5902600013,
+                "message_id": 101146
+            },
+            {
+                "admin_id": 6901038501,
+                "message_id": 101147
+            },
+            {
+                "admin_id": 667253432,
+                "message_id": 101148
+            },
+            {
+                "admin_id": 8457871671,
+                "message_id": 101149
+            },
+            {
+                "admin_id": 6593994431,
+                "message_id": 101150
+            },
+            {
+                "admin_id": 1643319893,
+                "message_id": 101151
+            },
+            {
+                "admin_id": 6596730058,
+                "message_id": 101152
+            },
+            {
+                "admin_id": 7357117687,
+                "message_id": 101153
+            }
+        ]
+    },
+    "-1002651731839:8870479135": {
+        "chat_id": -1002651731839,
+        "user_id": 8870479135,
+        "username": "J3457X",
+        "full_name": "言",
+        "inviter_id": 169635279,
+        "inviter_name": "在赶ing",
+        "inviter_username": "zaigaiing",
+        "invite_code": "Tohr59",
+        "invite_link": "https://t.me/+rtWyatFj5cQyODBh",
+        "status": "pending",
+        "created_at": 1795336678,
+        "reviewed_at": 0,
+        "reviewer_id": 0,
+        "approved_invite_link": "",
+        "reject_count": 0,
+        "review_messages": [
+            {
+                "admin_id": 5902600013,
+                "message_id": 101202
+            },
+            {
+                "admin_id": 6901038501,
+                "message_id": 101203
+            },
+            {
+                "admin_id": 667253432,
+                "message_id": 101204
+            },
+            {
+                "admin_id": 8457871671,
+                "message_id": 101205
+            },
+            {
+                "admin_id": 6593994431,
+                "message_id": 101206
+            },
+            {
+                "admin_id": 1643319893,
+                "message_id": 101207
+            },
+            {
+                "admin_id": 6596730058,
+                "message_id": 101208
+            },
+            {
+                "admin_id": 7357117687,
+                "message_id": 101209
+            }
+        ]
     }
 }

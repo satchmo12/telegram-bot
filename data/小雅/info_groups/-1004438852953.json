@@ -4198,6 +4198,25 @@
             "defense": 5,
             "equipment_attack": 0,
             "equipment_defense": 0
+        },
+        "8728549196": {
+            "name": "Steven Choi",
+            "username": null,
+            "balance": 100,
+            "points": 0,
+            "stamina": 100,
+            "charm": 60,
+            "mood": 80,
+            "luck": 100,
+            "hunger": 100,
+            "relationship_status": "单身",
+            "level": 1,
+            "exp": 0,
+            "hp": 100,
+            "attack": 10,
+            "defense": 5,
+            "equipment_attack": 0,
+            "equipment_defense": 0
         }
     }
 }

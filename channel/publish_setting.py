@@ -127,6 +127,9 @@ TEMPLATE_FLOW_KEY = "publish_template_flow"
 USER_MARK_SETTING_KEY = "publish_user_mark_setting"
 USER_MARK_SELECTION_KEY = "publish_user_mark_selection"
 USER_MARK_COMMAND = "帅哥"
+# Stable ID returned by Telegram in ``Message.users_shared`` after a user is
+# picked from the bottom-keyboard system selector.
+USER_MARK_REQUEST_ID = 902315
 PROTOCOL_AUTO_SUBMISSION_KEY = "publish_protocol_auto_submission"
 # A protocol account sends ``/protocol_submit`` immediately before each native
 # channel forward.  Bot updates can be processed concurrently, so more than
@@ -1552,6 +1555,19 @@ def _user_mark_target_from_user(user) -> dict:
     }
 
 
+def _user_mark_target_from_shared_user(shared_user) -> dict:
+    """Build a mark target from Telegram's bottom-keyboard user picker."""
+    first_name = str(getattr(shared_user, "first_name", "") or "").strip()
+    last_name = str(getattr(shared_user, "last_name", "") or "").strip()
+    username = str(getattr(shared_user, "username", "") or "").strip().lstrip("@")
+    name = " ".join(part for part in (first_name, last_name) if part) or username or "用户"
+    return {
+        "user_id": int(getattr(shared_user, "user_id", 0) or 0),
+        "name": name[:128],
+        "username": username[:32],
+    }
+
+
 def _ensure_user_mark_target(target: dict) -> dict:
     data = _load_user_marks()
     user_id = int(target.get("user_id", 0) or 0)
@@ -1740,6 +1756,50 @@ async def _handle_user_mark_callback(query, context: ContextTypes.DEFAULT_TYPE, 
             reply_markup=_user_mark_result_keyboard(target_user_id),
         )
     return await query.answer("标记操作无效。", show_alert=True)
+
+
+async def _handle_user_mark_users_shared(update: Update, context: ContextTypes.DEFAULT_TYPE) -> bool:
+    """Show/manage marks for a user selected from the private bottom keyboard."""
+    msg = update.message
+    chat = update.effective_chat
+    actor = update.effective_user
+    shared = getattr(msg, "users_shared", None) if msg else None
+    if not msg or not shared or int(getattr(shared, "request_id", 0) or 0) != USER_MARK_REQUEST_ID:
+        return False
+    if not chat or chat.type != "private":
+        return True
+    if not actor:
+        return True
+
+    config = load_publish_config()
+    labels = _user_mark_labels(config)
+    if not bool(config.get("user_mark_enabled", False)):
+        await msg.reply_text("❌ 请先在投稿设置中开启“用户标记”。")
+        return True
+    if not labels:
+        await msg.reply_text("❌ 请先在投稿设置的“用户标记设置”中配置可选标签。")
+        return True
+
+    users = list(getattr(shared, "users", ()) or ())[:1]
+    if not users:
+        await msg.reply_text("❌ 未收到所选用户的信息，请重新选择。")
+        return True
+    target = _user_mark_target_from_shared_user(users[0])
+    if not target.get("user_id"):
+        await msg.reply_text("❌ 所选用户无效，请重新选择。")
+        return True
+
+    _ensure_user_mark_target(target)
+    await msg.reply_text(
+        _user_mark_result_text(target, config),
+        reply_markup=_user_mark_result_keyboard(target["user_id"]),
+    )
+    return True
+
+
+async def _user_mark_users_shared_interceptor(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if await _handle_user_mark_users_shared(update, context):
+        raise ApplicationHandlerStop
 
 
 async def _handle_user_mark_query(update: Update, context: ContextTypes.DEFAULT_TYPE) -> bool:
@@ -14206,6 +14266,15 @@ def register_publish_setting_handlers(app):
             _checkin_group_interceptor,
         ),
         group=-23,
+    )
+    # The private bottom keyboard uses Telegram's native user picker. It must
+    # run before generic text/update handlers consume the service message.
+    app.add_handler(
+        MessageHandler(
+            filters.StatusUpdate.USERS_SHARED,
+            _user_mark_users_shared_interceptor,
+        ),
+        group=-21,
     )
     # User marking is triggered by replying “标记” to a group member's message.
     app.add_handler(

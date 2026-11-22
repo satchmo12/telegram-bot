@@ -40399,6 +40399,136 @@
             "backup_channel_id": -1002667629429,
             "backup_message_id": 8198,
             "created_at": 1795320427
+        },
+        "-1002750050910:43592": {
+            "backup_channel_id": -1002667629429,
+            "backup_message_id": 8206,
+            "created_at": 1795325931
+        },
+        "-1002750050910:43585": {
+            "backup_channel_id": -1002667629429,
+            "backup_message_id": 8199,
+            "created_at": 1795325931
+        },
+        "-1002750050910:43586": {
+            "backup_channel_id": -1002667629429,
+            "backup_message_id": 8200,
+            "created_at": 1795325931
+        },
+        "-1002750050910:43587": {
+            "backup_channel_id": -1002667629429,
+            "backup_message_id": 8201,
+            "created_at": 1795325931
+        },
+        "-1002750050910:43588": {
+            "backup_channel_id": -1002667629429,
+            "backup_message_id": 8202,
+            "created_at": 1795325931
+        },
+        "-1002750050910:43589": {
+            "backup_channel_id": -1002667629429,
+            "backup_message_id": 8203,
+            "created_at": 1795325931
+        },
+        "-1002750050910:43590": {
+            "backup_channel_id": -1002667629429,
+            "backup_message_id": 8204,
+            "created_at": 1795325931
+        },
+        "-1002750050910:43591": {
+            "backup_channel_id": -1002667629429,
+            "backup_message_id": 8205,
+            "created_at": 1795325931
+        },
+        "-1002750050910:43593": {
+            "backup_channel_id": -1002667629429,
+            "backup_message_id": 8207,
+            "created_at": 1795325931
+        },
+        "-1002750050910:43603": {
+            "backup_channel_id": -1002667629429,
+            "backup_message_id": 8215,
+            "created_at": 1795331598
+        },
+        "-1002750050910:43604": {
+            "backup_channel_id": -1002667629429,
+            "backup_message_id": 8216,
+            "created_at": 1795331724
+        },
+        "-1002750050910:43605": {
+            "backup_channel_id": -1002667629429,
+            "backup_message_id": 8217,
+            "created_at": 1795332285
+        },
+        "-1002750050910:43606": {
+            "backup_channel_id": -1002667629429,
+            "backup_message_id": 8218,
+            "created_at": 1795332285
+        },
+        "-1002750050910:43607": {
+            "backup_channel_id": -1002667629429,
+            "backup_message_id": 8219,
+            "created_at": 1795332285
+        },
+        "-1002750050910:43608": {
+            "backup_channel_id": -1002667629429,
+            "backup_message_id": 8220,
+            "created_at": 1795332285
+        },
+        "-1002750050910:43609": {
+            "backup_channel_id": -1002667629429,
+            "backup_message_id": 8221,
+            "created_at": 1795332285
+        },
+        "-1002750050910:43610": {
+            "backup_channel_id": -1002667629429,
+            "backup_message_id": 8222,
+            "created_at": 1795332285
+        },
+        "-1002750050910:43611": {
+            "backup_channel_id": -1002667629429,
+            "backup_message_id": 8223,
+            "created_at": 1795332285
+        },
+        "-1002750050910:43612": {
+            "backup_channel_id": -1002667629429,
+            "backup_message_id": 8224,
+            "created_at": 1795332285
+        },
+        "-1002750050910:43613": {
+            "backup_channel_id": -1002667629429,
+            "backup_message_id": 8225,
+            "created_at": 1795332285
+        },
+        "-1002750050910:43614": {
+            "backup_channel_id": -1002667629429,
+            "backup_message_id": 8226,
+            "created_at": 1795334573
+        },
+        "-1002750050910:43615": {
+            "backup_channel_id": -1002667629429,
+            "backup_message_id": 8227,
+            "created_at": 1795334573
+        },
+        "-1002750050910:43616": {
+            "backup_channel_id": -1002667629429,
+            "backup_message_id": 8228,
+            "created_at": 1795334573
+        },
+        "-1002750050910:43617": {
+            "backup_channel_id": -1002667629429,
+            "backup_message_id": 8229,
+            "created_at": 1795334573
+        },
+        "-1002750050910:43618": {
+            "backup_channel_id": -1002667629429,
+            "backup_message_id": 8230,
+            "created_at": 1795334573
+        },
+        "-1002750050910:43619": {
+            "backup_channel_id": -1002667629429,
+            "backup_message_id": 8231,
+            "created_at": 1795334573
         }
     }
 }

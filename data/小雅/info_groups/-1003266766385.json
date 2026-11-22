@@ -1676,7 +1676,7 @@
             "name": "封卡 冻币 先解后付 主页有群",
             "username": "vermarie82",
             "balance": 100,
-            "points": 257,
+            "points": 258,
             "stamina": 100,
             "charm": 100,
             "mood": 80,
@@ -15717,7 +15717,7 @@
             "name": "芝士🎉就是💙力量",
             "username": "tpjimfjn0mh1b1",
             "balance": 100,
-            "points": 10,
+            "points": 11,
             "stamina": 100,
             "charm": 92,
             "mood": 80,
@@ -22481,7 +22481,7 @@
             "name": "一只困🍎+💙困熊↓",
             "username": "sb51mf6znoozod",
             "balance": 100,
-            "points": 5,
+            "points": 6,
             "stamina": 100,
             "charm": 74,
             "mood": 80,
@@ -23279,7 +23279,7 @@
             "name": "予诚| 外露",
             "username": "swzftteh58bsde",
             "balance": 100,
-            "points": 23,
+            "points": 24,
             "stamina": 100,
             "charm": 72,
             "mood": 80,
@@ -24305,7 +24305,7 @@
             "name": "Ronald Wright",
             "username": "dmnXUV",
             "balance": 100,
-            "points": 96,
+            "points": 99,
             "stamina": 100,
             "charm": 70,
             "mood": 80,
@@ -24438,7 +24438,7 @@
             "name": "芝🎀士就¥是←力量",
             "username": "wrjnpd30d1mbn2z66",
             "balance": 100,
-            "points": 4,
+            "points": 5,
             "stamina": 100,
             "charm": 70,
             "mood": 80,
@@ -25939,7 +25939,7 @@
             "name": "Albert Robinson",
             "username": "HARMDESTROYED",
             "balance": 100,
-            "points": 64,
+            "points": 65,
             "stamina": 100,
             "charm": 68,
             "mood": 80,
@@ -26965,7 +26965,7 @@
             "name": "屿上✨🍓꧁♥听潮",
             "username": "m8ue4snu09yjps",
             "balance": 100,
-            "points": 16,
+            "points": 17,
             "stamina": 100,
             "charm": 66,
             "mood": 80,
@@ -29283,7 +29283,7 @@
             "name": "落日邮差",
             "username": "dsqvtg161d7mys",
             "balance": 100,
-            "points": 6,
+            "points": 8,
             "stamina": 100,
             "charm": 64,
             "mood": 80,
@@ -30670,7 +30670,7 @@
             "name": "Ethan Kazeo",
             "username": "eaFgfLUO",
             "balance": 100,
-            "points": 17,
+            "points": 20,
             "stamina": 100,
             "charm": 60,
             "mood": 80,
@@ -30745,6 +30745,158 @@
         "5504901569": {
             "name": "包得吃",
             "username": "BB22000r",
+            "balance": 100,
+            "points": 5,
+            "stamina": 100,
+            "charm": 60,
+            "mood": 80,
+            "luck": 100,
+            "hunger": 100,
+            "relationship_status": "单身",
+            "level": 1,
+            "exp": 0,
+            "hp": 100,
+            "attack": 10,
+            "defense": 5,
+            "equipment_attack": 0,
+            "equipment_defense": 0
+        },
+        "6472861891": {
+            "name": "芝士就是力量",
+            "username": "oyf748ykbeticl",
+            "balance": 100,
+            "points": 1,
+            "stamina": 100,
+            "charm": 60,
+            "mood": 80,
+            "luck": 100,
+            "hunger": 100,
+            "relationship_status": "单身",
+            "level": 1,
+            "exp": 0,
+            "hp": 100,
+            "attack": 10,
+            "defense": 5,
+            "equipment_attack": 0,
+            "equipment_defense": 0
+        },
+        "6330119066": {
+            "name": "Ash T",
+            "username": null,
+            "balance": 100,
+            "points": 1,
+            "stamina": 100,
+            "charm": 60,
+            "mood": 80,
+            "luck": 100,
+            "hunger": 100,
+            "relationship_status": "单身",
+            "level": 1,
+            "exp": 0,
+            "hp": 100,
+            "attack": 10,
+            "defense": 5,
+            "equipment_attack": 0,
+            "equipment_defense": 0
+        },
+        "8750974868": {
+            "name": "NJC13",
+            "username": "lk2a1f5_bot",
+            "balance": 100,
+            "points": 0,
+            "stamina": 100,
+            "charm": 60,
+            "mood": 80,
+            "luck": 100,
+            "hunger": 100,
+            "relationship_status": "单身",
+            "level": 1,
+            "exp": 0,
+            "hp": 100,
+            "attack": 10,
+            "defense": 5,
+            "equipment_attack": 0,
+            "equipment_defense": 0
+        },
+        "9082760282": {
+            "name": "NCB58",
+            "username": "ww60iew_bot",
+            "balance": 100,
+            "points": 0,
+            "stamina": 100,
+            "charm": 60,
+            "mood": 80,
+            "luck": 100,
+            "hunger": 100,
+            "relationship_status": "单身",
+            "level": 1,
+            "exp": 0,
+            "hp": 100,
+            "attack": 10,
+            "defense": 5,
+            "equipment_attack": 0,
+            "equipment_defense": 0
+        },
+        "6110498595": {
+            "name": "Robin Rajput",
+            "username": "kg7Q2Ud",
+            "balance": 100,
+            "points": 3,
+            "stamina": 100,
+            "charm": 60,
+            "mood": 80,
+            "luck": 100,
+            "hunger": 100,
+            "relationship_status": "单身",
+            "level": 1,
+            "exp": 0,
+            "hp": 100,
+            "attack": 10,
+            "defense": 5,
+            "equipment_attack": 0,
+            "equipment_defense": 0
+        },
+        "8666371971": {
+            "name": "MNM21",
+            "username": "inj97us_bot",
+            "balance": 100,
+            "points": 0,
+            "stamina": 100,
+            "charm": 60,
+            "mood": 80,
+            "luck": 100,
+            "hunger": 100,
+            "relationship_status": "单身",
+            "level": 1,
+            "exp": 0,
+            "hp": 100,
+            "attack": 10,
+            "defense": 5,
+            "equipment_attack": 0,
+            "equipment_defense": 0
+        },
+        "9284822478": {
+            "name": "KZH80",
+            "username": "x_nikb61bot",
+            "balance": 100,
+            "points": 0,
+            "stamina": 100,
+            "charm": 60,
+            "mood": 80,
+            "luck": 100,
+            "hunger": 100,
+            "relationship_status": "单身",
+            "level": 1,
+            "exp": 0,
+            "hp": 100,
+            "attack": 10,
+            "defense": 5,
+            "equipment_attack": 0,
+            "equipment_defense": 0
+        },
+        "5117731275": {
+            "name": "招海外推广",
+            "username": "ismaelw2",
             "balance": 100,
             "points": 0,
             "stamina": 100,
@@ -31422,6 +31574,12 @@
             }
         ],
         "5234049820": [
+            {
+                "timestamp": 1795331165,
+                "reason": "发言积分",
+                "amount": 1,
+                "balance": 258
+            },
             {
                 "timestamp": 1795321546,
                 "reason": "每日签到",
@@ -120923,6 +121081,12 @@
         ],
         "5603358803": [
             {
+                "timestamp": 1795328085,
+                "reason": "发言积分",
+                "amount": 1,
+                "balance": 11
+            },
+            {
                 "timestamp": 1795257998,
                 "reason": "发言积分",
                 "amount": 1,
@@ -123028,6 +123192,12 @@
             }
         ],
         "5549020894": [
+            {
+                "timestamp": 1795328349,
+                "reason": "发言积分",
+                "amount": 1,
+                "balance": 6
+            },
             {
                 "timestamp": 1795175166,
                 "reason": "发言积分",
@@ -127478,6 +127648,12 @@
             }
         ],
         "8852491499": [
+            {
+                "timestamp": 1795335386,
+                "reason": "发言积分",
+                "amount": 1,
+                "balance": 24
+            },
             {
                 "timestamp": 1795319163,
                 "reason": "发言积分",
@@ -134589,6 +134765,24 @@
         ],
         "8794181315": [
             {
+                "timestamp": 1795333977,
+                "reason": "发言积分",
+                "amount": 1,
+                "balance": 99
+            },
+            {
+                "timestamp": 1795332887,
+                "reason": "发言积分",
+                "amount": 1,
+                "balance": 98
+            },
+            {
+                "timestamp": 1795330280,
+                "reason": "发言积分",
+                "amount": 1,
+                "balance": 97
+            },
+            {
                 "timestamp": 1795317777,
                 "reason": "发言积分",
                 "amount": 1,
@@ -135608,6 +135802,12 @@
             }
         ],
         "5210174680": [
+            {
+                "timestamp": 1795328597,
+                "reason": "发言积分",
+                "amount": 1,
+                "balance": 5
+            },
             {
                 "timestamp": 1795080251,
                 "reason": "发言积分",
@@ -136774,6 +136974,12 @@
             }
         ],
         "8988125862": [
+            {
+                "timestamp": 1795331486,
+                "reason": "发言积分",
+                "amount": 1,
+                "balance": 65
+            },
             {
                 "timestamp": 1795317841,
                 "reason": "发言积分",
@@ -139064,6 +139270,12 @@
             }
         ],
         "6015975415": [
+            {
+                "timestamp": 1795331403,
+                "reason": "发言积分",
+                "amount": 1,
+                "balance": 17
+            },
             {
                 "timestamp": 1795320567,
                 "reason": "发言积分",
@@ -143892,6 +144104,18 @@
             }
         ],
         "6789711698": [
+            {
+                "timestamp": 1795334215,
+                "reason": "发言积分",
+                "amount": 1,
+                "balance": 8
+            },
+            {
+                "timestamp": 1795330159,
+                "reason": "发言积分",
+                "amount": 1,
+                "balance": 7
+            },
             {
                 "timestamp": 1795257135,
                 "reason": "发言积分",
@@ -148761,6 +148985,24 @@
         ],
         "6728723126": [
             {
+                "timestamp": 1795326823,
+                "reason": "发言积分",
+                "amount": 1,
+                "balance": 20
+            },
+            {
+                "timestamp": 1795326103,
+                "reason": "发言积分",
+                "amount": 1,
+                "balance": 19
+            },
+            {
+                "timestamp": 1795325383,
+                "reason": "发言积分",
+                "amount": 1,
+                "balance": 18
+            },
+            {
                 "timestamp": 1795323744,
                 "reason": "发言积分",
                 "amount": 1,
@@ -148858,6 +149100,74 @@
             },
             {
                 "timestamp": 1795312165,
+                "reason": "发言积分",
+                "amount": 1,
+                "balance": 1
+            }
+        ],
+        "5504901569": [
+            {
+                "timestamp": 1795333976,
+                "reason": "发言积分",
+                "amount": 1,
+                "balance": 5
+            },
+            {
+                "timestamp": 1795332497,
+                "reason": "发言积分",
+                "amount": 1,
+                "balance": 4
+            },
+            {
+                "timestamp": 1795330280,
+                "reason": "发言积分",
+                "amount": 1,
+                "balance": 3
+            },
+            {
+                "timestamp": 1795329471,
+                "reason": "发言积分",
+                "amount": 1,
+                "balance": 2
+            },
+            {
+                "timestamp": 1795326142,
+                "reason": "发言积分",
+                "amount": 1,
+                "balance": 1
+            }
+        ],
+        "6330119066": [
+            {
+                "timestamp": 1795332586,
+                "reason": "发言积分",
+                "amount": 1,
+                "balance": 1
+            }
+        ],
+        "6110498595": [
+            {
+                "timestamp": 1795336693,
+                "reason": "发言积分",
+                "amount": 1,
+                "balance": 3
+            },
+            {
+                "timestamp": 1795336120,
+                "reason": "发言积分",
+                "amount": 1,
+                "balance": 2
+            },
+            {
+                "timestamp": 1795334580,
+                "reason": "发言积分",
+                "amount": 1,
+                "balance": 1
+            }
+        ],
+        "6472861891": [
+            {
+                "timestamp": 1795334674,
                 "reason": "发言积分",
                 "amount": 1,
                 "balance": 1

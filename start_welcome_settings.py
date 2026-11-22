@@ -7,6 +7,7 @@ START_WELCOME_FILE = "config_data/start_welcome.json"
 START_WELCOME_EDIT_KEY = "start_welcome_editing"
 START_WELCOME_RETURN_TO_SETTINGS_KEY = "start_welcome_return_to_settings"
 START_REPLY_KEYBOARD_CONFIG_KEY = "show_reply_keyboard"
+REPLY_KEYBOARD_BUTTON_CONFIG_KEY = "reply_keyboard_button_enabled"
 
 
 def load_start_welcome_config() -> dict:
@@ -16,8 +17,19 @@ def load_start_welcome_config() -> dict:
 
 
 def start_reply_keyboard_enabled() -> bool:
-    """Whether a normal private ``/start`` sends the bottom reply keyboard."""
+    """Whether /start should actively open the available bottom keyboard."""
     return bool(load_start_welcome_config().get(START_REPLY_KEYBOARD_CONFIG_KEY, True))
+
+
+def reply_keyboard_button_enabled() -> bool:
+    """Whether users may receive the optional bottom-keyboard button at all."""
+    return bool(load_start_welcome_config().get(REPLY_KEYBOARD_BUTTON_CONFIG_KEY, False))
+
+
+def set_reply_keyboard_button_enabled(enabled: bool) -> None:
+    config = load_start_welcome_config()
+    config[REPLY_KEYBOARD_BUTTON_CONFIG_KEY] = bool(enabled)
+    save_json(START_WELCOME_FILE, config)
 
 
 def set_start_reply_keyboard_enabled(enabled: bool) -> None:

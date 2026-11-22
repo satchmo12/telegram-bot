@@ -45,6 +45,7 @@ try:
     from telethon.tl.types import (
         MessageEntityBlockquote,
         MessageEntitySpoiler,
+        MessageEntityCustomEmoji,
         MessageEntityUrl,
         MessageEntityTextUrl,
     )
@@ -52,10 +53,6 @@ try:
         from telethon.extensions import html as telethon_html
     except Exception:
         telethon_html = None
-    try:
-        from telethon.extensions import markdown as telethon_markdown
-    except Exception:
-        telethon_markdown = None
 except Exception:  # pragma: no cover - 运行时缺依赖
     TelegramClient = None
     events = None
@@ -64,10 +61,10 @@ except Exception:  # pragma: no cover - 运行时缺依赖
     SendInlineBotResultRequest = None
     MessageEntityBlockquote = None
     MessageEntitySpoiler = None
+    MessageEntityCustomEmoji = None
     MessageEntityUrl = None
-    MessageEntityTextUrl = None
     telethon_html = None
-    telethon_markdown = None
+    MessageEntityTextUrl = None
 
 if TYPE_CHECKING:
     from telethon import TelegramClient as TelethonClient
@@ -147,6 +144,11 @@ def _has_link(text: str, entities=None) -> bool:
     return False
 
 
+def _is_channel_id(value) -> bool:
+    """Whether a configured history endpoint is a channel/supergroup ID."""
+    return bool(re.fullmatch(r"-100\d+", str(value or "").strip()))
+
+
 def _should_skip_by_links(rule: dict, text: str, entities=None) -> bool:
     if rule.get("skip_links"):
         return _has_link(text or "", entities)
@@ -182,66 +184,8 @@ def _normalize_entities(entities):
         return None
 
 
-def _entity_text_slice(text: str, offset: int, length: int) -> str:
-    """Extract a Telethon entity span using Telegram's UTF-16 offsets."""
-    if not text or length <= 0 or offset < 0:
-        return ""
-    try:
-        encoded = text.encode("utf-16-le")
-        return encoded[offset * 2 : (offset + length) * 2].decode("utf-16-le")
-    except (UnicodeEncodeError, UnicodeDecodeError):
-        return ""
-
-
-def _repair_visible_url_text_links(text: str, entities):
-    """Keep full deep-link targets when a URL label is cloned verbatim.
-
-    Some older historical clones contain a ``MessageEntityTextUrl`` whose
-    visible label is the complete Telegram deep link but whose stored target
-    stopped at an underscore (for example ``start=report_``). Telegram then
-    displays the full text while opening the truncated target. Whenever the
-    label itself is a complete URL and extends the stored URL, the label is
-    the authoritative target.
-    """
-    normalized = _normalize_entities(entities)
-    if not text or not normalized or MessageEntityTextUrl is None:
-        return normalized
-    repaired = []
-    for entity in normalized:
-        if not isinstance(entity, MessageEntityTextUrl):
-            repaired.append(entity)
-            continue
-        try:
-            offset = int(getattr(entity, "offset", 0))
-            length = int(getattr(entity, "length", 0))
-            target = str(getattr(entity, "url", "") or "")
-        except (TypeError, ValueError):
-            repaired.append(entity)
-            continue
-        label = _entity_text_slice(text, offset, length).strip()
-        # Do not rewrite ordinary named links. Only repair a visible URL that
-        # is a strict extension of the existing (truncated) target.
-        if (
-            re.match(r"^https?://[^\s]+$", label, flags=re.IGNORECASE)
-            and target
-            and label.startswith(target)
-            and len(label) > len(target)
-        ):
-            try:
-                clone = entity.__class__(offset=offset, length=length, url=label)
-            except Exception:
-                repaired.append(entity)
-            else:
-                repaired.append(clone)
-                if DEBUG_FORWARD:
-                    print(f"🔗 已修复克隆深链: {target} -> {label}")
-            continue
-        repaired.append(entity)
-    return repaired
-
-
 async def _send_message_safe(client, target_id, text: str, *, entities=None, file=None):
-    normalized = _repair_visible_url_text_links(text or "", entities)
+    normalized = _normalize_entities(entities)
     try:
         if normalized:
             return await client.send_message(
@@ -255,7 +199,7 @@ async def _send_message_safe(client, target_id, text: str, *, entities=None, fil
 
 
 async def _send_file_safe(client, target_id, files, *, caption: str = "", entities=None):
-    normalized = _repair_visible_url_text_links(caption or "", entities)
+    normalized = _normalize_entities(entities)
     try:
         if normalized:
             return await client.send_file(
@@ -268,37 +212,38 @@ async def _send_file_safe(client, target_id, files, *, caption: str = "", entiti
         raise
 
 
-def _caption_to_parse_mode(text: str, entities):
-    if not text or not entities:
-        return None, None
-    try:
-        if telethon_html:
-            return telethon_html.unparse(text, entities), "html"
-    except Exception:
-        pass
-    try:
-        if telethon_markdown:
-            return telethon_markdown.unparse(text, entities), "md"
-    except Exception:
-        pass
-    return None, None
+def _has_custom_emoji_entities(entities) -> bool:
+    return bool(
+        MessageEntityCustomEmoji
+        and any(isinstance(entity, MessageEntityCustomEmoji) for entity in entities or [])
+    )
 
 
 async def _send_album_with_caption(client, target_id, files, *, caption: str = "", entities=None):
-    # Telethon's album ``formatting_entities`` path can drop premium/custom
-    # emoji on some versions. Serialize to HTML instead: its ``tg-emoji`` tags
-    # preserve the custom-emoji document ID, while the repaired TextUrl entity
-    # retains the complete deep-link target.
-    normalized = _repair_visible_url_text_links(caption or "", entities)
-    if normalized and caption:
-        parsed_caption, parse_mode = _caption_to_parse_mode(caption, normalized)
-        if parsed_caption and parse_mode:
-            return await client.send_file(
-                target_id,
-                files,
-                caption=parsed_caption,
-                parse_mode=parse_mode,
-            )
+    """Clone album captions without changing their text or link targets.
+
+    Some Telethon versions lose ``MessageEntityCustomEmoji`` when an album is
+    sent with ``formatting_entities``.  For captions that contain a premium
+    emoji only, serialize the *same* text/entities to Telethon HTML; this
+    retains the custom-emoji document ID while preserving TextUrl targets.
+    All other album captions use their source entities directly.
+    """
+    normalized = _normalize_entities(entities)
+    if caption and normalized and _has_custom_emoji_entities(normalized) and telethon_html:
+        try:
+            html_caption = telethon_html.unparse(caption, normalized)
+            if html_caption:
+                return await client.send_file(
+                    target_id,
+                    files,
+                    caption=html_caption,
+                    parse_mode="html",
+                )
+        except Exception as exc:
+            # Preserve the source entities directly if HTML serialization is
+            # unavailable for an uncommon entity combination.
+            if DEBUG_FORWARD:
+                print(f"⚠️ 相册会员表情保留失败，改用原实体发送: {exc}")
     return await _send_file_safe(
         client, target_id, files, caption=caption or "", entities=normalized
     )
@@ -1126,7 +1071,7 @@ def _mapped_target_message_ids(state: dict, mapping_key: str, source_message_id:
 
 async def _edit_message_safe(client, target_id, message_id: int, text: str, *, entities=None):
     """Edit a copied text or media caption while preserving entities when possible."""
-    normalized = _repair_visible_url_text_links(text or "", entities)
+    normalized = _normalize_entities(entities)
     try:
         if normalized:
             return await client.edit_message(
@@ -2126,7 +2071,22 @@ async def _process_history_requests():
             submission_bot = _submission_bot_username(rule)
             if not sources or (not targets and not submission_bot):
                 continue
-            source_id = int(sources[0])
+            source_id = sources[0]
+            if not _is_channel_id(source_id):
+                print(
+                    "⚠️ 已取消无效历史转发任务：监听频道 ID 必须以 -100 开头，"
+                    f"当前为 {source_id!r}。请重新选择频道后再创建任务。"
+                )
+                continue
+            invalid_target = next((target for target in targets if not _is_channel_id(target)), None)
+            if invalid_target is not None:
+                print(
+                    "⚠️ 已取消无效历史转发任务：目标频道 ID 必须以 -100 开头，"
+                    f"当前为 {invalid_target!r}。请重新选择目标频道后再创建任务。"
+                )
+                continue
+            source_id = int(source_id)
+            targets = [int(target) for target in targets]
             if submission_bot and request_id:
                 try:
                     account = await client.get_me()
@@ -2202,6 +2162,9 @@ async def _process_history_requests():
                     break
 
                 recent_ids = set(_recent_ids_for_key(state, key))
+                # Historical cloning follows the same rule as live cloning:
+                # do not rebuild text/entities unless a text option is set.
+                apply_processing = _needs_processing(rule)
                 current_gid = None
                 current_group = []
 
@@ -2222,18 +2185,23 @@ async def _process_history_requests():
                     raw_caption = caption_msg.message or ""
                     if _should_skip_by_links(rule, raw_caption, caption_msg.entities):
                         return
-                    if _has_fold_entities(caption_msg.entities):
-                        processed_caption, processed_caption_entities = _process_text_preserve_folds(
-                            raw_caption, rule, caption_msg.entities
-                        )
-                    else:
-                        if caption_msg.entities:
+                    if apply_processing:
+                        if _has_fold_entities(caption_msg.entities):
+                            processed_caption, processed_caption_entities = _process_text_preserve_folds(
+                                raw_caption, rule, caption_msg.entities
+                            )
+                        elif caption_msg.entities:
                             processed_caption, processed_caption_entities = _process_text_with_entities(
                                 raw_caption, rule, caption_msg.entities
                             )
                         else:
                             processed_caption = _process_text(raw_caption, rule)
                             processed_caption_entities = None
+                    else:
+                        # A plain channel clone must send exactly the source
+                        # caption and entities. Do not remap or repair URLs.
+                        processed_caption = raw_caption if raw_caption else None
+                        processed_caption_entities = caption_msg.entities
                     if processed_caption == "":
                         return
                     files = [m.media for m in group_msgs if m.media]
@@ -2308,13 +2276,19 @@ async def _process_history_requests():
                     raw_text = message.message or ""
                     if _should_skip_by_links(rule, raw_text, message.entities):
                         continue
-                    processed_entities = None
-                    if message.entities:
-                        processed_text, processed_entities = _process_text_with_entities(
-                            raw_text, rule, message.entities
-                        )
+                    if apply_processing:
+                        if message.entities:
+                            processed_text, processed_entities = _process_text_with_entities(
+                                raw_text, rule, message.entities
+                            )
+                        else:
+                            processed_text = _process_text(raw_text, rule)
+                            processed_entities = None
                     else:
-                        processed_text = _process_text(raw_text, rule)
+                        # Keep the exact text and entities for a clone rule
+                        # with no text-processing options configured.
+                        processed_text = raw_text if raw_text else None
+                        processed_entities = message.entities
                     if processed_text == "":
                         continue
                     if processed_text is None:

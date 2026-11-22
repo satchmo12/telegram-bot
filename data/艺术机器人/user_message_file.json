@@ -19395,5 +19395,29 @@
         "channel_message_id": 11337,
         "channel_id": -1002443206113,
         "publish_time": 1795269593
+    },
+    {
+        "user_id": 8636983362,
+        "user_chat_id": 8636983362,
+        "username": "Gf22662",
+        "user_message_id": 100949,
+        "source_message_ids": [
+            100949
+        ],
+        "channel_message_id": 11338,
+        "channel_id": -1002443206113,
+        "publish_time": 1795326177
+    },
+    {
+        "user_id": 8792088420,
+        "user_chat_id": 8792088420,
+        "username": "kuqi2004500",
+        "user_message_id": 100968,
+        "source_message_ids": [
+            100968
+        ],
+        "channel_message_id": 11339,
+        "channel_id": -1002443206113,
+        "publish_time": 1795327033
     }
 ]

@@ -63,6 +63,38 @@ GROUP_LIST_PAGE_SIZE = 15
 GROUP_LIST_CACHE_TTL_SEC = 300
 
 
+def _get_running_forwarder_client(context: ContextTypes.DEFAULT_TYPE, session_name: str):
+    """Reuse the persistent listener instead of opening its SQLite session again."""
+    try:
+        from channel.telethon_forwarder import get_active_session_client
+
+        bot_name = str(context.application.bot_data.get("name", "") or "")
+        return get_active_session_client(bot_name, session_name)
+    except Exception:
+        return None
+
+
+async def _disconnect_temporary_client(client, session_name: str) -> None:
+    """Close a short-lived Telethon client and consume disconnect errors."""
+    if client is None:
+        return
+    try:
+        await client.disconnect()
+        disconnected = getattr(client, "disconnected", None)
+        if disconnected is not None:
+            await asyncio.wait_for(asyncio.shield(disconnected), timeout=10)
+    except sqlite3.OperationalError as exc:
+        # A second client using the same SQLite session is the root problem;
+        # report it clearly instead of leaking an unobserved task exception.
+        print(f"⚠️ 协议号 session 断开时数据库被占用 session={session_name}: {exc}")
+    except asyncio.TimeoutError:
+        print(f"⚠️ 协议号 session 断开超时 session={session_name}")
+    except asyncio.CancelledError:
+        raise
+    except Exception as exc:
+        print(f"⚠️ 协议号 session 断开失败 session={session_name}: {exc}")
+
+
 async def _plain_reply(update: Update, context: ContextTypes.DEFAULT_TYPE, text: str, reply_markup=None):
     try:
         if update.message:
@@ -114,6 +146,9 @@ async def _clear_login_state(uid: str, context: ContextTypes.DEFAULT_TYPE):
     state = _LOGIN_STATE.pop(uid, None)
     if not state:
         return
+    # A login flow keeps a connected Telethon client while it waits for the
+    # SMS/2FA reply. Closing the UI must close that connection as well.
+    await _teardown_client(state)
     chat_id = state.get("prompt_chat_id")
     message_id = state.get("prompt_message_id")
     if chat_id and message_id:
@@ -368,12 +403,21 @@ def _save_range_config(context: ContextTypes.DEFAULT_TYPE, data: dict):
 
 
 async def _teardown_client(state: dict):
-    client = state.get("client")
+    """Disconnect the temporary protocol client owned by a login flow."""
+    client = state.pop("client", None)
     if client:
-        try:
-            await client.disconnect()
-        except Exception:
-            pass
+        await _disconnect_temporary_client(client, "登录流程")
+
+
+async def shutdown_telethon_login_clients() -> None:
+    """Close any protocol clients still waiting in unfinished login flows."""
+    states = list(_LOGIN_STATE.values())
+    _LOGIN_STATE.clear()
+    if states:
+        await asyncio.gather(
+            *(_teardown_client(state) for state in states),
+            return_exceptions=True,
+        )
 
 
 def _is_group_entity(entity) -> bool:
@@ -813,9 +857,16 @@ async def _send_payload_to_group_targets(
     sent = failed = unavailable_sessions = deactivated_sessions = 0
     try:
         for session_name, group_ids in grouped_targets.items():
-            client = TelegramClient(get_session_path(context, session_name), api_id, api_hash)
+            # The forwarding listener may already own this SQLite session.
+            # Reusing that connection prevents ``database is locked`` during a
+            # group broadcast.
+            client = _get_running_forwarder_client(context, session_name)
+            owns_client = client is None
+            if owns_client:
+                client = TelegramClient(get_session_path(context, session_name), api_id, api_hash)
             try:
-                await client.connect()
+                if owns_client:
+                    await client.connect()
                 if not await client.is_user_authorized():
                     unavailable_sessions += 1
                     failed += len(group_ids)
@@ -870,10 +921,8 @@ async def _send_payload_to_group_targets(
                 failed += len(group_ids)
                 print(f"协议号连接失败 session={session_name}: {exc}")
             finally:
-                try:
-                    await client.disconnect()
-                except Exception:
-                    pass
+                if owns_client:
+                    await _disconnect_temporary_client(client, session_name)
     finally:
         if temp_path:
             try:
@@ -1377,6 +1426,7 @@ async def list_logged_accounts(update: Update, context: ContextTypes.DEFAULT_TYP
 async def _fetch_account_channels(
     context: ContextTypes.DEFAULT_TYPE, session_name: str
 ) -> list[dict]:
+    """List channels without opening a duplicate connection to a live session."""
     api_id, api_hash = _get_api_creds()
     if not api_id or not api_hash:
         return []
@@ -1385,12 +1435,23 @@ async def _fetch_account_channels(
     except Exception:
         return []
 
-    session_path = get_session_path(context, session_name)
-    client = TelegramClient(session_path, api_id, api_hash)
-    try:
-        await client.connect()
-    except sqlite3.OperationalError:
-        return []
+    client = _get_running_forwarder_client(context, session_name)
+    owns_client = client is None
+    if owns_client:
+        try:
+            client = TelegramClient(get_session_path(context, session_name), api_id, api_hash)
+            await client.connect()
+        except sqlite3.OperationalError as exc:
+            print(f"⚠️ 协议号频道列表连接被占用 session={session_name}: {exc}")
+            if client is not None:
+                await _disconnect_temporary_client(client, session_name)
+            return []
+        except Exception as exc:
+            print(f"⚠️ 协议号频道列表连接失败 session={session_name}: {exc}")
+            if client is not None:
+                await _disconnect_temporary_client(client, session_name)
+            return []
+
     try:
         if not await client.is_user_authorized():
             return []
@@ -1406,11 +1467,12 @@ async def _fetch_account_channels(
             if len(channels) >= 100:
                 break
         return channels
+    except Exception as exc:
+        print(f"⚠️ 获取协议号频道列表失败 session={session_name}: {exc}")
+        return []
     finally:
-        try:
-            await client.disconnect()
-        except Exception:
-            pass
+        if owns_client:
+            await _disconnect_temporary_client(client, session_name)
 
 
 async def _fetch_account_groups(
@@ -1459,19 +1521,13 @@ async def _fetch_account_groups(
                     await asyncio.sleep(0.35)
         except sqlite3.OperationalError as exc:
             print(f"⚠️ 协议号群组列表连接被占用 session={session_name}: {exc}")
-            try:
-                if client is not None:
-                    await client.disconnect()
-            except Exception:
-                pass
+            if client is not None:
+                await _disconnect_temporary_client(client, session_name)
             return None
         except Exception as exc:
             print(f"⚠️ 协议号群组列表连接失败 session={session_name}: {exc}")
-            try:
-                if client is not None:
-                    await client.disconnect()
-            except Exception:
-                pass
+            if client is not None:
+                await _disconnect_temporary_client(client, session_name)
             return None
 
     try:
@@ -1503,10 +1559,7 @@ async def _fetch_account_groups(
         return None
     finally:
         if owns_client:
-            try:
-                await client.disconnect()
-            except Exception:
-                pass
+            await _disconnect_temporary_client(client, session_name)
 
 
 async def _fetch_account_group_ids(

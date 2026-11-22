@@ -878,7 +878,7 @@ def _build_current_bot_settings_keyboard(cfg: dict) -> InlineKeyboardMarkup:
             ],
             [
                 InlineKeyboardButton(
-                    f"⌨️ /start 弹出键盘：{keyboard_status}",
+                    f"⌨️ /start 自动打开键盘：{keyboard_status}",
                     callback_data=f"{CALLBACK_PREFIX}:start_keyboard_toggle",
                 )
             ],
@@ -1135,7 +1135,7 @@ async def handle_multi_bot_callback(update: Update, context: ContextTypes.DEFAUL
         enabled = not start_reply_keyboard_enabled()
         set_start_reply_keyboard_enabled(enabled)
         await query.answer(
-            "已开启 /start 底部键盘" if enabled else "已关闭 /start 底部键盘"
+            "已开启 /start 自动打开底部键盘" if enabled else "已关闭 /start 自动打开底部键盘"
         )
         return await _show_current_bot_settings(query, cfg)
 

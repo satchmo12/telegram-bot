@@ -45,7 +45,7 @@ from menu import build_feature_intro
 from modules import register_all_handlers  # 注册各功能模块
 from dispatcher import message_router  # 最终文本处理路由器
 from channel.telethon_forwarder import start_telethon_forwarder_job, stop_telethon_forwarder
-from channel.telethon_login import _clear_login_state
+from channel.telethon_login import _clear_login_state, shutdown_telethon_login_clients
 from info.economy import handle_points_log_start_parameter
 from info.storage import ensure_info_migrated
 from channel.publish_setting import (
@@ -54,6 +54,7 @@ from channel.publish_setting import (
     handle_report_start_parameter,
     handle_teacher_list_callback,
     load_publish_config,
+    USER_MARK_REQUEST_ID,
 )
 from custom_command_templates import (
     register_custom_command_handlers,
@@ -69,6 +70,8 @@ from start_welcome_settings import (
     save_start_welcome_text,
     set_start_reply_keyboard_enabled,
     start_reply_keyboard_enabled,
+    reply_keyboard_button_enabled,
+    set_reply_keyboard_button_enabled,
 )
 from command_router import get_matched_command
 from admin_permissions import has_admin_permission, is_owner_or_super_admin
@@ -102,10 +105,10 @@ from utils import (
 )
 
 # ===== 注册 Telegram / 命令 =====
-from telegram import BotCommand
+from telegram import BotCommand, KeyboardButton, KeyboardButtonRequestUsers
 import uuid
 
-async def show_menu(update, context):
+async def _show_reply_keyboard(update, context, *, prompt: str = "请选择功能："):
     # Visible custom command templates are also exposed as reply-keyboard
     # shortcuts. Adding/removing a visible template updates this menu too.
     keyboard = [["✍️我要投稿"]]
@@ -117,27 +120,72 @@ async def show_menu(update, context):
             keyboard.append([])
         keyboard[-1].append(label)
     keyboard.append(["🔎查找收录老师与标签"])
+    # Telegram's native picker only works in private chats.
+    if (
+        update.effective_chat
+        and update.effective_chat.type == "private"
+        and bool(load_publish_config().get("user_mark_enabled", False))
+    ):
+        keyboard.append([
+            KeyboardButton(
+                "🏷 用户标签",
+                request_users=KeyboardButtonRequestUsers(
+                    request_id=USER_MARK_REQUEST_ID,
+                    user_is_bot=False,
+                    max_quantity=1,
+                    request_name=True,
+                    request_username=True,
+                ),
+            )
+        ])
     bot_name = str(context.application.bot_data.get("name", "")).strip()
     if bool(load_publish_config().get("collection_display_enabled", False)):
         keyboard.append(["老师列表"])
 
     reply_markup = ReplyKeyboardMarkup(
         keyboard,
-        resize_keyboard=True,   # 自动缩小
-        one_time_keyboard=False # 不自动关闭
+        resize_keyboard=True,
+        one_time_keyboard=False,
+        # Keep the keyboard optional: clients may leave it collapsed and open
+        # it from the keyboard button when they want to use it.
+        is_persistent=False,
     )
 
     await context.bot.send_message(
         chat_id=update.effective_chat.id,
-        text="请选择功能：",
+        text=prompt,
         reply_markup=reply_markup,
     )
 
+async def show_menu(update, context):
+    """Owner-only global switch for exposing the bottom-keyboard button."""
+    user = update.effective_user
+    if not user or not is_owner_or_super_admin(context, user.id):
+        if update.effective_message:
+            await update.effective_message.reply_text("❌ 只有机器人所有者或超级管理员可以使用 /show。")
+        return
+    # This is deliberately separate from ``show_reply_keyboard``: /show makes
+    # the keyboard available, while the /start setting decides whether clients
+    # should be prompted to open it.
+    set_reply_keyboard_button_enabled(True)
+    if update.effective_message:
+        await update.effective_message.reply_text(
+            "✅ 已开启底部键盘按钮。用户下次与机器人交互时可在输入框旁打开键盘。"
+        )
+
+
 async def hide_menu(update, context):
+    """Owner-only global switch for hiding the bottom-keyboard button."""
+    user = update.effective_user
+    if not user or not is_owner_or_super_admin(context, user.id):
+        if update.effective_message:
+            await update.effective_message.reply_text("❌ 只有机器人所有者或超级管理员可以使用 /hide。")
+        return
+    set_reply_keyboard_button_enabled(False)
     await context.bot.send_message(
         chat_id=update.effective_chat.id,
-        text="菜单已关闭",
-        reply_markup=ReplyKeyboardRemove()
+        text="✅ 已关闭底部键盘按钮。其他用户下次与机器人交互时将不再收到该键盘。",
+        reply_markup=ReplyKeyboardRemove(),
     )
 
 def _is_stale_callback_query_error(err: Exception) -> bool:
@@ -839,9 +887,19 @@ async def start_fallback(update: Update, context: ContextTypes.DEFAULT_TYPE):
         # parse_mode="HTML",
         disable_web_page_preview=True,
     )
-    if start_reply_keyboard_enabled():
+    if reply_keyboard_button_enabled():
         try:
-            await show_menu(update, context)
+            # The two switches are intentionally independent: /show controls
+            # whether users receive this optional keyboard; the existing
+            # /start setting controls whether /start actively prompts it.
+            if start_reply_keyboard_enabled():
+                await _show_reply_keyboard(update, context)
+            else:
+                await _show_reply_keyboard(
+                    update,
+                    context,
+                    prompt="⌨️ 底部键盘已启用；可点击输入框旁的键盘按钮展开。",
+                )
         except Exception as exc:
             # The welcome card has already reached the user; a reply-keyboard
             # failure must not make /start appear unresponsive.
@@ -1513,8 +1571,9 @@ async def restart_bot(update: Update, context: ContextTypes.DEFAULT_TYPE):
     logging.warning("♻️ 正在重启机器人...")
 
     # ``os.execv`` replaces the process without running ``main``'s shutdown
-    # block. Disconnect every long-lived Telethon client explicitly first, or
-    # its sender/receiver tasks are destroyed mid-await during the restart.
+    # block. Disconnect both temporary login clients and long-lived forwarder
+    # clients first, or their sender/receiver tasks are destroyed mid-await.
+    await shutdown_telethon_login_clients()
     for app in list(ACTIVE_APPS.values()):
         try:
             await stop_telethon_forwarder(app)
@@ -1875,6 +1934,10 @@ async def main():
                     "停止机器人 PTB 组件失败 [%s]: %s", app.bot_data.get("name"), e
                 )
             finally:
+                try:
+                    await shutdown_telethon_login_clients()
+                except Exception as e:
+                    logging.exception("停止登录协议号失败 [%s]: %s", app.bot_data.get("name"), e)
                 try:
                     await stop_telethon_forwarder(app)
                 except Exception as e:

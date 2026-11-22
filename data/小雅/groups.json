@@ -8,8 +8,8 @@
         "bot_in_group": true,
         "bot_muted": false,
         "recommend": true,
-        "exposure": 517,
-        "recommend_last_ts": 1795321590,
+        "exposure": 520,
+        "recommend_last_ts": 1795331188,
         "verify": true,
         "silent": true,
         "ad_filter": true,
@@ -393,8 +393,8 @@
         "bot_in_group": true,
         "bot_muted": false,
         "recommend": true,
-        "exposure": 1267,
-        "recommend_last_ts": 1795321545,
+        "exposure": 1268,
+        "recommend_last_ts": 1795331165,
         "verify": false,
         "silent": true,
         "ad_filter": true,
@@ -461,12 +461,6 @@
                 "buttons": [],
                 "pin": false,
                 "delivery_history": [
-                    {
-                        "at": 1795108686,
-                        "time": "2026-11-20 01:18:07",
-                        "status": "success",
-                        "message_id": 266528
-                    },
                     {
                         "at": 1795115886,
                         "time": "2026-11-20 03:18:07",
@@ -580,17 +574,23 @@
                         "time": "2026-11-22 11:18:37",
                         "status": "success",
                         "message_id": 292226
+                    },
+                    {
+                        "at": 1795331883,
+                        "time": "2026-11-22 15:18:04",
+                        "status": "success",
+                        "message_id": 294049
                     }
                 ],
                 "last_delivery": {
-                    "at": 1795317516,
-                    "time": "2026-11-22 11:18:37",
+                    "at": 1795331883,
+                    "time": "2026-11-22 15:18:04",
                     "status": "success",
-                    "message_id": 292226
+                    "message_id": 294049
                 },
-                "last_attempt_at": 1795317516,
-                "last_sent_at": 1795317516,
-                "last_sent_time": "2026-11-22 11:18:37"
+                "last_attempt_at": 1795331883,
+                "last_sent_at": 1795331883,
+                "last_sent_time": "2026-11-22 15:18:04"
             },
             {
                 "id": 2,
@@ -1173,8 +1173,8 @@
         "bot_in_group": true,
         "bot_muted": false,
         "recommend": true,
-        "exposure": 1665,
-        "recommend_last_ts": 1795321426,
+        "exposure": 1666,
+        "recommend_last_ts": 1795331085,
         "verify": false,
         "silent": false,
         "ad_filter": true,

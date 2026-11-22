@@ -8,10 +8,10 @@
                         -1002667629429
                     ],
                     "targets": [
-                        -1002750050910
+                        -1002934622997
                     ],
-                    "source_title": "上海艺术展览会总榜单",
-                    "target_title": "上海艺术展览会总榜单",
+                    "source_title": "上海艺术展【中转站1】",
+                    "target_title": "主频道1",
                     "enabled": true,
                     "mode": "listen",
                     "filter": "all",
@@ -23,8 +23,8 @@
                     "clear_links": false,
                     "skip_links": false,
                     "listen_outgoing": true,
-                    "start_id": "8004",
-                    "end_id": "8009",
+                    "start_id": "8193",
+                    "end_id": "",
                     "history_daily_limit": 0,
                     "history_auto_listen": true,
                     "include_words": [],

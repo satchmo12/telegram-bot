@@ -8839,7 +8839,7 @@
             "name": "龙泉 十陵 ❤️ 玲玲 20岁",
             "username": "ling55841",
             "balance": 100,
-            "points": 24,
+            "points": 25,
             "stamina": 100,
             "charm": 100,
             "mood": 80,
@@ -24675,6 +24675,12 @@
             }
         ],
         "8902022805": [
+            {
+                "timestamp": 1795328391,
+                "reason": "发言积分",
+                "amount": 1,
+                "balance": 25
+            },
             {
                 "timestamp": 1795266171,
                 "reason": "发言积分",

@@ -95,7 +95,9 @@ async def stop_bot(name: str) -> tuple[bool, str]:
             # Stop the job queue before disconnecting so it cannot recreate
             # the periodic Telethon forwarder during shutdown.
             await app.stop()
+        from channel.telethon_login import shutdown_telethon_login_clients
         from channel.telethon_forwarder import stop_telethon_forwarder
+        await shutdown_telethon_login_clients()
         await stop_telethon_forwarder(app)
         await app.shutdown()
         unregister_running_app(name)
