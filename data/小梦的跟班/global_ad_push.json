@@ -1,9 +1,0 @@
-{
-    "enabled": false,
-    "mode": "interval",
-    "interval_min": 120,
-    "times": "",
-    "text": "",
-    "global_ad_push_message": null,
-    "exclude_group_ids": []
-}
