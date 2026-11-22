@@ -1,10 +1,3 @@
 {
-    "senders": {
-        "6819879789": {
-            "sessions": [
-                "main"
-            ],
-            "updated_at": 1795337388
-        }
-    }
+    "senders": {}
 }

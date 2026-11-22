@@ -30784,7 +30784,7 @@
             "name": "Ash T",
             "username": null,
             "balance": 100,
-            "points": 1,
+            "points": 2,
             "stamina": 100,
             "charm": 60,
             "mood": 80,
@@ -30841,7 +30841,7 @@
             "name": "Robin Rajput",
             "username": "kg7Q2Ud",
             "balance": 100,
-            "points": 3,
+            "points": 4,
             "stamina": 100,
             "charm": 60,
             "mood": 80,
@@ -149139,6 +149139,12 @@
         ],
         "6330119066": [
             {
+                "timestamp": 1795337672,
+                "reason": "发言积分",
+                "amount": 1,
+                "balance": 2
+            },
+            {
                 "timestamp": 1795332586,
                 "reason": "发言积分",
                 "amount": 1,
@@ -149146,6 +149152,12 @@
             }
         ],
         "6110498595": [
+            {
+                "timestamp": 1795337443,
+                "reason": "发言积分",
+                "amount": 1,
+                "balance": 4
+            },
             {
                 "timestamp": 1795336693,
                 "reason": "发言积分",

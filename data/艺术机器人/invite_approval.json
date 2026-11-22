@@ -22015,11 +22015,11 @@
         "inviter_username": "zaigaiing",
         "invite_code": "Tohr59",
         "invite_link": "https://t.me/+rtWyatFj5cQyODBh",
-        "status": "pending",
+        "status": "joined",
         "created_at": 1795336678,
-        "reviewed_at": 0,
-        "reviewer_id": 0,
-        "approved_invite_link": "",
+        "reviewed_at": 1795337624,
+        "reviewer_id": 7357117687,
+        "approved_invite_link": "https://t.me/+WWO5Vizdoek3MzJh",
         "reject_count": 0,
         "review_messages": [
             {
@@ -22053,6 +22053,59 @@
             {
                 "admin_id": 7357117687,
                 "message_id": 101209
+            }
+        ],
+        "joined_at": 1795337637,
+        "points_processed": true
+    },
+    "-1002651731839:8899620082": {
+        "chat_id": -1002651731839,
+        "user_id": 8899620082,
+        "username": null,
+        "full_name": "Zhaolin Zhaolin",
+        "inviter_id": 821145701,
+        "inviter_name": "sunlion gg(二转凡尘)",
+        "inviter_username": "LeoKing6666",
+        "invite_code": "MDSWUx",
+        "invite_link": "https://t.me/+3gJprF4PxD0wNzJh",
+        "status": "approved",
+        "created_at": 1795337801,
+        "reviewed_at": 1795337999,
+        "reviewer_id": 7357117687,
+        "approved_invite_link": "https://t.me/+OweeGabOwdJkOGM5",
+        "reject_count": 0,
+        "review_messages": [
+            {
+                "admin_id": 5902600013,
+                "message_id": 101245
+            },
+            {
+                "admin_id": 6901038501,
+                "message_id": 101246
+            },
+            {
+                "admin_id": 667253432,
+                "message_id": 101247
+            },
+            {
+                "admin_id": 8457871671,
+                "message_id": 101248
+            },
+            {
+                "admin_id": 6593994431,
+                "message_id": 101249
+            },
+            {
+                "admin_id": 1643319893,
+                "message_id": 101250
+            },
+            {
+                "admin_id": 6596730058,
+                "message_id": 101251
+            },
+            {
+                "admin_id": 7357117687,
+                "message_id": 101252
             }
         ]
     }

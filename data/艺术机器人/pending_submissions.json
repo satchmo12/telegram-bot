@@ -98054,7 +98054,7 @@
         "recipient": "艺名：艾米；联系方式：@cnEmma1"
     },
     "d1cd2bf211474ffc": {
-        "status": "pending",
+        "status": "rejected",
         "user_id": 8661006058,
         "user_chat_id": 8661006058,
         "username": null,
@@ -98084,6 +98084,8 @@
         "proof_message_ids": [
             101172
         ],
-        "proof_uploaded_at": 1795335512
+        "proof_uploaded_at": 1795335512,
+        "reviewed_at": 1795337622,
+        "reject_reason": "先发报告"
     }
 }

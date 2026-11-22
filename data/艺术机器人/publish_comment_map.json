@@ -1,34 +1,4 @@
 {
-    "-1002750050910:40518": {
-        "discussion_chat_id": -1002651731839,
-        "discussion_message_id": 6069511,
-        "created_at": 1795189886
-    },
-    "-1002750050910:40519": {
-        "discussion_chat_id": -1002651731839,
-        "discussion_message_id": 6069513,
-        "created_at": 1795189900
-    },
-    "-1002750050910:40520": {
-        "discussion_chat_id": -1002651731839,
-        "discussion_message_id": 6069514,
-        "created_at": 1795189900
-    },
-    "-1002750050910:40522": {
-        "discussion_chat_id": -1002651731839,
-        "discussion_message_id": 6069516,
-        "created_at": 1795189902
-    },
-    "-1002750050910:40523": {
-        "discussion_chat_id": -1002651731839,
-        "discussion_message_id": 6069517,
-        "created_at": 1795189902
-    },
-    "-1002750050910:40524": {
-        "discussion_chat_id": -1002651731839,
-        "discussion_message_id": 6069518,
-        "created_at": 1795189903
-    },
     "-1002750050910:40526": {
         "discussion_chat_id": -1002651731839,
         "discussion_message_id": 6069519,
@@ -14998,5 +14968,35 @@
         "discussion_chat_id": -1002651731839,
         "discussion_message_id": 6097652,
         "created_at": 1795334565
+    },
+    "-1002750050910:43620": {
+        "discussion_chat_id": -1002651731839,
+        "discussion_message_id": 6098562,
+        "created_at": 1795337982
+    },
+    "-1002750050910:43621": {
+        "discussion_chat_id": -1002651731839,
+        "discussion_message_id": 6098563,
+        "created_at": 1795337984
+    },
+    "-1002750050910:43622": {
+        "discussion_chat_id": -1002651731839,
+        "discussion_message_id": 6098565,
+        "created_at": 1795337984
+    },
+    "-1002750050910:43623": {
+        "discussion_chat_id": -1002651731839,
+        "discussion_message_id": 6098566,
+        "created_at": 1795337985
+    },
+    "-1002750050910:43624": {
+        "discussion_chat_id": -1002651731839,
+        "discussion_message_id": 6098567,
+        "created_at": 1795337986
+    },
+    "-1002750050910:43625": {
+        "discussion_chat_id": -1002651731839,
+        "discussion_message_id": 6098568,
+        "created_at": 1795337987
     }
 }

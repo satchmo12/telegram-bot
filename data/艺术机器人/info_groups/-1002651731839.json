@@ -11879,7 +11879,7 @@
             "name": "在赶ing",
             "username": "zaigaiing",
             "balance": 100,
-            "points": 20,
+            "points": 40,
             "stamina": 100,
             "charm": 100,
             "mood": 80,
@@ -170828,6 +170828,44 @@
             "defense": 5,
             "equipment_attack": 0,
             "equipment_defense": 0
+        },
+        "5433872488": {
+            "name": "ly",
+            "username": "lygoogle",
+            "balance": 100,
+            "points": 0,
+            "stamina": 100,
+            "charm": 60,
+            "mood": 80,
+            "luck": 100,
+            "hunger": 100,
+            "relationship_status": "单身",
+            "level": 1,
+            "exp": 0,
+            "hp": 100,
+            "attack": 10,
+            "defense": 5,
+            "equipment_attack": 0,
+            "equipment_defense": 0
+        },
+        "2094224299": {
+            "name": "Angel‌",
+            "username": "angelbbbbyyy",
+            "balance": 100,
+            "points": 0,
+            "stamina": 100,
+            "charm": 60,
+            "mood": 80,
+            "luck": 100,
+            "hunger": 100,
+            "relationship_status": "单身",
+            "level": 1,
+            "exp": 0,
+            "hp": 100,
+            "attack": 10,
+            "defense": 5,
+            "equipment_attack": 0,
+            "equipment_defense": 0
         }
     },
     "point_logs": {
@@ -180962,6 +181000,12 @@
             }
         ],
         "169635279": [
+            {
+                "timestamp": 1795337636,
+                "reason": "邀请奖励",
+                "amount": 20,
+                "balance": 40
+            },
             {
                 "timestamp": 1795320039,
                 "reason": "邀请奖励",

@@ -26,6 +26,7 @@ venv/
 # Runtime data / caches / media
 downloads/
 photos/
+data/
 sticker_cache/
 *.log
 
@@ -33,3 +34,4 @@ sticker_cache/
 .idea/
 .vscode/
 /sessions
+/data
