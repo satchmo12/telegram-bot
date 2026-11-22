@@ -1,0 +1,3839 @@
+{
+    "-1002651731839": {
+        "chat_id": -1002651731839,
+        "running": true,
+        "phase": "running",
+        "start_time": 1791898303.54734,
+        "end_time": 1791900103.54734,
+        "active_players": {
+            "5564220608": {
+                "user_id": 5564220608,
+                "name": "tae Sun"
+            },
+            "1442908155": {
+                "user_id": 1442908155,
+                "name": "A 珂珂"
+            },
+            "2013212313": {
+                "user_id": 2013212313,
+                "name": "百里川 百里"
+            },
+            "7762690616": {
+                "user_id": 7762690616,
+                "name": "巴达克"
+            },
+            "6454073003": {
+                "user_id": 6454073003,
+                "name": "BA DADA"
+            },
+            "6085551760": {
+                "user_id": 6085551760,
+                "name": "J-Satchmo"
+            },
+            "8600830363": {
+                "user_id": 8600830363,
+                "name": "Mr. 淦"
+            },
+            "7121276356": {
+                "user_id": 7121276356,
+                "name": "Summer"
+            },
+            "8318657898": {
+                "user_id": 8318657898,
+                "name": "大奈奈子T"
+            },
+            "610189353": {
+                "user_id": 610189353,
+                "name": "多多"
+            },
+            "8253687202": {
+                "user_id": 8253687202,
+                "name": "n itics"
+            },
+            "6995389762": {
+                "user_id": 6995389762,
+                "name": "Z ZY"
+            },
+            "7696583525": {
+                "user_id": 7696583525,
+                "name": "砸瓦鲁多"
+            },
+            "5347482455": {
+                "user_id": 5347482455,
+                "name": "哈 哈集"
+            },
+            "6215761524": {
+                "user_id": 6215761524,
+                "name": "片叶不沾身 K"
+            },
+            "8874997998": {
+                "user_id": 8874997998,
+                "name": "Satin"
+            },
+            "8105099588": {
+                "user_id": 8105099588,
+                "name": "SCCL-CLOUD"
+            },
+            "7357117687": {
+                "user_id": 7357117687,
+                "name": "行走的艺术家🎨"
+            },
+            "8636629786": {
+                "user_id": 8636629786,
+                "name": "雾里"
+            },
+            "7565753140": {
+                "user_id": 7565753140,
+                "name": "FFFFFFFFFFFFFFFFFFFFFFFFFFF"
+            },
+            "8413813622": {
+                "user_id": 8413813622,
+                "name": "Non Vip 16🎷"
+            },
+            "7092865153": {
+                "user_id": 7092865153,
+                "name": "大风机 zzy"
+            },
+            "7882702368": {
+                "user_id": 7882702368,
+                "name": "city work"
+            },
+            "6355957470": {
+                "user_id": 6355957470,
+                "name": "Wren"
+            },
+            "6536536063": {
+                "user_id": 6536536063,
+                "name": "ggx"
+            },
+            "5037827637": {
+                "user_id": 5037827637,
+                "name": "网红花店 老板娘"
+            },
+            "7996032835": {
+                "user_id": 7996032835,
+                "name": "高达初号机"
+            },
+            "7927133585": {
+                "user_id": 7927133585,
+                "name": "尿干化学"
+            },
+            "6777381861": {
+                "user_id": 6777381861,
+                "name": "Ro bust"
+            },
+            "919689188": {
+                "user_id": 919689188,
+                "name": "天使兽"
+            },
+            "7341443954": {
+                "user_id": 7341443954,
+                "name": "ZX"
+            },
+            "8517596070": {
+                "user_id": 8517596070,
+                "name": "羡慕老王成为老王"
+            },
+            "1199603899": {
+                "user_id": 1199603899,
+                "name": "Pi"
+            },
+            "8018858938": {
+                "user_id": 8018858938,
+                "name": "Jay Chou"
+            },
+            "8529806505": {
+                "user_id": 8529806505,
+                "name": "萝莉湿乐园👗98海选"
+            },
+            "8410310867": {
+                "user_id": 8410310867,
+                "name": "大西瓜 Gael"
+            },
+            "6235793686": {
+                "user_id": 6235793686,
+                "name": "Takarai Kamui"
+            },
+            "48680670": {
+                "user_id": 48680670,
+                "name": "TT laosiji（加强版）"
+            },
+            "8380984718": {
+                "user_id": 8380984718,
+                "name": "进网许可"
+            },
+            "68581452": {
+                "user_id": 68581452,
+                "name": "cc29 重生版"
+            },
+            "8844147968": {
+                "user_id": 8844147968,
+                "name": "嗨 嗨"
+            },
+            "8791574046": {
+                "user_id": 8791574046,
+                "name": "尼兹歌德"
+            },
+            "7744572312": {
+                "user_id": 7744572312,
+                "name": "元气弹"
+            },
+            "8993101702": {
+                "user_id": 8993101702,
+                "name": "一叶知秋🍂"
+            },
+            "7505211492": {
+                "user_id": 7505211492,
+                "name": "不吃香菜"
+            },
+            "8195305870": {
+                "user_id": 8195305870,
+                "name": "早睡早起身体好"
+            },
+            "7206665045": {
+                "user_id": 7206665045,
+                "name": "普陀陈小"
+            },
+            "6435171292": {
+                "user_id": 6435171292,
+                "name": "拿铁小女友 （重生版）"
+            },
+            "7935127195": {
+                "user_id": 7935127195,
+                "name": "cc29 邀请版"
+            },
+            "8406819790": {
+                "user_id": 8406819790,
+                "name": "布衣裳"
+            },
+            "7397200497": {
+                "user_id": 7397200497,
+                "name": "菊花残遍地殇"
+            },
+            "5918564247": {
+                "user_id": 5918564247,
+                "name": "寒冰泪"
+            },
+            "8908723858": {
+                "user_id": 8908723858,
+                "name": "新时代"
+            },
+            "7901400472": {
+                "user_id": 7901400472,
+                "name": "龙虾须🦞"
+            },
+            "8478084420": {
+                "user_id": 8478084420,
+                "name": "偷贼的阿尼亚"
+            },
+            "7701542845": {
+                "user_id": 7701542845,
+                "name": "月光"
+            },
+            "8663439968": {
+                "user_id": 8663439968,
+                "name": "小飞机"
+            },
+            "95317508": {
+                "user_id": 95317508,
+                "name": "TT laosiji（备用版）"
+            },
+            "7208552954": {
+                "user_id": 7208552954,
+                "name": "阿 瞒"
+            },
+            "7811218124": {
+                "user_id": 7811218124,
+                "name": "hua JUN"
+            },
+            "6952584196": {
+                "user_id": 6952584196,
+                "name": "阿盐"
+            },
+            "7605686899": {
+                "user_id": 7605686899,
+                "name": "西红柿爆炒番茄"
+            },
+            "7441878182": {
+                "user_id": 7441878182,
+                "name": "抓龙筋🐲前高龟责潮喷"
+            },
+            "8201714654": {
+                "user_id": 8201714654,
+                "name": "Denese panda"
+            },
+            "8736357831": {
+                "user_id": 8736357831,
+                "name": "白马"
+            },
+            "8573973583": {
+                "user_id": 8573973583,
+                "name": "海绵饱饱"
+            },
+            "8476503627": {
+                "user_id": 8476503627,
+                "name": "🐬୧(﹒︠ᴗ﹒︡)୨🐳"
+            },
+            "8378418139": {
+                "user_id": 8378418139,
+                "name": "最后一次冲锋"
+            },
+            "7778008912": {
+                "user_id": 7778008912,
+                "name": "美丽新世界"
+            },
+            "8845872371": {
+                "user_id": 8845872371,
+                "name": "宝山区 口爆 露露"
+            },
+            "8376268721": {
+                "user_id": 8376268721,
+                "name": "Hardgra"
+            },
+            "8541678260": {
+                "user_id": 8541678260,
+                "name": "莹一"
+            },
+            "7026726231": {
+                "user_id": 7026726231,
+                "name": "q q w q"
+            },
+            "7997997546": {
+                "user_id": 7997997546,
+                "name": "Sun sun Wei wei"
+            },
+            "8231457306": {
+                "user_id": 8231457306,
+                "name": "GGboooooooooooooom"
+            },
+            "8271024426": {
+                "user_id": 8271024426,
+                "name": "铁岭教父"
+            },
+            "8303752506": {
+                "user_id": 8303752506,
+                "name": "克里斯关下门"
+            },
+            "8015664728": {
+                "user_id": 8015664728,
+                "name": "握咪脱服"
+            },
+            "8372099203": {
+                "user_id": 8372099203,
+                "name": "尝一下咸淡"
+            },
+            "7567481425": {
+                "user_id": 7567481425,
+                "name": "Jk jk198"
+            },
+            "8659006746": {
+                "user_id": 8659006746,
+                "name": "金 百灵"
+            },
+            "8010642117": {
+                "user_id": 8010642117,
+                "name": "上海抓龙筋琪琪"
+            },
+            "8465791765": {
+                "user_id": 8465791765,
+                "name": "企鹅不会飞"
+            },
+            "8184418236": {
+                "user_id": 8184418236,
+                "name": "夏目友人赖帐"
+            },
+            "8725994674": {
+                "user_id": 8725994674,
+                "name": "闵行七宝兔饱饱 （🉑外） 网瘾少女"
+            },
+            "5162483210": {
+                "user_id": 5162483210,
+                "name": "土豆"
+            },
+            "7580416683": {
+                "user_id": 7580416683,
+                "name": "暗黑邪龙波"
+            },
+            "7740214246": {
+                "user_id": 7740214246,
+                "name": "鲨鱼辣椒🌶️"
+            },
+            "7831100157": {
+                "user_id": 7831100157,
+                "name": "马式三角鲨"
+            },
+            "8769284318": {
+                "user_id": 8769284318,
+                "name": "一點點（一周一出击版）"
+            },
+            "7682715227": {
+                "user_id": 7682715227,
+                "name": "从前㳄夯"
+            },
+            "7010268822": {
+                "user_id": 7010268822,
+                "name": "ace a"
+            },
+            "7959827901": {
+                "user_id": 7959827901,
+                "name": "刮刮乐冥灯版"
+            },
+            "7979389666": {
+                "user_id": 7979389666,
+                "name": "紫依 〖萝莉岛精品海选〗"
+            },
+            "7600747350": {
+                "user_id": 7600747350,
+                "name": "包子"
+            },
+            "8325933175": {
+                "user_id": 8325933175,
+                "name": "Yamamoto YOHJI"
+            },
+            "8229297112": {
+                "user_id": 8229297112,
+                "name": "松江大学生 子涵 兼职开课"
+            },
+            "6299843178": {
+                "user_id": 6299843178,
+                "name": "makabaka"
+            },
+            "8699840234": {
+                "user_id": 8699840234,
+                "name": "qilusam lin"
+            },
+            "5106401004": {
+                "user_id": 5106401004,
+                "name": "shao frank"
+            },
+            "890135228": {
+                "user_id": 890135228,
+                "name": "宝山 口爆 菲菲"
+            },
+            "8170133988": {
+                "user_id": 8170133988,
+                "name": "南北绿豆"
+            },
+            "7654003624": {
+                "user_id": 7654003624,
+                "name": "一拳超人👊"
+            },
+            "5679141812": {
+                "user_id": 5679141812,
+                "name": "青"
+            },
+            "7163815917": {
+                "user_id": 7163815917,
+                "name": "qq qq"
+            },
+            "7908886726": {
+                "user_id": 7908886726,
+                "name": "大坝谁🚿修哈"
+            },
+            "8061763217": {
+                "user_id": 8061763217,
+                "name": "satan chan"
+            },
+            "8610590303": {
+                "user_id": 8610590303,
+                "name": "·.·wxy"
+            },
+            "8201109927": {
+                "user_id": 8201109927,
+                "name": "隐居士"
+            },
+            "8561366893": {
+                "user_id": 8561366893,
+                "name": "←═╬∞ 阴霾。~`"
+            },
+            "8222053273": {
+                "user_id": 8222053273,
+                "name": "卡面来打"
+            },
+            "1476558820": {
+                "user_id": 1476558820,
+                "name": "骚骚"
+            },
+            "7306834269": {
+                "user_id": 7306834269,
+                "name": "啊呜乱"
+            },
+            "7289548549": {
+                "user_id": 7289548549,
+                "name": "我🌞尼玛"
+            },
+            "5525258243": {
+                "user_id": 5525258243,
+                "name": "Yin Rind"
+            },
+            "6097934125": {
+                "user_id": 6097934125,
+                "name": "水 發"
+            },
+            "8130591565": {
+                "user_id": 8130591565,
+                "name": "去码头整点辣条"
+            },
+            "8343085047": {
+                "user_id": 8343085047,
+                "name": "张江 点点🌈🉑外 夜（开课中）"
+            },
+            "6387294555": {
+                "user_id": 6387294555,
+                "name": "cj alex"
+            },
+            "8997102904": {
+                "user_id": 8997102904,
+                "name": "dahma"
+            },
+            "8022919542": {
+                "user_id": 8022919542,
+                "name": "おひさしぶり 撒西不哩哒呐"
+            },
+            "8251893286": {
+                "user_id": 8251893286,
+                "name": "宇 鑫"
+            },
+            "8294112902": {
+                "user_id": 8294112902,
+                "name": "人在广东漂泊到失联"
+            },
+            "8439054317": {
+                "user_id": 8439054317,
+                "name": "平步青云"
+            },
+            "8633250825": {
+                "user_id": 8633250825,
+                "name": "**刚刚好**"
+            },
+            "8002602920": {
+                "user_id": 8002602920,
+                "name": "暖狗（憨弟）"
+            },
+            "7894557545": {
+                "user_id": 7894557545,
+                "name": "泽瓦鲁多 （光の继承者）"
+            },
+            "8749738881": {
+                "user_id": 8749738881,
+                "name": "桐姥爷"
+            },
+            "8644685509": {
+                "user_id": 8644685509,
+                "name": "canyou kobe"
+            },
+            "8381481564": {
+                "user_id": 8381481564,
+                "name": "Mary War"
+            },
+            "8902269143": {
+                "user_id": 8902269143,
+                "name": "zql bmmb"
+            },
+            "8387731665": {
+                "user_id": 8387731665,
+                "name": "SlatAtcc"
+            },
+            "8250867097": {
+                "user_id": 8250867097,
+                "name": "landcruiser"
+            },
+            "8329716204": {
+                "user_id": 8329716204,
+                "name": "S级诡异"
+            },
+            "5383858315": {
+                "user_id": 5383858315,
+                "name": "何 必"
+            },
+            "8410283148": {
+                "user_id": 8410283148,
+                "name": "喜欢叠钢"
+            },
+            "8657705708": {
+                "user_id": 8657705708,
+                "name": "Megane"
+            },
+            "7574608919": {
+                "user_id": 7574608919,
+                "name": "Breaking news"
+            },
+            "8630954240": {
+                "user_id": 8630954240,
+                "name": "容陷爱"
+            },
+            "8903841943": {
+                "user_id": 8903841943,
+                "name": "liu anan"
+            },
+            "8714189720": {
+                "user_id": 8714189720,
+                "name": "Melanie"
+            },
+            "8245540179": {
+                "user_id": 8245540179,
+                "name": "甜妹也有咸的地方bro"
+            },
+            "7155095083": {
+                "user_id": 7155095083,
+                "name": "♡恩佐"
+            },
+            "8518240973": {
+                "user_id": 8518240973,
+                "name": "Realhandsome"
+            },
+            "427369441": {
+                "user_id": 427369441,
+                "name": "牛牛"
+            },
+            "6534290635": {
+                "user_id": 6534290635,
+                "name": "阿 明"
+            },
+            "7979258446": {
+                "user_id": 7979258446,
+                "name": "wh gs"
+            },
+            "5586928935": {
+                "user_id": 5586928935,
+                "name": "zy xu"
+            },
+            "5374662347": {
+                "user_id": 5374662347,
+                "name": "👑飞机 养生版"
+            },
+            "8019547565": {
+                "user_id": 8019547565,
+                "name": "希厅管家Butler"
+            },
+            "7821863027": {
+                "user_id": 7821863027,
+                "name": "梵音与川(俺不中嘞)"
+            },
+            "8917380165": {
+                "user_id": 8917380165,
+                "name": "皮特 不辣的"
+            },
+            "7182124222": {
+                "user_id": 7182124222,
+                "name": "就 这样"
+            },
+            "7311379822": {
+                "user_id": 7311379822,
+                "name": "sst L"
+            },
+            "8235960382": {
+                "user_id": 8235960382,
+                "name": "养可爱猫猫"
+            },
+            "7459034763": {
+                "user_id": 7459034763,
+                "name": "张无忌"
+            },
+            "6487363170": {
+                "user_id": 6487363170,
+                "name": "进击的 铁牛"
+            },
+            "5437290804": {
+                "user_id": 5437290804,
+                "name": "m x"
+            },
+            "8299367908": {
+                "user_id": 8299367908,
+                "name": "last time"
+            },
+            "8543133879": {
+                "user_id": 8543133879,
+                "name": "落霞"
+            },
+            "7718161823": {
+                "user_id": 7718161823,
+                "name": "po kach"
+            },
+            "7956469756": {
+                "user_id": 7956469756,
+                "name": "Faype三米🌾"
+            },
+            "7807285672": {
+                "user_id": 7807285672,
+                "name": "鲁初雪"
+            },
+            "8394304462": {
+                "user_id": 8394304462,
+                "name": "阿 良"
+            },
+            "8932695464": {
+                "user_id": 8932695464,
+                "name": "清 郎"
+            },
+            "6032190259": {
+                "user_id": 6032190259,
+                "name": "Lang lang"
+            },
+            "7906511286": {
+                "user_id": 7906511286,
+                "name": "天涯何处觅知音"
+            },
+            "8560017673": {
+                "user_id": 8560017673,
+                "name": "百灵 鸟"
+            },
+            "1825802803": {
+                "user_id": 1825802803,
+                "name": "Yama Zzzzzzz"
+            },
+            "8350007266": {
+                "user_id": 8350007266,
+                "name": "Chris下一个就上岸了"
+            },
+            "7577701395": {
+                "user_id": 7577701395,
+                "name": "anotherOne"
+            },
+            "8527199932": {
+                "user_id": 8527199932,
+                "name": "快乐星球🌍不快乐"
+            },
+            "8303447456": {
+                "user_id": 8303447456,
+                "name": "火麒麟"
+            },
+            "5098456393": {
+                "user_id": 5098456393,
+                "name": "Dr"
+            },
+            "6109280906": {
+                "user_id": 6109280906,
+                "name": "走起 躺平版"
+            },
+            "6623879529": {
+                "user_id": 6623879529,
+                "name": "小聋堡"
+            },
+            "8295878456": {
+                "user_id": 8295878456,
+                "name": "奇 的二爹"
+            },
+            "8463238413": {
+                "user_id": 8463238413,
+                "name": "p"
+            },
+            "6993006694": {
+                "user_id": 6993006694,
+                "name": "宝山慧慧06白虎自聊大号"
+            },
+            "6204299855": {
+                "user_id": 6204299855,
+                "name": "莱昂"
+            },
+            "7213516282": {
+                "user_id": 7213516282,
+                "name": "伊伊 忙人生版"
+            },
+            "7723957302": {
+                "user_id": 7723957302,
+                "name": "🐔哥的导演"
+            },
+            "7669606624": {
+                "user_id": 7669606624,
+                "name": "陆 si"
+            },
+            "871309530": {
+                "user_id": 871309530,
+                "name": "闵行 小溪 口爆"
+            },
+            "7749608732": {
+                "user_id": 7749608732,
+                "name": "少萝🥷"
+            },
+            "7775851106": {
+                "user_id": 7775851106,
+                "name": "步步"
+            },
+            "8206009181": {
+                "user_id": 8206009181,
+                "name": "蒲公英已锁定"
+            },
+            "6559161971": {
+                "user_id": 6559161971,
+                "name": "Vioboe Chen"
+            },
+            "5078954024": {
+                "user_id": 5078954024,
+                "name": "WWW"
+            },
+            "8638892506": {
+                "user_id": 8638892506,
+                "name": "care4u"
+            },
+            "6890077608": {
+                "user_id": 6890077608,
+                "name": "Zzz Zzz"
+            },
+            "8348299694": {
+                "user_id": 8348299694,
+                "name": "可乐鸡翅"
+            },
+            "7856121691": {
+                "user_id": 7856121691,
+                "name": "猛吸过肺"
+            },
+            "8154135828": {
+                "user_id": 8154135828,
+                "name": "Hope 双杀"
+            },
+            "715521760": {
+                "user_id": 715521760,
+                "name": "saoli"
+            },
+            "8387848236": {
+                "user_id": 8387848236,
+                "name": "小脸通红"
+            },
+            "5013228031": {
+                "user_id": 5013228031,
+                "name": "小妖 自聊 开课中💕"
+            },
+            "8783698442": {
+                "user_id": 8783698442,
+                "name": "Jesus"
+            },
+            "8488773078": {
+                "user_id": 8488773078,
+                "name": "痛贯天灵"
+            },
+            "8962132448": {
+                "user_id": 8962132448,
+                "name": "BrianWashington"
+            },
+            "7816085075": {
+                "user_id": 7816085075,
+                "name": "losangel"
+            },
+            "7803508559": {
+                "user_id": 7803508559,
+                "name": "w bj"
+            },
+            "8309048939": {
+                "user_id": 8309048939,
+                "name": "虚拟基"
+            },
+            "7799501482": {
+                "user_id": 7799501482,
+                "name": "黑白 大熊猫"
+            },
+            "8145331219": {
+                "user_id": 8145331219,
+                "name": "永带妹 Walker"
+            },
+            "8280045560": {
+                "user_id": 8280045560,
+                "name": "KKKKKKKKKKKKKKK"
+            },
+            "7473662705": {
+                "user_id": 7473662705,
+                "name": "帅 比"
+            },
+            "6265417567": {
+                "user_id": 6265417567,
+                "name": "蛋蛋"
+            },
+            "6260359308": {
+                "user_id": 6260359308,
+                "name": "OvO"
+            },
+            "8488998595": {
+                "user_id": 8488998595,
+                "name": "花呗渡佳人⚡️"
+            },
+            "7698172065": {
+                "user_id": 7698172065,
+                "name": "showmaker许"
+            },
+            "8441385360": {
+                "user_id": 8441385360,
+                "name": "路遥知马力"
+            },
+            "7041984965": {
+                "user_id": 7041984965,
+                "name": "天涯狂僧"
+            },
+            "8361250394": {
+                "user_id": 8361250394,
+                "name": "T1_Faker"
+            },
+            "8508402051": {
+                "user_id": 8508402051,
+                "name": "起个名字真的难啊"
+            },
+            "8395105582": {
+                "user_id": 8395105582,
+                "name": "李周巍 残阳"
+            },
+            "5997186569": {
+                "user_id": 5997186569,
+                "name": "asahi"
+            },
+            "7244139403": {
+                "user_id": 7244139403,
+                "name": "一把一利索"
+            },
+            "7257738248": {
+                "user_id": 7257738248,
+                "name": "Erix Zhuo"
+            },
+            "6722338135": {
+                "user_id": 6722338135,
+                "name": "xiaoshuai li"
+            },
+            "8717366676": {
+                "user_id": 8717366676,
+                "name": "Tommy potato"
+            },
+            "8930196517": {
+                "user_id": 8930196517,
+                "name": "道可道"
+            },
+            "7314265133": {
+                "user_id": 7314265133,
+                "name": "萧 炎"
+            },
+            "8556997614": {
+                "user_id": 8556997614,
+                "name": "你玩不玩下棋♟️"
+            }
+        },
+        "players": {
+            "5564220608": {
+                "user_id": 5564220608,
+                "name": "tae Sun",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "1442908155": {
+                "user_id": 1442908155,
+                "name": "A 珂珂",
+                "status": "infected",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 2
+            },
+            "2013212313": {
+                "user_id": 2013212313,
+                "name": "百里川 百里",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7762690616": {
+                "user_id": 7762690616,
+                "name": "巴达克",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "6454073003": {
+                "user_id": 6454073003,
+                "name": "BA DADA",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "6085551760": {
+                "user_id": 6085551760,
+                "name": "J-Satchmo",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8600830363": {
+                "user_id": 8600830363,
+                "name": "Mr. 淦",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7121276356": {
+                "user_id": 7121276356,
+                "name": "Summer",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8318657898": {
+                "user_id": 8318657898,
+                "name": "大奈奈子T",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "610189353": {
+                "user_id": 610189353,
+                "name": "多多",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8253687202": {
+                "user_id": 8253687202,
+                "name": "n itics",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "6995389762": {
+                "user_id": 6995389762,
+                "name": "Z ZY",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7696583525": {
+                "user_id": 7696583525,
+                "name": "砸瓦鲁多",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "5347482455": {
+                "user_id": 5347482455,
+                "name": "哈 哈集",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "6215761524": {
+                "user_id": 6215761524,
+                "name": "片叶不沾身 K",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8874997998": {
+                "user_id": 8874997998,
+                "name": "Satin",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8105099588": {
+                "user_id": 8105099588,
+                "name": "SCCL-CLOUD",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7357117687": {
+                "user_id": 7357117687,
+                "name": "行走的艺术家🎨",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8636629786": {
+                "user_id": 8636629786,
+                "name": "雾里",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7565753140": {
+                "user_id": 7565753140,
+                "name": "FFFFFFFFFFFFFFFFFFFFFFFFFFF",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8413813622": {
+                "user_id": 8413813622,
+                "name": "Non Vip 16🎷",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7092865153": {
+                "user_id": 7092865153,
+                "name": "大风机 zzy",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7882702368": {
+                "user_id": 7882702368,
+                "name": "city work",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "6355957470": {
+                "user_id": 6355957470,
+                "name": "Wren",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "6536536063": {
+                "user_id": 6536536063,
+                "name": "ggx",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "5037827637": {
+                "user_id": 5037827637,
+                "name": "网红花店 老板娘",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7996032835": {
+                "user_id": 7996032835,
+                "name": "高达初号机",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7927133585": {
+                "user_id": 7927133585,
+                "name": "尿干化学",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "6777381861": {
+                "user_id": 6777381861,
+                "name": "Ro bust",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "919689188": {
+                "user_id": 919689188,
+                "name": "天使兽",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7341443954": {
+                "user_id": 7341443954,
+                "name": "ZX",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8517596070": {
+                "user_id": 8517596070,
+                "name": "羡慕老王成为老王",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "1199603899": {
+                "user_id": 1199603899,
+                "name": "Pi",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8018858938": {
+                "user_id": 8018858938,
+                "name": "Jay Chou",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8529806505": {
+                "user_id": 8529806505,
+                "name": "萝莉湿乐园👗98海选",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8410310867": {
+                "user_id": 8410310867,
+                "name": "大西瓜 Gael",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "6235793686": {
+                "user_id": 6235793686,
+                "name": "Takarai Kamui",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "48680670": {
+                "user_id": 48680670,
+                "name": "TT laosiji（加强版）",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8380984718": {
+                "user_id": 8380984718,
+                "name": "进网许可",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "68581452": {
+                "user_id": 68581452,
+                "name": "cc29 重生版",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8844147968": {
+                "user_id": 8844147968,
+                "name": "嗨 嗨",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8791574046": {
+                "user_id": 8791574046,
+                "name": "尼兹歌德",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7744572312": {
+                "user_id": 7744572312,
+                "name": "元气弹",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8993101702": {
+                "user_id": 8993101702,
+                "name": "一叶知秋🍂",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7505211492": {
+                "user_id": 7505211492,
+                "name": "不吃香菜",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8195305870": {
+                "user_id": 8195305870,
+                "name": "早睡早起身体好",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7206665045": {
+                "user_id": 7206665045,
+                "name": "普陀陈小",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "6435171292": {
+                "user_id": 6435171292,
+                "name": "拿铁小女友 （重生版）",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7935127195": {
+                "user_id": 7935127195,
+                "name": "cc29 邀请版",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8406819790": {
+                "user_id": 8406819790,
+                "name": "布衣裳",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7397200497": {
+                "user_id": 7397200497,
+                "name": "菊花残遍地殇",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "5918564247": {
+                "user_id": 5918564247,
+                "name": "寒冰泪",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8908723858": {
+                "user_id": 8908723858,
+                "name": "新时代",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7901400472": {
+                "user_id": 7901400472,
+                "name": "龙虾须🦞",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8478084420": {
+                "user_id": 8478084420,
+                "name": "偷贼的阿尼亚",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7701542845": {
+                "user_id": 7701542845,
+                "name": "月光",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8663439968": {
+                "user_id": 8663439968,
+                "name": "小飞机",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "95317508": {
+                "user_id": 95317508,
+                "name": "TT laosiji（备用版）",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7208552954": {
+                "user_id": 7208552954,
+                "name": "阿 瞒",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7811218124": {
+                "user_id": 7811218124,
+                "name": "hua JUN",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "6952584196": {
+                "user_id": 6952584196,
+                "name": "阿盐",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7605686899": {
+                "user_id": 7605686899,
+                "name": "西红柿爆炒番茄",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7441878182": {
+                "user_id": 7441878182,
+                "name": "抓龙筋🐲前高龟责潮喷",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8201714654": {
+                "user_id": 8201714654,
+                "name": "Denese panda",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8736357831": {
+                "user_id": 8736357831,
+                "name": "白马",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8573973583": {
+                "user_id": 8573973583,
+                "name": "海绵饱饱",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8476503627": {
+                "user_id": 8476503627,
+                "name": "🐬୧(﹒︠ᴗ﹒︡)୨🐳",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8378418139": {
+                "user_id": 8378418139,
+                "name": "最后一次冲锋",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7778008912": {
+                "user_id": 7778008912,
+                "name": "美丽新世界",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8845872371": {
+                "user_id": 8845872371,
+                "name": "宝山区 口爆 露露",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8376268721": {
+                "user_id": 8376268721,
+                "name": "Hardgra",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8541678260": {
+                "user_id": 8541678260,
+                "name": "莹一",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7026726231": {
+                "user_id": 7026726231,
+                "name": "q q w q",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7997997546": {
+                "user_id": 7997997546,
+                "name": "Sun sun Wei wei",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8231457306": {
+                "user_id": 8231457306,
+                "name": "GGboooooooooooooom",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8271024426": {
+                "user_id": 8271024426,
+                "name": "铁岭教父",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8303752506": {
+                "user_id": 8303752506,
+                "name": "克里斯关下门",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8015664728": {
+                "user_id": 8015664728,
+                "name": "握咪脱服",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8372099203": {
+                "user_id": 8372099203,
+                "name": "尝一下咸淡",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7567481425": {
+                "user_id": 7567481425,
+                "name": "Jk jk198",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8659006746": {
+                "user_id": 8659006746,
+                "name": "金 百灵",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8010642117": {
+                "user_id": 8010642117,
+                "name": "上海抓龙筋琪琪",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8465791765": {
+                "user_id": 8465791765,
+                "name": "企鹅不会飞",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8184418236": {
+                "user_id": 8184418236,
+                "name": "夏目友人赖帐",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8725994674": {
+                "user_id": 8725994674,
+                "name": "闵行七宝兔饱饱 （🉑外） 网瘾少女",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "5162483210": {
+                "user_id": 5162483210,
+                "name": "土豆",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7580416683": {
+                "user_id": 7580416683,
+                "name": "暗黑邪龙波",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7740214246": {
+                "user_id": 7740214246,
+                "name": "鲨鱼辣椒🌶️",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7831100157": {
+                "user_id": 7831100157,
+                "name": "马式三角鲨",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8769284318": {
+                "user_id": 8769284318,
+                "name": "一點點（一周一出击版）",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7682715227": {
+                "user_id": 7682715227,
+                "name": "从前㳄夯",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7010268822": {
+                "user_id": 7010268822,
+                "name": "ace a",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7959827901": {
+                "user_id": 7959827901,
+                "name": "刮刮乐冥灯版",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7979389666": {
+                "user_id": 7979389666,
+                "name": "紫依 〖萝莉岛精品海选〗",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7600747350": {
+                "user_id": 7600747350,
+                "name": "包子",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8325933175": {
+                "user_id": 8325933175,
+                "name": "Yamamoto YOHJI",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8229297112": {
+                "user_id": 8229297112,
+                "name": "松江大学生 子涵 兼职开课",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "6299843178": {
+                "user_id": 6299843178,
+                "name": "makabaka",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8699840234": {
+                "user_id": 8699840234,
+                "name": "qilusam lin",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "5106401004": {
+                "user_id": 5106401004,
+                "name": "shao frank",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "890135228": {
+                "user_id": 890135228,
+                "name": "宝山 口爆 菲菲",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8170133988": {
+                "user_id": 8170133988,
+                "name": "南北绿豆",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7654003624": {
+                "user_id": 7654003624,
+                "name": "一拳超人👊",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "5679141812": {
+                "user_id": 5679141812,
+                "name": "青",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7163815917": {
+                "user_id": 7163815917,
+                "name": "qq qq",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7908886726": {
+                "user_id": 7908886726,
+                "name": "大坝谁🚿修哈",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8061763217": {
+                "user_id": 8061763217,
+                "name": "satan chan",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8610590303": {
+                "user_id": 8610590303,
+                "name": "·.·wxy",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8201109927": {
+                "user_id": 8201109927,
+                "name": "隐居士",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8561366893": {
+                "user_id": 8561366893,
+                "name": "←═╬∞ 阴霾。~`",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8222053273": {
+                "user_id": 8222053273,
+                "name": "卡面来打",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "1476558820": {
+                "user_id": 1476558820,
+                "name": "骚骚",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7306834269": {
+                "user_id": 7306834269,
+                "name": "啊呜乱",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7289548549": {
+                "user_id": 7289548549,
+                "name": "我🌞尼玛",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "5525258243": {
+                "user_id": 5525258243,
+                "name": "Yin Rind",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "6097934125": {
+                "user_id": 6097934125,
+                "name": "水 發",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8130591565": {
+                "user_id": 8130591565,
+                "name": "去码头整点辣条",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8343085047": {
+                "user_id": 8343085047,
+                "name": "张江 点点🌈🉑外 夜（开课中）",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "6387294555": {
+                "user_id": 6387294555,
+                "name": "cj alex",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8997102904": {
+                "user_id": 8997102904,
+                "name": "dahma",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8022919542": {
+                "user_id": 8022919542,
+                "name": "おひさしぶり 撒西不哩哒呐",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8251893286": {
+                "user_id": 8251893286,
+                "name": "宇 鑫",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8294112902": {
+                "user_id": 8294112902,
+                "name": "人在广东漂泊到失联",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8439054317": {
+                "user_id": 8439054317,
+                "name": "平步青云",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8633250825": {
+                "user_id": 8633250825,
+                "name": "**刚刚好**",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8002602920": {
+                "user_id": 8002602920,
+                "name": "暖狗（憨弟）",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7894557545": {
+                "user_id": 7894557545,
+                "name": "泽瓦鲁多 （光の继承者）",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8749738881": {
+                "user_id": 8749738881,
+                "name": "桐姥爷",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8644685509": {
+                "user_id": 8644685509,
+                "name": "canyou kobe",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8381481564": {
+                "user_id": 8381481564,
+                "name": "Mary War",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8902269143": {
+                "user_id": 8902269143,
+                "name": "zql bmmb",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8387731665": {
+                "user_id": 8387731665,
+                "name": "SlatAtcc",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8250867097": {
+                "user_id": 8250867097,
+                "name": "landcruiser",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8329716204": {
+                "user_id": 8329716204,
+                "name": "S级诡异",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "5383858315": {
+                "user_id": 5383858315,
+                "name": "何 必",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8410283148": {
+                "user_id": 8410283148,
+                "name": "喜欢叠钢",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8657705708": {
+                "user_id": 8657705708,
+                "name": "Megane",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7574608919": {
+                "user_id": 7574608919,
+                "name": "Breaking news",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8630954240": {
+                "user_id": 8630954240,
+                "name": "容陷爱",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8903841943": {
+                "user_id": 8903841943,
+                "name": "liu anan",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8714189720": {
+                "user_id": 8714189720,
+                "name": "Melanie",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8245540179": {
+                "user_id": 8245540179,
+                "name": "甜妹也有咸的地方bro",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7155095083": {
+                "user_id": 7155095083,
+                "name": "♡恩佐",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8518240973": {
+                "user_id": 8518240973,
+                "name": "Realhandsome",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "427369441": {
+                "user_id": 427369441,
+                "name": "牛牛",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "6534290635": {
+                "user_id": 6534290635,
+                "name": "阿 明",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7979258446": {
+                "user_id": 7979258446,
+                "name": "wh gs",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "5586928935": {
+                "user_id": 5586928935,
+                "name": "zy xu",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "5374662347": {
+                "user_id": 5374662347,
+                "name": "👑飞机 养生版",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8019547565": {
+                "user_id": 8019547565,
+                "name": "希厅管家Butler",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7821863027": {
+                "user_id": 7821863027,
+                "name": "梵音与川(俺不中嘞)",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8917380165": {
+                "user_id": 8917380165,
+                "name": "皮特 不辣的",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7182124222": {
+                "user_id": 7182124222,
+                "name": "就 这样",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7311379822": {
+                "user_id": 7311379822,
+                "name": "sst L",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8235960382": {
+                "user_id": 8235960382,
+                "name": "养可爱猫猫",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7459034763": {
+                "user_id": 7459034763,
+                "name": "张无忌",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "6487363170": {
+                "user_id": 6487363170,
+                "name": "进击的 铁牛",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "5437290804": {
+                "user_id": 5437290804,
+                "name": "m x",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8299367908": {
+                "user_id": 8299367908,
+                "name": "last time",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8543133879": {
+                "user_id": 8543133879,
+                "name": "落霞",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7718161823": {
+                "user_id": 7718161823,
+                "name": "po kach",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7956469756": {
+                "user_id": 7956469756,
+                "name": "Faype三米🌾",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7807285672": {
+                "user_id": 7807285672,
+                "name": "鲁初雪",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8394304462": {
+                "user_id": 8394304462,
+                "name": "阿 良",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8932695464": {
+                "user_id": 8932695464,
+                "name": "清 郎",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "6032190259": {
+                "user_id": 6032190259,
+                "name": "Lang lang",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7906511286": {
+                "user_id": 7906511286,
+                "name": "天涯何处觅知音",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8560017673": {
+                "user_id": 8560017673,
+                "name": "百灵 鸟",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "1825802803": {
+                "user_id": 1825802803,
+                "name": "Yama Zzzzzzz",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8350007266": {
+                "user_id": 8350007266,
+                "name": "Chris下一个就上岸了",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7577701395": {
+                "user_id": 7577701395,
+                "name": "anotherOne",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8527199932": {
+                "user_id": 8527199932,
+                "name": "快乐星球🌍不快乐",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8303447456": {
+                "user_id": 8303447456,
+                "name": "火麒麟",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "5098456393": {
+                "user_id": 5098456393,
+                "name": "Dr",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "6109280906": {
+                "user_id": 6109280906,
+                "name": "走起 躺平版",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "6623879529": {
+                "user_id": 6623879529,
+                "name": "小聋堡",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8295878456": {
+                "user_id": 8295878456,
+                "name": "奇 的二爹",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8463238413": {
+                "user_id": 8463238413,
+                "name": "p",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "6993006694": {
+                "user_id": 6993006694,
+                "name": "宝山慧慧06白虎自聊大号",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "6204299855": {
+                "user_id": 6204299855,
+                "name": "莱昂",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7213516282": {
+                "user_id": 7213516282,
+                "name": "伊伊 忙人生版",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7723957302": {
+                "user_id": 7723957302,
+                "name": "🐔哥的导演",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7669606624": {
+                "user_id": 7669606624,
+                "name": "陆 si",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "871309530": {
+                "user_id": 871309530,
+                "name": "闵行 小溪 口爆",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7749608732": {
+                "user_id": 7749608732,
+                "name": "少萝🥷",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7775851106": {
+                "user_id": 7775851106,
+                "name": "步步",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8206009181": {
+                "user_id": 8206009181,
+                "name": "蒲公英已锁定",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "6559161971": {
+                "user_id": 6559161971,
+                "name": "Vioboe Chen",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "5078954024": {
+                "user_id": 5078954024,
+                "name": "WWW",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8638892506": {
+                "user_id": 8638892506,
+                "name": "care4u",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "6890077608": {
+                "user_id": 6890077608,
+                "name": "Zzz Zzz",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8348299694": {
+                "user_id": 8348299694,
+                "name": "可乐鸡翅",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7856121691": {
+                "user_id": 7856121691,
+                "name": "猛吸过肺",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8154135828": {
+                "user_id": 8154135828,
+                "name": "Hope 双杀",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "715521760": {
+                "user_id": 715521760,
+                "name": "saoli",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8387848236": {
+                "user_id": 8387848236,
+                "name": "小脸通红",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "5013228031": {
+                "user_id": 5013228031,
+                "name": "小妖 自聊 开课中💕",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8783698442": {
+                "user_id": 8783698442,
+                "name": "Jesus",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8488773078": {
+                "user_id": 8488773078,
+                "name": "痛贯天灵",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8962132448": {
+                "user_id": 8962132448,
+                "name": "BrianWashington",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7816085075": {
+                "user_id": 7816085075,
+                "name": "losangel",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7803508559": {
+                "user_id": 7803508559,
+                "name": "w bj",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8309048939": {
+                "user_id": 8309048939,
+                "name": "虚拟基",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7799501482": {
+                "user_id": 7799501482,
+                "name": "黑白 大熊猫",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8145331219": {
+                "user_id": 8145331219,
+                "name": "永带妹 Walker",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8280045560": {
+                "user_id": 8280045560,
+                "name": "KKKKKKKKKKKKKKK",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7473662705": {
+                "user_id": 7473662705,
+                "name": "帅 比",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "6265417567": {
+                "user_id": 6265417567,
+                "name": "蛋蛋",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "6260359308": {
+                "user_id": 6260359308,
+                "name": "OvO",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8488998595": {
+                "user_id": 8488998595,
+                "name": "花呗渡佳人⚡️",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7698172065": {
+                "user_id": 7698172065,
+                "name": "showmaker许",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8441385360": {
+                "user_id": 8441385360,
+                "name": "路遥知马力",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7041984965": {
+                "user_id": 7041984965,
+                "name": "天涯狂僧",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8361250394": {
+                "user_id": 8361250394,
+                "name": "T1_Faker",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8508402051": {
+                "user_id": 8508402051,
+                "name": "起个名字真的难啊",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8395105582": {
+                "user_id": 8395105582,
+                "name": "李周巍 残阳",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "5997186569": {
+                "user_id": 5997186569,
+                "name": "asahi",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7244139403": {
+                "user_id": 7244139403,
+                "name": "一把一利索",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7257738248": {
+                "user_id": 7257738248,
+                "name": "Erix Zhuo",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "6722338135": {
+                "user_id": 6722338135,
+                "name": "xiaoshuai li",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8717366676": {
+                "user_id": 8717366676,
+                "name": "Tommy potato",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8930196517": {
+                "user_id": 8930196517,
+                "name": "道可道",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "7314265133": {
+                "user_id": 7314265133,
+                "name": "萧 炎",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            },
+            "8556997614": {
+                "user_id": 8556997614,
+                "name": "你玩不玩下棋♟️",
+                "status": "healthy",
+                "infection_count": 0,
+                "spread_count": 0,
+                "death_count": 0,
+                "antidote_discover_count": 0,
+                "infected_by": [],
+                "infected_targets": [],
+                "recovery_progress": 0,
+                "recovery_required": 0
+            }
+        },
+        "spread_records": [],
+        "infection_links": {},
+        "initial_infected": 1442908155,
+        "stats": {
+            "total_infections": 0,
+            "total_spreads": 0,
+            "total_deaths": 0,
+            "total_antidotes": 1,
+            "total_antidote_uses": 0
+        },
+        "antidote": {
+            "active": false,
+            "text": null,
+            "message_id": null,
+            "expire_time": 0
+        },
+        "last_antidote_time": 1791901198.763396,
+        "next_antidote_time": 1791903338.763396
+    }
+}

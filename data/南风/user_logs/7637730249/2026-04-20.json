@@ -1,0 +1,40 @@
+{
+    "messages": [
+        {
+            "message_id": 235,
+            "user_id": 7637730249,
+            "user_name": "儒",
+            "type": "text",
+            "content": {
+                "text": "/start",
+                "file_id": null
+            },
+            "timestamp": 1776717237,
+            "datetime": "2026-04-20 20:33:57"
+        },
+        {
+            "message_id": 236,
+            "user_id": 7637730249,
+            "user_name": "儒",
+            "type": "text",
+            "content": {
+                "text": "什么平台",
+                "file_id": null
+            },
+            "timestamp": 1776717242,
+            "datetime": "2026-04-20 20:34:02"
+        },
+        {
+            "message_id": 238,
+            "user_id": 7637730249,
+            "user_name": "儒",
+            "type": "text",
+            "content": {
+                "text": "？",
+                "file_id": null
+            },
+            "timestamp": 1776717647,
+            "datetime": "2026-04-20 20:40:47"
+        }
+    ]
+}

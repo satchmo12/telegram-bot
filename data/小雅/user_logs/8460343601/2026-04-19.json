@@ -1,0 +1,16 @@
+{
+    "messages": [
+        {
+            "message_id": 45021,
+            "user_id": 8460343601,
+            "user_name": "新任",
+            "type": "text",
+            "content": {
+                "text": "/start",
+                "file_id": null
+            },
+            "timestamp": 1776577608,
+            "datetime": "2026-04-19 05:46:48"
+        }
+    ]
+}

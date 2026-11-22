@@ -1,0 +1,23 @@
+{
+    "users": {
+        "8262586383": {
+            "name": "左右手",
+            "username": "HY23455",
+            "balance": 100,
+            "points": 0,
+            "stamina": 100,
+            "charm": 86,
+            "mood": 80,
+            "luck": 100,
+            "hunger": -30,
+            "relationship_status": "单身",
+            "level": 1,
+            "exp": 0,
+            "hp": 100,
+            "attack": 10,
+            "defense": 5,
+            "equipment_attack": 0,
+            "equipment_defense": 0
+        }
+    }
+}

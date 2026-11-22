@@ -1,0 +1,126 @@
+{
+    "auctions": {
+        "ba252efdffb6": {
+            "id": "ba252efdffb6",
+            "chat_id": -1003039256186,
+            "owner_id": 7357117687,
+            "status": "ended",
+            "name": "半价优惠拍卖价",
+            "description": "中奖联系管理",
+            "publish_at": 0,
+            "end_at": 1793468160,
+            "starting_bid": 10,
+            "entry_cost": 10,
+            "stop_bidding_before_min": 0,
+            "cover": {
+                "type": "photo",
+                "file_id": "AgACAgUAAx0CdFL3SwACkCZq5fOTfucq2nAuUkfRmNa3pCeAdQACTRNrG6XOMVfOYZrErofANgEAAwIAA3kAAz0E",
+                "caption": ""
+            },
+            "bids": {
+                "7357117687": {
+                    "user_id": 7357117687,
+                    "name": "行走的艺术家🎨",
+                    "username": "ls2174",
+                    "amount": 10,
+                    "first_bid_at": 1793464842,
+                    "updated_at": 1793464842,
+                    "entry_cost": 10
+                }
+            },
+            "post_messages": [
+                {
+                    "chat_id": -1003039256186,
+                    "message_id": 8124,
+                    "cover_type": "photo"
+                }
+            ],
+            "winner": {
+                "user_id": 7357117687,
+                "name": "行走的艺术家🎨",
+                "username": "ls2174",
+                "amount": 10
+            },
+            "published_at": 1793464756,
+            "ended_at": 1793468213,
+            "created_at": 1793464544,
+            "updated_at": 1793464842
+        },
+        "1cdbf1238c8f": {
+            "id": "1cdbf1238c8f",
+            "chat_id": -1003039256186,
+            "owner_id": 7357117687,
+            "status": "ended",
+            "name": "艺术老师半价福利活动",
+            "description": "中奖联系老师",
+            "publish_at": 0,
+            "end_at": 1795168500,
+            "starting_bid": 50,
+            "bid_increment": 10,
+            "extend_before_min": 1,
+            "extend_by_min": 3,
+            "entry_cost": 0,
+            "stop_bidding_before_min": 0,
+            "cover": {
+                "type": "photo",
+                "file_id": "AgACAgUAAxkBAAEBfNFrAAEIvoSy84c6ENe_Oj21oj50nQoAAjMXaxsFsQFUdR3hhEiByToBAAMCAAN5AAM9BA",
+                "caption": ""
+            },
+            "pin_messages": true,
+            "bids": {
+                "7357117687": {
+                    "user_id": 7357117687,
+                    "name": "行走的艺术家🎨",
+                    "username": "ls2174",
+                    "amount": 122,
+                    "first_bid_at": 1795164524,
+                    "updated_at": 1795164739,
+                    "entry_cost": 0
+                }
+            },
+            "post_messages": [
+                {
+                    "chat_id": -1003039256186,
+                    "message_id": 8431,
+                    "cover_type": "photo",
+                    "chat_username": ""
+                }
+            ],
+            "winner": {
+                "user_id": 7357117687,
+                "name": "行走的艺术家🎨",
+                "username": "ls2174",
+                "amount": 122
+            },
+            "published_at": 1795164463,
+            "ended_at": 1795168558,
+            "created_at": 1795164199,
+            "updated_at": 1795164739
+        },
+        "256ca0ee9eaf": {
+            "id": "256ca0ee9eaf",
+            "chat_id": -1003039256186,
+            "owner_id": 7357117687,
+            "status": "draft",
+            "name": "",
+            "description": "",
+            "publish_at": 0,
+            "end_at": 0,
+            "starting_bid": 1,
+            "bid_increment": 1,
+            "extend_before_min": 0,
+            "extend_by_min": 0,
+            "entry_cost": 0,
+            "stop_bidding_before_min": 0,
+            "cover": null,
+            "pin_messages": false,
+            "bids": {},
+            "post_messages": [],
+            "winner": null,
+            "published_at": 0,
+            "ended_at": 0,
+            "created_at": 1795164908,
+            "updated_at": 1795164908
+        }
+    }
+}

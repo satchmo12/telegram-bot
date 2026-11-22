@@ -1,0 +1,219 @@
+{
+    "ads": [
+        {
+            "id": 1,
+            "name": "",
+            "enabled": false,
+            "mode": "interval",
+            "interval_min": 120,
+            "times": "",
+            "text": "",
+            "global_ad_push_message": {
+                "type": "text",
+                "text": "🍃艺名 #CiCi         🌎区域 #徐汇区       \n\n📡联系：@ciciwa1 ✨城市 #上海\n                                        \n💰课费：#1300p #2200pp\n额外积分：约课备注*找老师群推荐\n                                      \n✅标签 ：#已验证 \n#大胸 #嫩妹 #肤白 #包时 #一线天",
+                "entities": [
+                    {
+                        "custom_emoji_id": "5253944419870062295",
+                        "length": 2,
+                        "offset": 0,
+                        "type": "custom_emoji"
+                    },
+                    {
+                        "length": 5,
+                        "offset": 5,
+                        "type": "hashtag"
+                    },
+                    {
+                        "custom_emoji_id": "5224450179368767019",
+                        "length": 2,
+                        "offset": 19,
+                        "type": "custom_emoji"
+                    },
+                    {
+                        "length": 4,
+                        "offset": 24,
+                        "type": "hashtag"
+                    },
+                    {
+                        "custom_emoji_id": "5256134032852278918",
+                        "length": 2,
+                        "offset": 37,
+                        "type": "custom_emoji"
+                    },
+                    {
+                        "length": 8,
+                        "offset": 42,
+                        "type": "mention"
+                    },
+                    {
+                        "custom_emoji_id": "5775917048097939066",
+                        "length": 1,
+                        "offset": 51,
+                        "type": "custom_emoji"
+                    },
+                    {
+                        "length": 3,
+                        "offset": 55,
+                        "type": "hashtag"
+                    },
+                    {
+                        "custom_emoji_id": "5224257782013769471",
+                        "length": 2,
+                        "offset": 100,
+                        "type": "custom_emoji"
+                    },
+                    {
+                        "length": 6,
+                        "offset": 105,
+                        "type": "hashtag"
+                    },
+                    {
+                        "length": 7,
+                        "offset": 112,
+                        "type": "hashtag"
+                    },
+                    {
+                        "length": 4,
+                        "offset": 181,
+                        "type": "hashtag"
+                    },
+                    {
+                        "length": 3,
+                        "offset": 187,
+                        "type": "hashtag"
+                    },
+                    {
+                        "length": 3,
+                        "offset": 191,
+                        "type": "hashtag"
+                    },
+                    {
+                        "length": 3,
+                        "offset": 195,
+                        "type": "hashtag"
+                    },
+                    {
+                        "length": 3,
+                        "offset": 199,
+                        "type": "hashtag"
+                    },
+                    {
+                        "length": 4,
+                        "offset": 203,
+                        "type": "hashtag"
+                    }
+                ]
+            },
+            "cover": {
+                "type": "photo",
+                "file_id": "AgACAgUAAxkBAAEBMBZq2d5bU7VRHmgms6me08hq2HSCWwACLBRrG_m20FagGe7dZwZrrQEAAwIAA3kAAz0E"
+            },
+            "media": [
+                {
+                    "type": "photo",
+                    "file_id": "AgACAgUAAxkBAAEBMBZq2d5bU7VRHmgms6me08hq2HSCWwACLBRrG_m20FagGe7dZwZrrQEAAwIAA3kAAz0E"
+                }
+            ],
+            "buttons": [
+                {
+                    "text": "进群看看",
+                    "url": "https://t.me/zhaolaoshiqun"
+                },
+                {
+                    "text": "加入频道",
+                    "url": "https://t.me/laoshibangdan"
+                }
+            ],
+            "exclude_group_ids": [
+                "-1003717525288",
+                "-1003954109011",
+                "-1003594333271",
+                "-1003771460278",
+                "-1003775527535",
+                "-1003956654908",
+                "-1004351100778",
+                "-1003741339255",
+                "-1003968707139",
+                "-1004398892106",
+                "-1003901416267",
+                "-1003861180330",
+                "-1004421435847",
+                "-1001965273281",
+                "-1003980773549",
+                "-5372249812",
+                "-1003966548511",
+                "-1002861387822",
+                "-5589685382",
+                "-1004397635532",
+                "-1004318088846",
+                "-1003447478733",
+                "-1003266766385",
+                "-1002738424346",
+                "-1004396174397",
+                "-1003847911091"
+            ],
+            "pin": false
+        },
+        {
+            "id": 2,
+            "name": "举牌",
+            "enabled": false,
+            "mode": "interval",
+            "interval_min": 120,
+            "times": "",
+            "text": "",
+            "global_ad_push_message": {
+                "type": "text",
+                "text": "🧸举牌 视频定制1v1裸聊",
+                "entities": [
+                    {
+                        "custom_emoji_id": "5206502842478638898",
+                        "length": 2,
+                        "offset": 0,
+                        "type": "custom_emoji"
+                    }
+                ]
+            },
+            "cover": {
+                "type": "video",
+                "file_id": "BAACAgUAAyEGAASqjVAuAAEB6OZq6VFhb8-PKonsj15yUqNt28KifAACSyQAAr4LSFfbuCq0IiH-yD0E"
+            },
+            "media": [
+                {
+                    "type": "video",
+                    "file_id": "BAACAgUAAyEGAASqjVAuAAEB6OZq6VFhb8-PKonsj15yUqNt28KifAACSyQAAr4LSFfbuCq0IiH-yD0E"
+                },
+                {
+                    "type": "video",
+                    "file_id": "BAACAgUAAyEGAASqjVAuAAEB6Odq6VFhimA3bLaGqjYjD8GfhzTjHgACTSQAAr4LSFfK6ixMN7WIvz0E"
+                },
+                {
+                    "type": "video",
+                    "file_id": "BAACAgUAAyEGAASqjVAuAAEB6OVq6VFh9-ff8I0-7BCDGEaUqapFWAACSiQAAr4LSFfLc0fTTAVRHD0E"
+                }
+            ],
+            "buttons": [
+                {
+                    "text": "点击联系",
+                    "url": "https://t.me/ass0334"
+                },
+                {
+                    "text": "加入频道",
+                    "url": "https://t.me/zhaolaoshiqun"
+                }
+            ],
+            "exclude_group_ids": [
+                "-2074434897205",
+                "-1004398892106",
+                "-1003447478733",
+                "-1002861387822",
+                "-1003857486127",
+                "-1002075361716",
+                "-1003966548511",
+                "-1004451920040"
+            ],
+            "pin": false
+        }
+    ],
+    "next_id": 3
+}

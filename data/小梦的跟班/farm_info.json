@@ -1,0 +1,76 @@
+{
+    "-1003648060909": {
+        "7871970459": {
+            "land": [
+                {
+                    "crop": null,
+                    "planted_time": null,
+                    "watered": false,
+                    "fertilized": false,
+                    "sprayed": false,
+                    "yield_left": 0,
+                    "stolen_by": []
+                },
+                {
+                    "crop": null,
+                    "planted_time": null,
+                    "watered": false,
+                    "fertilized": false,
+                    "sprayed": false,
+                    "yield_left": 0,
+                    "stolen_by": []
+                }
+            ],
+            "expansions": 1,
+            "last_expand_time": 1781633175
+        },
+        "6247279560": {
+            "land": [
+                {
+                    "crop": null,
+                    "planted_time": null,
+                    "watered": false,
+                    "fertilized": false,
+                    "sprayed": false,
+                    "yield_left": 0,
+                    "stolen_by": []
+                },
+                {
+                    "crop": null,
+                    "planted_time": null,
+                    "watered": false,
+                    "fertilized": false,
+                    "sprayed": false,
+                    "yield_left": 0,
+                    "stolen_by": []
+                }
+            ],
+            "expansions": 1,
+            "last_expand_time": 1781924579
+        },
+        "6085551760": {
+            "land": [
+                {
+                    "crop": null,
+                    "planted_time": null,
+                    "watered": false,
+                    "fertilized": false,
+                    "sprayed": false,
+                    "yield_left": 0,
+                    "stolen_by": []
+                },
+                {
+                    "crop": null,
+                    "planted_time": null,
+                    "watered": false,
+                    "fertilized": false,
+                    "sprayed": false,
+                    "yield_left": 0,
+                    "stolen_by": []
+                }
+            ],
+            "expansions": 1,
+            "last_expand_time": 1785833175
+        }
+    }
+}

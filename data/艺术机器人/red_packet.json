@@ -1,0 +1,22 @@
+{
+    "-1002651731839": [
+        {
+            "type": "user",
+            "sender": "1723636611",
+            "total": 9,
+            "remain_amount": 9,
+            "remain": 1,
+            "time": 1795183600.158796,
+            "grabs": {}
+        },
+        {
+            "type": "user",
+            "sender": "1723636611",
+            "total": 9,
+            "remain_amount": 9,
+            "remain": 1,
+            "time": 1795183634.4770508,
+            "grabs": {}
+        }
+    ]
+}

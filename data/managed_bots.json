@@ -1,0 +1,252 @@
+{
+    "bots": [
+        {
+            "key": "managed_bot_1774950661",
+            "name": "南风",
+            "token": "8447157732:AAFjEFSUebbidPMH_M5HrOYvA3ITtXjXTms",
+            "owner_id": 6085551760,
+            "enabled": true,
+            "auto_start": true,
+            "username": "",
+            "first_name": "",
+            "enabled_features": [
+                "entertainment",
+                "group",
+                "my_bot"
+            ],
+            "timezone": "Asia/Shanghai",
+            "clone_from": "频道克隆"
+        },
+        {
+            "key": "managed_bot_1775027809",
+            "name": "中东小霸王",
+            "token": "8716446851:AAGYJlF3zbRkP-_Hvj08y_Z5iB16W78TKAI",
+            "owner_id": 6085551760,
+            "enabled": true,
+            "auto_start": true,
+            "username": "",
+            "first_name": "",
+            "enabled_features": [
+                "channel",
+                "economy",
+                "entertainment",
+                "game_hub",
+                "group",
+                "lottery_betting",
+                "market_price",
+                "my_bot",
+                "private_forward"
+            ],
+            "timezone": "Asia/Shanghai",
+            "clone_from": "小雅"
+        },
+        {
+            "key": "managed_bot_1775129191",
+            "name": "行为艺术家",
+            "token": "8573203477:AAFXdd6OxWclt-svNRXSEIMh9-rzzxXc1Qs",
+            "owner_id": 7357117687,
+            "enabled": true,
+            "auto_start": true,
+            "username": "",
+            "first_name": "",
+            "enabled_features": [
+                "channel",
+                "economy",
+                "entertainment",
+                "game_hub",
+                "group",
+                "lottery_betting",
+                "market_price",
+                "my_bot"
+            ],
+            "timezone": "Asia/Shanghai",
+            "clone_from": "小雅"
+        },
+        {
+            "key": "managed_bot_1778134807",
+            "name": "双向联系",
+            "token": "8654161756:AAEIeHrdbo40UtRjQ8ldkgkhIUAFTgx-n08",
+            "owner_id": 8412509312,
+            "enabled": true,
+            "auto_start": false,
+            "username": "dfhvsrunbot",
+            "first_name": "双向联系",
+            "enabled_features": [
+                "channel",
+                "economy",
+                "entertainment",
+                "game_hub",
+                "group",
+                "lottery_betting",
+                "market_price",
+                "my_bot",
+                "private_forward"
+            ],
+            "timezone": "Asia/Shanghai",
+            "clone_from": "小雅"
+        },
+        {
+            "key": "managed_bot_1779701567",
+            "name": "小梦的跟班",
+            "token": "8864239121:AAHGTKdPVa4aGh2AfToQKLCmWTS4hd0C58c",
+            "owner_id": 6819879789,
+            "enabled": true,
+            "auto_start": false,
+            "username": "xiaolinxibot",
+            "first_name": "小梦的跟班",
+            "enabled_features": [
+                "my_bot"
+            ],
+            "timezone": "Asia/Shanghai",
+            "clone_from": "小雅",
+            "relay_channel_enabled": true,
+            "relay_channel_id": "-1004433494337"
+        },
+        {
+            "key": "managed_bot_1790172915",
+            "name": "艺术机器人",
+            "token": "8864410927:AAH92GLUcGP2o7v0RlMQk-sRkC-lP-qdZEM",
+            "owner_id": 7357117687,
+            "enabled": true,
+            "auto_start": true,
+            "username": "Yszbgbot",
+            "first_name": "报告机器人",
+            "enabled_features": [
+                "channel",
+                "economy",
+                "entertainment",
+                "game_hub",
+                "group",
+                "lottery_betting",
+                "market_price",
+                "my_bot"
+            ],
+            "timezone": "Asia/Shanghai",
+            "clone_from": "小雅"
+        },
+        {
+            "key": "managed_bot_1790258190",
+            "name": "成都艺术展",
+            "token": "8853884670:AAHeP3mQG4M7OV7hmFctUQr3l3Pxv5ehL98",
+            "owner_id": 6085551760,
+            "enabled": true,
+            "auto_start": false,
+            "username": "cdyszhbot",
+            "first_name": "成都艺术展",
+            "enabled_features": [
+                "channel",
+                "economy",
+                "entertainment",
+                "game_hub",
+                "group",
+                "lottery_betting",
+                "market_price",
+                "my_bot",
+                "private_forward"
+            ],
+            "timezone": "Asia/Shanghai",
+            "clone_from": "小雅"
+        },
+        {
+            "key": "managed_bot_1793182079",
+            "name": "好姐姐",
+            "token": "9093383023:AAFAL1jKUuxOENjjZF8kgNEg4ICrpYvC09I",
+            "owner_id": 7831658167,
+            "enabled": true,
+            "auto_start": true,
+            "username": "haojiejiebot",
+            "first_name": "姐姐",
+            "enabled_features": [
+                "private_forward"
+            ],
+            "timezone": "Asia/Shanghai",
+            "clone_from": "小雅"
+        },
+        {
+            "key": "managed_bot_1793185923",
+            "name": "小鹿",
+            "token": "9170842150:AAGyMBHU4Razawbh1MP8cCUtsMQdd-napEE",
+            "owner_id": 6426265141,
+            "enabled": true,
+            "auto_start": true,
+            "username": "huihuidejiqirenrrrr_BOT",
+            "first_name": "灰灰",
+            "enabled_features": [
+                "channel",
+                "economy",
+                "entertainment",
+                "game_hub",
+                "group",
+                "lottery_betting",
+                "market_price",
+                "my_bot",
+                "private_forward"
+            ],
+            "timezone": "Asia/Shanghai",
+            "clone_from": "小雅"
+        },
+        {
+            "key": "managed_bot_1794394754",
+            "name": "测试机器人名称",
+            "token": "9152775819:AAH2jtc-8TVpITTQru4xhxlLXH9ldLwx2as",
+            "owner_id": 7198140553,
+            "enabled": true,
+            "auto_start": true,
+            "username": "xiaoya_berlin_bot",
+            "first_name": "小雅机器人测试柏林版",
+            "enabled_features": [
+                "channel",
+                "economy",
+                "entertainment",
+                "game_hub",
+                "group",
+                "lottery_betting",
+                "market_price",
+                "my_bot",
+                "private_forward"
+            ],
+            "timezone": "Asia/Shanghai",
+            "clone_from": "小雅"
+        },
+        {
+            "key": "bb_1794546757",
+            "name": "看bb",
+            "token": "7982351946:AAHnseDByYou8cUr9oX-BH_eNH7a4YiBbnM",
+            "owner_id": 6085551760,
+            "enabled": true,
+            "auto_start": true,
+            "username": "kbbkbbot",
+            "first_name": "1",
+            "enabled_features": [
+                "channel",
+                "economy",
+                "entertainment",
+                "game_hub",
+                "group",
+                "lottery_betting",
+                "market_price",
+                "my_bot",
+                "private_forward"
+            ],
+            "timezone": "Asia/Shanghai",
+            "clone_from": "小雅"
+        },
+        {
+            "key": "managed_bot_1794999227",
+            "name": "文件中转站",
+            "token": "9059690913:AAE-1nYIa6QMGwwHNi1nv0Af2d8W2bP83S0",
+            "owner_id": 8275337614,
+            "enabled": true,
+            "auto_start": true,
+            "username": "wjzzzbot",
+            "first_name": "文件中转站",
+            "enabled_features": [
+                "market_price"
+            ],
+            "timezone": "Asia/Shanghai",
+            "clone_from": "小雅",
+            "relay_channel_enabled": true,
+            "relay_channel_id": "-1004395131097"
+        }
+    ]
+}

@@ -1,0 +1,802 @@
+{
+    "-1003771460278": {
+        "8037987056": {
+            "land": [
+                {
+                    "type": "羊",
+                    "start_time": 1774591491,
+                    "produce_time": 1791096105,
+                    "alive": true,
+                    "yield_left": 10
+                },
+                {
+                    "type": "羊",
+                    "start_time": 1774591491,
+                    "produce_time": 1791096105,
+                    "alive": true,
+                    "yield_left": 10
+                },
+                {
+                    "type": "羊",
+                    "start_time": 1774591491,
+                    "produce_time": 1791096105,
+                    "alive": true,
+                    "yield_left": 10
+                },
+                {
+                    "type": "羊",
+                    "start_time": 1774591491,
+                    "produce_time": 1791096105,
+                    "alive": true,
+                    "yield_left": 10
+                },
+                {
+                    "type": "羊",
+                    "start_time": 1774591491,
+                    "produce_time": 1791096105,
+                    "alive": true,
+                    "yield_left": 10
+                },
+                {
+                    "type": "羊",
+                    "start_time": 1774591491,
+                    "produce_time": 1791096105,
+                    "alive": true,
+                    "yield_left": 10
+                },
+                {
+                    "type": "羊",
+                    "start_time": 1774591491,
+                    "produce_time": 1791096105,
+                    "alive": true,
+                    "yield_left": 10
+                },
+                {
+                    "type": "鸡",
+                    "start_time": 1779339232,
+                    "produce_time": 1791094740,
+                    "alive": true,
+                    "yield_left": 10
+                },
+                {
+                    "type": "鸡",
+                    "start_time": 1779339232,
+                    "produce_time": 1791094740,
+                    "alive": true,
+                    "yield_left": 10
+                },
+                {
+                    "type": "鸡",
+                    "start_time": 1779339232,
+                    "produce_time": 1791094740,
+                    "alive": true,
+                    "yield_left": 10
+                },
+                {
+                    "type": "鸡",
+                    "start_time": 1779339232,
+                    "produce_time": 1791094740,
+                    "alive": true,
+                    "yield_left": 10
+                },
+                {
+                    "type": "牛",
+                    "start_time": 1772866560,
+                    "produce_time": 1791100027,
+                    "alive": true,
+                    "yield_left": 10
+                },
+                {
+                    "type": "牛",
+                    "start_time": 1772866578,
+                    "produce_time": 1791100027,
+                    "alive": true,
+                    "yield_left": 10
+                },
+                {
+                    "type": "牛",
+                    "start_time": 1772866578,
+                    "produce_time": 1791100027,
+                    "alive": true,
+                    "yield_left": 10
+                },
+                {
+                    "type": "牛",
+                    "start_time": 1772866578,
+                    "produce_time": 1791100027,
+                    "alive": true,
+                    "yield_left": 10
+                },
+                {
+                    "type": "牛",
+                    "start_time": 1772866578,
+                    "produce_time": 1791100027,
+                    "alive": true,
+                    "yield_left": 10
+                }
+            ],
+            "expansions": 16,
+            "last_expand_time": 1771737913
+        },
+        "6085551760": {
+            "land": [
+                {
+                    "type": "牛",
+                    "start_time": 1773380362,
+                    "produce_time": 1791100027,
+                    "alive": true,
+                    "yield_left": 10
+                },
+                {
+                    "type": "牛",
+                    "start_time": 1773380362,
+                    "produce_time": 1791100027,
+                    "alive": true,
+                    "yield_left": 10
+                },
+                {
+                    "type": "鸡",
+                    "start_time": 1779170854,
+                    "produce_time": 1791094740,
+                    "alive": true,
+                    "yield_left": 10
+                },
+                {
+                    "type": "鸡",
+                    "start_time": 1779170854,
+                    "produce_time": 1791094740,
+                    "alive": true,
+                    "yield_left": 10
+                },
+                {
+                    "type": "鸡",
+                    "start_time": 1779170854,
+                    "produce_time": 1791094740,
+                    "alive": true,
+                    "yield_left": 10
+                },
+                {
+                    "type": "牛",
+                    "start_time": 1773380362,
+                    "produce_time": 1791100027,
+                    "alive": true,
+                    "yield_left": 10
+                },
+                {
+                    "type": "羊",
+                    "start_time": 1772343709,
+                    "produce_time": 1791096105,
+                    "alive": true,
+                    "yield_left": 10,
+                    "stolen_by": []
+                },
+                {
+                    "type": "羊",
+                    "start_time": 1772343709,
+                    "produce_time": 1791096105,
+                    "alive": true,
+                    "yield_left": 10,
+                    "stolen_by": []
+                },
+                {
+                    "type": "羊",
+                    "start_time": 1772343709,
+                    "produce_time": 1791096105,
+                    "alive": true,
+                    "yield_left": 10,
+                    "stolen_by": []
+                },
+                {
+                    "type": "羊",
+                    "start_time": 1772343709,
+                    "produce_time": 1791096105,
+                    "alive": true,
+                    "yield_left": 10,
+                    "stolen_by": []
+                },
+                {
+                    "type": "牛",
+                    "start_time": 1773380362,
+                    "produce_time": 1791100027,
+                    "alive": true,
+                    "yield_left": 10
+                },
+                {
+                    "type": "鸡",
+                    "start_time": 1779170854,
+                    "produce_time": 1791094740,
+                    "alive": true,
+                    "yield_left": 10
+                }
+            ],
+            "expansions": 11,
+            "last_expand_time": 1772865200
+        }
+    },
+    "-1002861387822": {
+        "6085551760": {
+            "land": [
+                {
+                    "type": null,
+                    "start_time": null,
+                    "produce_time": null,
+                    "alive": true,
+                    "yield_left": 0,
+                    "stolen_by": []
+                },
+                {
+                    "type": null,
+                    "start_time": null,
+                    "produce_time": null,
+                    "alive": true,
+                    "yield_left": 0,
+                    "stolen_by": []
+                }
+            ],
+            "expansions": 1,
+            "last_expand_time": 1772381801
+        }
+    },
+    "-1003648060909": {
+        "6085551760": {
+            "land": [
+                {
+                    "type": "牛",
+                    "start_time": 1773322865,
+                    "produce_time": 1778165247,
+                    "alive": true,
+                    "yield_left": 10,
+                    "stolen_by": []
+                },
+                {
+                    "type": "牛",
+                    "start_time": 1773322865,
+                    "produce_time": 1778165247,
+                    "alive": true,
+                    "yield_left": 10,
+                    "stolen_by": []
+                }
+            ],
+            "expansions": 1,
+            "last_expand_time": 1772949459
+        },
+        "8289671734": {
+            "land": [
+                {
+                    "type": "猪",
+                    "start_time": 1773404978,
+                    "produce_time": 1773404978,
+                    "alive": true,
+                    "yield_left": 10
+                },
+                {
+                    "type": "猪",
+                    "start_time": 1773404978,
+                    "produce_time": 1773404978,
+                    "alive": true,
+                    "yield_left": 10
+                }
+            ],
+            "expansions": 1,
+            "last_expand_time": 1773404879
+        }
+    },
+    "-1003755482356": {
+        "5637548469": {
+            "land": [
+                {
+                    "type": "鸡",
+                    "start_time": 1773015137,
+                    "produce_time": 1776360765,
+                    "alive": true,
+                    "yield_left": 10,
+                    "stolen_by": []
+                },
+                {
+                    "type": "鸡",
+                    "start_time": 1773015137,
+                    "produce_time": 1776360765,
+                    "alive": true,
+                    "yield_left": 10,
+                    "stolen_by": []
+                },
+                {
+                    "type": "牛",
+                    "start_time": 1775183353,
+                    "produce_time": 1776360765,
+                    "alive": true,
+                    "yield_left": 10,
+                    "stolen_by": []
+                },
+                {
+                    "type": "牛",
+                    "start_time": 1775259786,
+                    "produce_time": 1776360765,
+                    "alive": true,
+                    "yield_left": 10,
+                    "stolen_by": []
+                },
+                {
+                    "type": "牛",
+                    "start_time": 1775318812,
+                    "produce_time": 1776360765,
+                    "alive": true,
+                    "yield_left": 10,
+                    "stolen_by": []
+                },
+                {
+                    "type": "牛",
+                    "start_time": 1775348811,
+                    "produce_time": 1776360765,
+                    "alive": true,
+                    "yield_left": 10,
+                    "stolen_by": []
+                },
+                {
+                    "type": "牛",
+                    "start_time": 1775412290,
+                    "produce_time": 1776360765,
+                    "alive": true,
+                    "yield_left": 10,
+                    "stolen_by": []
+                },
+                {
+                    "type": "牛",
+                    "start_time": 1775590123,
+                    "produce_time": 1776360765,
+                    "alive": true,
+                    "yield_left": 10,
+                    "stolen_by": []
+                },
+                {
+                    "type": "牛",
+                    "start_time": 1775793451,
+                    "produce_time": 1776360765,
+                    "alive": true,
+                    "yield_left": 10,
+                    "stolen_by": []
+                },
+                {
+                    "type": "牛",
+                    "start_time": 1776019104,
+                    "produce_time": 1776360765,
+                    "alive": true,
+                    "yield_left": 10,
+                    "stolen_by": []
+                }
+            ],
+            "expansions": 9,
+            "last_expand_time": 1776019024
+        },
+        "8173530865": {
+            "land": [
+                {
+                    "type": "牛",
+                    "start_time": 1773077267,
+                    "produce_time": 1776001561,
+                    "alive": true,
+                    "yield_left": 10,
+                    "stolen_by": []
+                },
+                {
+                    "type": "猪",
+                    "start_time": 1773088713,
+                    "produce_time": 1773088713,
+                    "alive": true,
+                    "yield_left": 10
+                },
+                {
+                    "type": "牛",
+                    "start_time": 1775183346,
+                    "produce_time": 1776001561,
+                    "alive": true,
+                    "yield_left": 10,
+                    "stolen_by": []
+                },
+                {
+                    "type": "牛",
+                    "start_time": 1775269875,
+                    "produce_time": 1776001561,
+                    "alive": true,
+                    "yield_left": 10,
+                    "stolen_by": []
+                },
+                {
+                    "type": "牛",
+                    "start_time": 1775412202,
+                    "produce_time": 1776001561,
+                    "alive": true,
+                    "yield_left": 10,
+                    "stolen_by": []
+                },
+                {
+                    "type": "牛",
+                    "start_time": 1775435838,
+                    "produce_time": 1776001561,
+                    "alive": true,
+                    "yield_left": 10,
+                    "stolen_by": []
+                },
+                {
+                    "type": "牛",
+                    "start_time": 1775591636,
+                    "produce_time": 1776001561,
+                    "alive": true,
+                    "yield_left": 10,
+                    "stolen_by": []
+                },
+                {
+                    "type": null,
+                    "start_time": null,
+                    "produce_time": null,
+                    "alive": true,
+                    "yield_left": 0,
+                    "stolen_by": []
+                }
+            ],
+            "expansions": 7,
+            "last_expand_time": 1775679985
+        },
+        "6085551760": {
+            "land": [
+                {
+                    "type": "牛",
+                    "start_time": 1773458993,
+                    "produce_time": 1775311571,
+                    "alive": true,
+                    "yield_left": 10,
+                    "stolen_by": []
+                },
+                {
+                    "type": "牛",
+                    "start_time": 1773458993,
+                    "produce_time": 1775311571,
+                    "alive": true,
+                    "yield_left": 10,
+                    "stolen_by": []
+                },
+                {
+                    "type": null,
+                    "start_time": null,
+                    "produce_time": null,
+                    "alive": true,
+                    "yield_left": 0,
+                    "stolen_by": []
+                }
+            ],
+            "expansions": 2,
+            "last_expand_time": 1775322044
+        },
+        "6888384284": {
+            "land": [
+                {
+                    "type": "牛",
+                    "start_time": 1775412209,
+                    "produce_time": 1775412209,
+                    "alive": true,
+                    "yield_left": 10
+                },
+                {
+                    "type": null,
+                    "start_time": null,
+                    "produce_time": null,
+                    "alive": true,
+                    "yield_left": 0,
+                    "stolen_by": []
+                }
+            ],
+            "expansions": 1,
+            "last_expand_time": 1773249324
+        },
+        "1309152313": {
+            "land": [
+                {
+                    "type": null,
+                    "start_time": null,
+                    "produce_time": null,
+                    "alive": true,
+                    "yield_left": 0,
+                    "stolen_by": []
+                },
+                {
+                    "type": null,
+                    "start_time": null,
+                    "produce_time": null,
+                    "alive": true,
+                    "yield_left": 0,
+                    "stolen_by": []
+                }
+            ],
+            "expansions": 1,
+            "last_expand_time": 1773587528
+        },
+        "8335993094": {
+            "land": [
+                {
+                    "type": "猪",
+                    "start_time": 1775162957,
+                    "produce_time": 1775162957,
+                    "alive": true,
+                    "yield_left": 10
+                },
+                {
+                    "type": "牛",
+                    "start_time": 1775162961,
+                    "produce_time": 1775355943,
+                    "alive": true,
+                    "yield_left": 10,
+                    "stolen_by": []
+                },
+                {
+                    "type": "鸡",
+                    "start_time": 1775230922,
+                    "produce_time": 1775350615,
+                    "alive": true,
+                    "yield_left": 10,
+                    "stolen_by": []
+                },
+                {
+                    "type": "牛",
+                    "start_time": 1775239270,
+                    "produce_time": 1775355943,
+                    "alive": true,
+                    "yield_left": 10,
+                    "stolen_by": []
+                },
+                {
+                    "type": "鸡",
+                    "start_time": 1775316058,
+                    "produce_time": 1775353572,
+                    "alive": true,
+                    "yield_left": 10,
+                    "stolen_by": []
+                },
+                {
+                    "type": "鸡",
+                    "start_time": 1775328646,
+                    "produce_time": 1775353572,
+                    "alive": true,
+                    "yield_left": 10,
+                    "stolen_by": []
+                },
+                {
+                    "type": "牛",
+                    "start_time": 1775348779,
+                    "produce_time": 1775348779,
+                    "alive": true,
+                    "yield_left": 10
+                }
+            ],
+            "expansions": 6,
+            "last_expand_time": 1775348763
+        },
+        "8290665707": {
+            "land": [
+                {
+                    "type": "猪",
+                    "start_time": 1775317718,
+                    "produce_time": 1775317718,
+                    "alive": true,
+                    "yield_left": 10
+                },
+                {
+                    "type": null,
+                    "start_time": null,
+                    "produce_time": null,
+                    "alive": true,
+                    "yield_left": 0,
+                    "stolen_by": []
+                }
+            ],
+            "expansions": 1,
+            "last_expand_time": 1775317702
+        },
+        "5494555800": {
+            "land": [
+                {
+                    "type": "牛",
+                    "start_time": 1775317790,
+                    "produce_time": 1775317790,
+                    "alive": true,
+                    "yield_left": 10
+                },
+                {
+                    "type": null,
+                    "start_time": null,
+                    "produce_time": null,
+                    "alive": true,
+                    "yield_left": 0,
+                    "stolen_by": []
+                }
+            ],
+            "expansions": 1,
+            "last_expand_time": 1775317742
+        },
+        "6313145176": {
+            "land": [
+                {
+                    "type": "牛",
+                    "start_time": 1776019113,
+                    "produce_time": 1776019113,
+                    "alive": true,
+                    "yield_left": 10
+                },
+                {
+                    "type": "牛",
+                    "start_time": 1776019113,
+                    "produce_time": 1776019113,
+                    "alive": true,
+                    "yield_left": 10
+                }
+            ],
+            "expansions": 1,
+            "last_expand_time": 1775411748
+        },
+        "8137316855": {
+            "land": [
+                {
+                    "type": null,
+                    "start_time": null,
+                    "produce_time": null,
+                    "alive": true,
+                    "yield_left": 0,
+                    "stolen_by": []
+                },
+                {
+                    "type": null,
+                    "start_time": null,
+                    "produce_time": null,
+                    "alive": true,
+                    "yield_left": 0,
+                    "stolen_by": []
+                }
+            ],
+            "expansions": 1,
+            "last_expand_time": 1775755923
+        },
+        "7949203607": {
+            "land": [
+                {
+                    "type": "牛",
+                    "start_time": 1776117618,
+                    "produce_time": 1776117618,
+                    "alive": true,
+                    "yield_left": 10
+                },
+                {
+                    "type": "牛",
+                    "start_time": 1776117618,
+                    "produce_time": 1776117618,
+                    "alive": true,
+                    "yield_left": 10
+                }
+            ],
+            "expansions": 1,
+            "last_expand_time": 1776117591
+        },
+        "8795418285": {
+            "land": [
+                {
+                    "type": "牛",
+                    "start_time": 1776296848,
+                    "produce_time": 1776790692,
+                    "alive": true,
+                    "yield_left": 10,
+                    "stolen_by": []
+                },
+                {
+                    "type": "牛",
+                    "start_time": 1776296848,
+                    "produce_time": 1776790692,
+                    "alive": true,
+                    "yield_left": 10,
+                    "stolen_by": []
+                }
+            ],
+            "expansions": 1,
+            "last_expand_time": 1776296784
+        }
+    },
+    "-1003266766385": {
+        "6085551760": {
+            "land": [
+                {
+                    "type": null,
+                    "start_time": null,
+                    "produce_time": null,
+                    "alive": true,
+                    "yield_left": 0,
+                    "stolen_by": []
+                },
+                {
+                    "type": null,
+                    "start_time": null,
+                    "produce_time": null,
+                    "alive": true,
+                    "yield_left": 0,
+                    "stolen_by": []
+                },
+                {
+                    "type": null,
+                    "start_time": null,
+                    "produce_time": null,
+                    "alive": true,
+                    "yield_left": 0,
+                    "stolen_by": []
+                }
+            ],
+            "expansions": 2,
+            "last_expand_time": 1777985649
+        }
+    },
+    "8335993094": {
+        "8335993094": {
+            "land": [
+                {
+                    "type": null,
+                    "start_time": null,
+                    "produce_time": null,
+                    "alive": true,
+                    "yield_left": 0,
+                    "stolen_by": []
+                },
+                {
+                    "type": null,
+                    "start_time": null,
+                    "produce_time": null,
+                    "alive": true,
+                    "yield_left": 0,
+                    "stolen_by": []
+                }
+            ],
+            "expansions": 1,
+            "last_expand_time": 1775162930
+        }
+    },
+    "-1003847911091": {
+        "6819879789": {
+            "land": [
+                {
+                    "type": null,
+                    "start_time": null,
+                    "produce_time": null,
+                    "alive": true,
+                    "yield_left": 0,
+                    "stolen_by": []
+                },
+                {
+                    "type": null,
+                    "start_time": null,
+                    "produce_time": null,
+                    "alive": true,
+                    "yield_left": 0,
+                    "stolen_by": []
+                }
+            ],
+            "expansions": 1,
+            "last_expand_time": 1780309359
+        },
+        "6085551760": {
+            "land": [
+                {
+                    "type": null,
+                    "start_time": null,
+                    "produce_time": null,
+                    "alive": true,
+                    "yield_left": 0,
+                    "stolen_by": []
+                },
+                {
+                    "type": null,
+                    "start_time": null,
+                    "produce_time": null,
+                    "alive": true,
+                    "yield_left": 0,
+                    "stolen_by": []
+                }
+            ],
+            "expansions": 1,
+            "last_expand_time": 1780311866
+        }
+    }
+}

@@ -1,0 +1,23 @@
+{
+    "users": {
+        "5536323236": {
+            "name": "蹭月亮的小橘猫",
+            "username": "svippavna",
+            "balance": 100,
+            "points": 0,
+            "stamina": 100,
+            "charm": 62,
+            "mood": 80,
+            "luck": 100,
+            "hunger": 90,
+            "relationship_status": "单身",
+            "level": 1,
+            "exp": 0,
+            "hp": 100,
+            "attack": 10,
+            "defense": 5,
+            "equipment_attack": 0,
+            "equipment_defense": 0
+        }
+    }
+}

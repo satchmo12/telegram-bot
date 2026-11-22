@@ -1,0 +1,16 @@
+{
+    "messages": [
+        {
+            "message_id": 239,
+            "user_id": 7435808068,
+            "user_name": "重启人生",
+            "type": "text",
+            "content": {
+                "text": "/start",
+                "file_id": null
+            },
+            "timestamp": 1776776844,
+            "datetime": "2026-04-21 13:07:24"
+        }
+    ]
+}

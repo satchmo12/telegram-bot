@@ -1,0 +1,16 @@
+{
+    "messages": [
+        {
+            "message_id": 44856,
+            "user_id": 8269857819,
+            "user_name": "李忠义",
+            "type": "text",
+            "content": {
+                "text": "/start",
+                "file_id": null
+            },
+            "timestamp": 1776293914,
+            "datetime": "2026-04-15 22:58:34"
+        }
+    ]
+}

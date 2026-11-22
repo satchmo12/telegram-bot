@@ -1,0 +1,16 @@
+{
+    "messages": [
+        {
+            "message_id": 44956,
+            "user_id": 7625186928,
+            "user_name": "阿飞",
+            "type": "text",
+            "content": {
+                "text": "/start",
+                "file_id": null
+            },
+            "timestamp": 1776375094,
+            "datetime": "2026-04-16 21:31:34"
+        }
+    ]
+}

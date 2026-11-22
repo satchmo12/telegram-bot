@@ -1,0 +1,260 @@
+[
+    {
+        "user_id": 7357117687,
+        "user_chat_id": 7357117687,
+        "username": "ls2174",
+        "user_message_id": 3006,
+        "channel_message_id": 331,
+        "channel_id": -1002934622997,
+        "publish_time": 1790322453
+    },
+    {
+        "user_id": 7357117687,
+        "user_chat_id": 7357117687,
+        "username": "ls2174",
+        "user_message_id": 3027,
+        "channel_message_id": 341,
+        "channel_id": -1002934622997,
+        "publish_time": 1790322750
+    },
+    {
+        "user_id": 7357117687,
+        "user_chat_id": 7357117687,
+        "username": "ls2174",
+        "user_message_id": 3039,
+        "channel_message_id": 355,
+        "channel_id": -1002934622997,
+        "publish_time": 1790384927
+    },
+    {
+        "user_id": 7357117687,
+        "user_chat_id": 7357117687,
+        "username": "ls2174",
+        "user_message_id": 3045,
+        "channel_message_id": 359,
+        "channel_id": -1002934622997,
+        "publish_time": 1790521683
+    },
+    {
+        "user_id": 7357117687,
+        "user_chat_id": 7357117687,
+        "username": "ls2174",
+        "user_message_id": 3047,
+        "channel_message_id": 361,
+        "channel_id": -1002934622997,
+        "publish_time": 1790521706
+    },
+    {
+        "user_id": 7357117687,
+        "user_chat_id": 7357117687,
+        "username": "ls2174",
+        "user_message_id": 3065,
+        "channel_message_id": 363,
+        "channel_id": -1002934622997,
+        "publish_time": 1790521787
+    },
+    {
+        "user_id": 7357117687,
+        "user_chat_id": 7357117687,
+        "username": "ls2174",
+        "user_message_id": 3067,
+        "channel_message_id": 365,
+        "channel_id": -1002934622997,
+        "publish_time": 1790521859
+    },
+    {
+        "user_id": 7357117687,
+        "user_chat_id": 7357117687,
+        "username": "ls2174",
+        "user_message_id": 3080,
+        "channel_message_id": 368,
+        "channel_id": -1002934622997,
+        "publish_time": 1790604014
+    },
+    {
+        "user_id": 7977916861,
+        "user_chat_id": 7977916861,
+        "username": "ktm797",
+        "user_message_id": 3084,
+        "source_message_ids": [
+            3084
+        ],
+        "channel_message_id": 76,
+        "channel_id": -1004406338659,
+        "publish_time": 1790604204
+    },
+    {
+        "user_id": 6085551760,
+        "user_chat_id": 6085551760,
+        "username": "iwoai",
+        "user_message_id": 3104,
+        "channel_message_id": 375,
+        "channel_id": -1002934622997,
+        "publish_time": 1790609050
+    },
+    {
+        "user_id": 6819879789,
+        "user_chat_id": 6819879789,
+        "username": "bdbbc",
+        "user_message_id": 3121,
+        "source_message_ids": [
+            3121
+        ],
+        "channel_message_id": 77,
+        "channel_id": -1004406338659,
+        "publish_time": 1790609541
+    },
+    {
+        "user_id": 6819879789,
+        "user_chat_id": 6819879789,
+        "username": "bdbbc",
+        "user_message_id": 3141,
+        "source_message_ids": [
+            3141
+        ],
+        "channel_message_id": 78,
+        "channel_id": -1004406338659,
+        "publish_time": 1790610623
+    },
+    {
+        "user_id": 7977916861,
+        "user_chat_id": 7977916861,
+        "username": "ktm797",
+        "user_message_id": 3155,
+        "source_message_ids": [
+            3155
+        ],
+        "channel_message_id": 79,
+        "channel_id": -1004406338659,
+        "publish_time": 1790662897
+    },
+    {
+        "user_id": 6085551760,
+        "user_chat_id": 6085551760,
+        "username": "iwoai",
+        "user_message_id": 3210,
+        "channel_message_id": 397,
+        "channel_id": -1002934622997,
+        "publish_time": 1790668280
+    },
+    {
+        "user_id": 6819879789,
+        "user_chat_id": 6819879789,
+        "username": "bdbbc",
+        "user_message_id": 3230,
+        "source_message_ids": [
+            3230
+        ],
+        "channel_message_id": 80,
+        "channel_id": -1004406338659,
+        "publish_time": 1790669241
+    },
+    {
+        "user_id": 6819879789,
+        "user_chat_id": 6819879789,
+        "username": "bdbbc",
+        "user_message_id": 3309,
+        "source_message_ids": [
+            3309
+        ],
+        "channel_message_id": 81,
+        "channel_id": -1004406338659,
+        "publish_time": 1790674493
+    },
+    {
+        "user_id": 6819879789,
+        "user_chat_id": 6819879789,
+        "username": "bdbbc",
+        "user_message_id": 3325,
+        "source_message_ids": [
+            3325
+        ],
+        "channel_message_id": 82,
+        "channel_id": -1004406338659,
+        "publish_time": 1790674741
+    },
+    {
+        "user_id": 7977916861,
+        "user_chat_id": 7977916861,
+        "username": "ktm797",
+        "user_message_id": 3394,
+        "source_message_ids": [
+            3394
+        ],
+        "channel_message_id": 83,
+        "channel_id": -1004406338659,
+        "publish_time": 1791111230
+    },
+    {
+        "user_id": 7977916861,
+        "user_chat_id": 7977916861,
+        "username": "ktm797",
+        "user_message_id": 3410,
+        "source_message_ids": [
+            3410
+        ],
+        "channel_message_id": 84,
+        "channel_id": -1004406338659,
+        "publish_time": 1791111293
+    },
+    {
+        "user_id": 7977916861,
+        "user_chat_id": 7977916861,
+        "username": "ktm797",
+        "user_message_id": 3433,
+        "source_message_ids": [
+            3433
+        ],
+        "channel_message_id": 85,
+        "channel_id": -1004406338659,
+        "publish_time": 1792142203
+    },
+    {
+        "user_id": 7977916861,
+        "user_chat_id": 7977916861,
+        "username": "ktm797",
+        "user_message_id": 3451,
+        "source_message_ids": [
+            3451
+        ],
+        "channel_message_id": 86,
+        "channel_id": -1004406338659,
+        "publish_time": 1792142981
+    },
+    {
+        "user_id": 6085551760,
+        "user_chat_id": 6085551760,
+        "username": "iwoai",
+        "user_message_id": 3602,
+        "channel_message_id": 38,
+        "channel_id": -1002812766397,
+        "publish_time": 1795183785
+    },
+    {
+        "user_id": 6085551760,
+        "user_chat_id": 6085551760,
+        "username": "iwoai",
+        "user_message_id": 3608,
+        "channel_message_id": 39,
+        "channel_id": -1002812766397,
+        "publish_time": 1795184048
+    },
+    {
+        "user_id": 6085551760,
+        "user_chat_id": 6085551760,
+        "username": "iwoai",
+        "user_message_id": 3617,
+        "channel_message_id": 683,
+        "channel_id": -1001496240512,
+        "publish_time": 1795184169
+    },
+    {
+        "user_id": 6085551760,
+        "user_chat_id": 6085551760,
+        "username": "iwoai",
+        "user_message_id": 3623,
+        "channel_message_id": 684,
+        "channel_id": -1001496240512,
+        "publish_time": 1795184290
+    }
+]

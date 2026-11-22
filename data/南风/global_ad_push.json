@@ -1,0 +1,50 @@
+{
+    "ads": [
+        {
+            "id": 1,
+            "name": "",
+            "enabled": false,
+            "mode": "interval",
+            "interval_min": 360,
+            "times": "",
+            "text": "",
+            "global_ad_push_message": {
+                "type": "text",
+                "text": "🍷修车找妹妹来这里哦",
+                "entities": [
+                    {
+                        "custom_emoji_id": "5361964771509808811",
+                        "length": 2,
+                        "offset": 0,
+                        "type": "custom_emoji"
+                    }
+                ]
+            },
+            "cover": {
+                "type": "photo",
+                "file_id": "AgACAgUAAyEFAASqjVAuAAEBiqhqzzTKehazIH9SQtZ-LfdMmkeYrQACohNrG85UeVZSzT1WzaQLBAEAAwIAA3kAAz0E"
+            },
+            "media": [
+                {
+                    "type": "photo",
+                    "file_id": "AgACAgUAAyEFAASqjVAuAAEBiqhqzzTKehazIH9SQtZ-LfdMmkeYrQACohNrG85UeVZSzT1WzaQLBAEAAwIAA3kAAz0E"
+                }
+            ],
+            "buttons": [
+                {
+                    "text": "我要进群",
+                    "url": "https://t.me/zhaolaoshiqun"
+                }
+            ],
+            "exclude_group_ids": [
+                "-1002861387822",
+                "-1003266766385",
+                "-1003500572795",
+                "-2074434897205",
+                "-1004372978447"
+            ],
+            "pin": false
+        }
+    ],
+    "next_id": 2
+}

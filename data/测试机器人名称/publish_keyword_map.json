@@ -1,0 +1,584 @@
+{
+    "刘玥": [
+        {
+            "label": "名字",
+            "raw": "刘玥",
+            "channel_id": -1003998380855,
+            "channel_message_id": 9,
+            "created_at": 1794396480
+        }
+    ],
+    "普陀区": [
+        {
+            "label": "区域",
+            "raw": "普陀区",
+            "channel_id": -1003998380855,
+            "channel_message_id": 9,
+            "created_at": 1794396480
+        }
+    ],
+    "@missliuyue": [
+        {
+            "label": "电报号",
+            "raw": "@missliuyue",
+            "channel_id": -1003998380855,
+            "channel_message_id": 9,
+            "created_at": 1794396480
+        }
+    ],
+    "小白老师": [
+        {
+            "label": "名字",
+            "raw": "小白老师",
+            "channel_id": -1003998380855,
+            "channel_message_id": 16,
+            "created_at": 1794396981,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 114
+        },
+        {
+            "label": "名字",
+            "raw": "小白老师",
+            "channel_id": -1003998380855,
+            "channel_message_id": 25,
+            "created_at": 1794469494,
+            "discussion_chat_id": 6085551760,
+            "discussion_message_id": 227
+        }
+    ],
+    "徐汇区": [
+        {
+            "label": "区域",
+            "raw": "徐汇区",
+            "channel_id": -1003998380855,
+            "channel_message_id": 16,
+            "created_at": 1794396981,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 114
+        },
+        {
+            "label": "区域",
+            "raw": "徐汇区",
+            "channel_id": -1003998380855,
+            "channel_message_id": 25,
+            "created_at": 1794469494,
+            "discussion_chat_id": 6085551760,
+            "discussion_message_id": 227
+        }
+    ],
+    "@x8x82026": [
+        {
+            "label": "电报号",
+            "raw": "@X8x82026",
+            "channel_id": -1003998380855,
+            "channel_message_id": 16,
+            "created_at": 1794396981,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 114
+        },
+        {
+            "label": "电报号",
+            "raw": "@X8x82026",
+            "channel_id": -1003998380855,
+            "channel_message_id": 25,
+            "created_at": 1794469494,
+            "discussion_chat_id": 6085551760,
+            "discussion_message_id": 227
+        }
+    ],
+    "图图": [
+        {
+            "label": "名字",
+            "raw": "图图",
+            "channel_id": -1003998380855,
+            "channel_message_id": 34,
+            "created_at": 1794475295,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 294
+        },
+        {
+            "label": "名字",
+            "raw": "图图",
+            "channel_id": -1003998380855,
+            "channel_message_id": 41,
+            "created_at": 1794574630,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 336
+        },
+        {
+            "label": "名字",
+            "raw": "图图",
+            "channel_id": -1003998380855,
+            "channel_message_id": 48,
+            "created_at": 1794574828,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 343
+        },
+        {
+            "label": "名字",
+            "raw": "图图",
+            "channel_id": -1003998380855,
+            "channel_message_id": 55,
+            "created_at": 1794577033,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 351
+        },
+        {
+            "label": "名字",
+            "raw": "图图",
+            "channel_id": -1003998380855,
+            "channel_message_id": 62,
+            "created_at": 1794577093,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 358
+        },
+        {
+            "label": "名字",
+            "raw": "图图",
+            "channel_id": -1003998380855,
+            "channel_message_id": 76,
+            "created_at": 1794577575,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 372
+        },
+        {
+            "label": "名字",
+            "raw": "图图",
+            "channel_id": -1003998380855,
+            "channel_message_id": 83,
+            "created_at": 1794578083,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 379
+        },
+        {
+            "label": "名字",
+            "raw": "图图",
+            "channel_id": -1003998380855,
+            "channel_message_id": 90,
+            "created_at": 1794578579,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 386
+        },
+        {
+            "label": "名字",
+            "raw": "图图",
+            "channel_id": -1003998380855,
+            "channel_message_id": 97,
+            "created_at": 1794578792,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 393
+        },
+        {
+            "label": "名字",
+            "raw": "图图",
+            "channel_id": -1003998380855,
+            "channel_message_id": 104,
+            "created_at": 1794579031,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 400
+        },
+        {
+            "label": "名字",
+            "raw": "图图",
+            "channel_id": -1003998380855,
+            "channel_message_id": 111,
+            "created_at": 1794579215,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 407
+        },
+        {
+            "label": "名字",
+            "raw": "图图",
+            "channel_id": -1003998380855,
+            "channel_message_id": 118,
+            "created_at": 1794579350,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 414
+        },
+        {
+            "label": "名字",
+            "raw": "图图",
+            "channel_id": -1003998380855,
+            "channel_message_id": 125,
+            "created_at": 1794579872,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 421
+        },
+        {
+            "label": "名字",
+            "raw": "图图",
+            "channel_id": -1003998380855,
+            "channel_message_id": 132,
+            "created_at": 1794580183,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 428
+        },
+        {
+            "label": "名字",
+            "raw": "图图",
+            "channel_id": -1003998380855,
+            "channel_message_id": 139,
+            "created_at": 1794580473,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 435
+        },
+        {
+            "label": "名字",
+            "raw": "图图",
+            "channel_id": -1003998380855,
+            "channel_message_id": 146,
+            "created_at": 1794584330,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 442
+        },
+        {
+            "label": "名字",
+            "raw": "图图",
+            "channel_id": -1003998380855,
+            "channel_message_id": 153,
+            "created_at": 1794736772,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 451
+        },
+        {
+            "label": "名字",
+            "raw": "图图",
+            "channel_id": -1003998380855,
+            "channel_message_id": 160,
+            "created_at": 1794737465,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 458
+        },
+        {
+            "label": "名字",
+            "raw": "图图",
+            "channel_id": -1004426609542,
+            "channel_message_id": 3,
+            "created_at": 1794737747
+        },
+        {
+            "label": "名字",
+            "raw": "图图",
+            "channel_id": -1003998380855,
+            "channel_message_id": 69,
+            "created_at": 1794738156,
+            "discussion_chat_id": 6085551760,
+            "discussion_message_id": 548
+        },
+        {
+            "label": "名字",
+            "raw": "图图",
+            "channel_id": -1003998380855,
+            "channel_message_id": 167,
+            "created_at": 1794738186,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 465
+        }
+    ],
+    "@tutuhappy1": [
+        {
+            "label": "电报号",
+            "raw": "@tutuhappy1",
+            "channel_id": -1003998380855,
+            "channel_message_id": 34,
+            "created_at": 1794475295,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 294
+        },
+        {
+            "label": "电报号",
+            "raw": "@tutuhappy1",
+            "channel_id": -1003998380855,
+            "channel_message_id": 41,
+            "created_at": 1794574630,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 336
+        },
+        {
+            "label": "电报号",
+            "raw": "@tutuhappy1",
+            "channel_id": -1003998380855,
+            "channel_message_id": 48,
+            "created_at": 1794574828,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 343
+        },
+        {
+            "label": "电报号",
+            "raw": "@tutuhappy1",
+            "channel_id": -1003998380855,
+            "channel_message_id": 55,
+            "created_at": 1794577033,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 351
+        },
+        {
+            "label": "电报号",
+            "raw": "@tutuhappy1",
+            "channel_id": -1003998380855,
+            "channel_message_id": 62,
+            "created_at": 1794577093,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 358
+        },
+        {
+            "label": "电报号",
+            "raw": "@tutuhappy1",
+            "channel_id": -1003998380855,
+            "channel_message_id": 76,
+            "created_at": 1794577575,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 372
+        },
+        {
+            "label": "电报号",
+            "raw": "@tutuhappy1",
+            "channel_id": -1003998380855,
+            "channel_message_id": 83,
+            "created_at": 1794578083,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 379
+        },
+        {
+            "label": "电报号",
+            "raw": "@tutuhappy1",
+            "channel_id": -1003998380855,
+            "channel_message_id": 90,
+            "created_at": 1794578579,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 386
+        },
+        {
+            "label": "电报号",
+            "raw": "@tutuhappy1",
+            "channel_id": -1003998380855,
+            "channel_message_id": 97,
+            "created_at": 1794578792,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 393
+        },
+        {
+            "label": "电报号",
+            "raw": "@tutuhappy1",
+            "channel_id": -1003998380855,
+            "channel_message_id": 104,
+            "created_at": 1794579031,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 400
+        },
+        {
+            "label": "电报号",
+            "raw": "@tutuhappy1",
+            "channel_id": -1003998380855,
+            "channel_message_id": 111,
+            "created_at": 1794579215,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 407
+        },
+        {
+            "label": "电报号",
+            "raw": "@tutuhappy1",
+            "channel_id": -1003998380855,
+            "channel_message_id": 118,
+            "created_at": 1794579350,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 414
+        },
+        {
+            "label": "电报号",
+            "raw": "@tutuhappy1",
+            "channel_id": -1003998380855,
+            "channel_message_id": 125,
+            "created_at": 1794579872,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 421
+        },
+        {
+            "label": "电报号",
+            "raw": "@tutuhappy1",
+            "channel_id": -1003998380855,
+            "channel_message_id": 132,
+            "created_at": 1794580183,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 428
+        },
+        {
+            "label": "电报号",
+            "raw": "@tutuhappy1",
+            "channel_id": -1003998380855,
+            "channel_message_id": 139,
+            "created_at": 1794580473,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 435
+        },
+        {
+            "label": "电报号",
+            "raw": "@tutuhappy1",
+            "channel_id": -1003998380855,
+            "channel_message_id": 146,
+            "created_at": 1794584330,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 442
+        },
+        {
+            "label": "电报号",
+            "raw": "@tutuhappy1",
+            "channel_id": -1003998380855,
+            "channel_message_id": 153,
+            "created_at": 1794736772,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 451
+        },
+        {
+            "label": "电报号",
+            "raw": "@tutuhappy1",
+            "channel_id": -1003998380855,
+            "channel_message_id": 160,
+            "created_at": 1794737465,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 458
+        },
+        {
+            "label": "电报号",
+            "raw": "@tutuhappy1",
+            "channel_id": -1004426609542,
+            "channel_message_id": 3,
+            "created_at": 1794737747
+        },
+        {
+            "label": "电报号",
+            "raw": "@tutuhappy1",
+            "channel_id": -1003998380855,
+            "channel_message_id": 69,
+            "created_at": 1794738156,
+            "discussion_chat_id": 6085551760,
+            "discussion_message_id": 548
+        },
+        {
+            "label": "电报号",
+            "raw": "@tutuhappy1",
+            "channel_id": -1003998380855,
+            "channel_message_id": 167,
+            "created_at": 1794738186,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 465
+        }
+    ],
+    "双向机器人号：": [
+        {
+            "label": "电报号",
+            "raw": "双向机器人号：",
+            "channel_id": -1003998380855,
+            "channel_message_id": 34,
+            "created_at": 1794475295,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 294
+        },
+        {
+            "label": "电报号",
+            "raw": "双向机器人号：",
+            "channel_id": -1003998380855,
+            "channel_message_id": 41,
+            "created_at": 1794574630,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 336
+        },
+        {
+            "label": "电报号",
+            "raw": "双向机器人号：",
+            "channel_id": -1003998380855,
+            "channel_message_id": 55,
+            "created_at": 1794577033,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 351
+        },
+        {
+            "label": "电报号",
+            "raw": "双向机器人号：",
+            "channel_id": -1003998380855,
+            "channel_message_id": 62,
+            "created_at": 1794577093,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 358
+        },
+        {
+            "label": "电报号",
+            "raw": "双向机器人号：",
+            "channel_id": -1003998380855,
+            "channel_message_id": 90,
+            "created_at": 1794578579,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 386
+        },
+        {
+            "label": "电报号",
+            "raw": "双向机器人号：",
+            "channel_id": -1003998380855,
+            "channel_message_id": 104,
+            "created_at": 1794579031,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 400
+        },
+        {
+            "label": "电报号",
+            "raw": "双向机器人号：",
+            "channel_id": -1003998380855,
+            "channel_message_id": 111,
+            "created_at": 1794579215,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 407
+        },
+        {
+            "label": "电报号",
+            "raw": "双向机器人号：",
+            "channel_id": -1003998380855,
+            "channel_message_id": 125,
+            "created_at": 1794579872,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 421
+        },
+        {
+            "label": "电报号",
+            "raw": "双向机器人号：",
+            "channel_id": -1003998380855,
+            "channel_message_id": 132,
+            "created_at": 1794580183,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 428
+        },
+        {
+            "label": "电报号",
+            "raw": "双向机器人号：",
+            "channel_id": -1003998380855,
+            "channel_message_id": 153,
+            "created_at": 1794736772,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 451
+        },
+        {
+            "label": "电报号",
+            "raw": "双向机器人号：",
+            "channel_id": -1003998380855,
+            "channel_message_id": 160,
+            "created_at": 1794737465,
+            "discussion_chat_id": -1004401966190,
+            "discussion_message_id": 458
+        },
+        {
+            "label": "电报号",
+            "raw": "双向机器人号：",
+            "channel_id": -1004426609542,
+            "channel_message_id": 3,
+            "created_at": 1794737747
+        },
+        {
+            "label": "电报号",
+            "raw": "双向机器人号：",
+            "channel_id": -1003998380855,
+            "channel_message_id": 69,
+            "created_at": 1794738156,
+            "discussion_chat_id": 6085551760,
+            "discussion_message_id": 548
+        }
+    ]
+}

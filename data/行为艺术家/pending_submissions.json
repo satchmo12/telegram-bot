@@ -1,0 +1,406 @@
+{
+    "1b65b1fe238e42cf": {
+        "status": "approved",
+        "user_id": 7977916861,
+        "user_chat_id": 7977916861,
+        "username": "ktm797",
+        "anonymous": false,
+        "author": "KT猫 (@ktm797, ID: 7977916861)",
+        "report_author": "KT猫 (@ktm797)",
+        "report_content": "哈哈😂看到",
+        "user_message_id": 3084,
+        "source_message_ids": [
+            3084
+        ],
+        "submitted_at": 1790604189,
+        "submission_kind": "comment",
+        "target_channel_id": -1002934622997,
+        "comment_target": {
+            "channel_id": -1002934622997,
+            "message_id": 370
+        },
+        "proof_chat_id": 7977916861,
+        "proof_message_id": 3086,
+        "proof_message_ids": [
+            3086
+        ],
+        "proof_uploaded_at": 1790604191,
+        "forward_channel_id": -1004406338659,
+        "reviewed_at": 1790604204,
+        "channel_message_id": 76
+    },
+    "e1057f7dfa1140f9": {
+        "status": "approved",
+        "user_id": 6819879789,
+        "user_chat_id": 6819879789,
+        "username": "bdbbc",
+        "anonymous": true,
+        "author": "沙 啊 (@bdbbc, ID: 6819879789)",
+        "report_author": "匿名投稿",
+        "report_content": "12诶教学班",
+        "user_message_id": 3121,
+        "source_message_ids": [
+            3121
+        ],
+        "submitted_at": 1790609523,
+        "submission_kind": "comment",
+        "target_channel_id": -1002934622997,
+        "comment_target": {
+            "channel_id": -1002934622997,
+            "message_id": 378
+        },
+        "proof_chat_id": 6819879789,
+        "proof_message_id": 3123,
+        "proof_message_ids": [
+            3123
+        ],
+        "proof_uploaded_at": 1790609526,
+        "forward_channel_id": -1004406338659,
+        "reviewed_at": 1790609541,
+        "channel_message_id": 77
+    },
+    "32d057b1df354dc0": {
+        "status": "approved",
+        "user_id": 6819879789,
+        "user_chat_id": 6819879789,
+        "username": "bdbbc",
+        "anonymous": false,
+        "author": "沙 啊 (@bdbbc, ID: 6819879789)",
+        "report_author": "沙 啊 (@bdbbc)",
+        "report_content": "试试",
+        "user_message_id": 3141,
+        "source_message_ids": [
+            3141
+        ],
+        "submitted_at": 1790610604,
+        "submission_kind": "comment",
+        "target_channel_id": -1002934622997,
+        "comment_target": {
+            "channel_id": -1002934622997,
+            "message_id": 386
+        },
+        "proof_chat_id": 6819879789,
+        "proof_message_id": 3143,
+        "proof_message_ids": [
+            3143
+        ],
+        "proof_uploaded_at": 1790610606,
+        "forward_channel_id": -1004406338659,
+        "reviewed_at": 1790610623,
+        "channel_message_id": 78
+    },
+    "1111f24a4a8443be": {
+        "status": "approved",
+        "user_id": 7977916861,
+        "user_chat_id": 7977916861,
+        "username": "ktm797",
+        "anonymous": false,
+        "author": "KT猫 (@ktm797, ID: 7977916861)",
+        "report_author": "KT猫 (@ktm797)",
+        "report_content": "哈哈哈啊哈",
+        "user_message_id": 3155,
+        "source_message_ids": [
+            3155
+        ],
+        "submitted_at": 1790662885,
+        "submission_kind": "comment",
+        "target_channel_id": -1002934622997,
+        "comment_target": {
+            "channel_id": -1002934622997,
+            "message_id": 390
+        },
+        "proof_chat_id": 7977916861,
+        "proof_message_id": 3157,
+        "proof_message_ids": [
+            3157
+        ],
+        "proof_uploaded_at": 1790662886,
+        "forward_channel_id": -1004406338659,
+        "backup_discussion_chat_id": -1003936574510,
+        "backup_discussion_message_id": 455,
+        "reviewed_at": 1790662897,
+        "channel_message_id": 79
+    },
+    "ccfeeead5be84bc7": {
+        "status": "approved",
+        "user_id": 6819879789,
+        "user_chat_id": 6819879789,
+        "username": "bdbbc",
+        "anonymous": true,
+        "author": "沙 啊 (@bdbbc, ID: 6819879789)",
+        "report_author": "匿名投稿",
+        "report_content": "123",
+        "user_message_id": 3230,
+        "source_message_ids": [
+            3230
+        ],
+        "submitted_at": 1790668420,
+        "submission_kind": "comment",
+        "target_channel_id": -1002934622997,
+        "comment_target": {
+            "channel_id": -1002934622997,
+            "message_id": 391
+        },
+        "proof_chat_id": 6819879789,
+        "proof_message_id": 3232,
+        "proof_message_ids": [
+            3232
+        ],
+        "proof_uploaded_at": 1790668423,
+        "forward_channel_id": -1004406338659,
+        "backup_discussion_chat_id": -1003936574510,
+        "backup_discussion_message_id": 462,
+        "reviewed_at": 1790669241,
+        "channel_message_id": 80
+    },
+    "e027615a60284616": {
+        "status": "approved",
+        "user_id": 6819879789,
+        "user_chat_id": 6819879789,
+        "username": "bdbbc",
+        "anonymous": true,
+        "author": "沙 啊 (@bdbbc, ID: 6819879789)",
+        "report_author": "匿名投稿",
+        "report_content": "1212",
+        "user_message_id": 3309,
+        "source_message_ids": [
+            3309
+        ],
+        "submitted_at": 1790674454,
+        "submission_kind": "comment",
+        "target_channel_id": -1002934622997,
+        "comment_target": {
+            "channel_id": -1002934622997,
+            "message_id": 390
+        },
+        "proof_chat_id": 6819879789,
+        "proof_message_id": 3311,
+        "proof_message_ids": [
+            3311
+        ],
+        "proof_uploaded_at": 1790674466,
+        "forward_channel_id": -1004406338659,
+        "backup_discussion_chat_id": -1003936574510,
+        "backup_discussion_message_id": 463,
+        "reviewed_at": 1790674493,
+        "channel_message_id": 81
+    },
+    "9f2877d9e9f54b3c": {
+        "status": "approved",
+        "user_id": 6819879789,
+        "user_chat_id": 6819879789,
+        "username": "bdbbc",
+        "anonymous": true,
+        "author": "沙 啊 (@bdbbc, ID: 6819879789)",
+        "report_author": "匿名投稿",
+        "report_content": "这钞票复刻得真像啊，是用啥技术做的？",
+        "user_message_id": 3325,
+        "source_message_ids": [
+            3325
+        ],
+        "submitted_at": 1790674702,
+        "submission_kind": "comment",
+        "target_channel_id": -1002934622997,
+        "comment_target": {
+            "channel_id": -1002934622997,
+            "message_id": 390
+        },
+        "proof_chat_id": 6819879789,
+        "proof_message_id": 3327,
+        "proof_message_ids": [
+            3327
+        ],
+        "proof_uploaded_at": 1790674718,
+        "forward_channel_id": -1004406338659,
+        "backup_discussion_chat_id": -1003936574510,
+        "backup_discussion_message_id": 464,
+        "reviewed_at": 1790674741,
+        "channel_message_id": 82
+    },
+    "273a6e09fe3e4116": {
+        "status": "approved",
+        "user_id": 7977916861,
+        "user_chat_id": 7977916861,
+        "username": "ktm797",
+        "anonymous": false,
+        "author": "KT猫 (@ktm797, ID: 7977916861)",
+        "report_author": "KT猫 (@ktm797)",
+        "report_content": "添加适量",
+        "user_message_id": 3394,
+        "source_message_ids": [
+            3394
+        ],
+        "submitted_at": 1791111201,
+        "submission_kind": "comment",
+        "target_channel_id": -1002934622997,
+        "comment_target": {
+            "channel_id": -1002934622997,
+            "message_id": 398
+        },
+        "proof_chat_id": 7977916861,
+        "proof_message_id": 3396,
+        "proof_message_ids": [
+            3396
+        ],
+        "proof_uploaded_at": 1791111204,
+        "main_discussion_chat_id": -1003039256186,
+        "main_discussion_message_id": 7818,
+        "forward_channel_id": -1004406338659,
+        "backup_discussion_chat_id": -1003936574510,
+        "backup_discussion_message_id": 495,
+        "reviewed_at": 1791111230,
+        "channel_message_id": 83,
+        "submission_reward": {
+            "status": "granted",
+            "group_id": -1003039256186,
+            "group_title": "主群",
+            "amount": 100,
+            "balance": 160,
+            "granted_at": 1791111230
+        }
+    },
+    "c636bc49dbec4cb4": {
+        "status": "approved",
+        "user_id": 7977916861,
+        "user_chat_id": 7977916861,
+        "username": "ktm797",
+        "anonymous": false,
+        "author": "KT猫 (@ktm797, ID: 7977916861)",
+        "report_author": "KT猫 (@ktm797)",
+        "report_content": "小标题",
+        "user_message_id": 3410,
+        "source_message_ids": [
+            3410
+        ],
+        "submitted_at": 1791111285,
+        "submission_kind": "comment",
+        "target_channel_id": -1002934622997,
+        "comment_target": {
+            "channel_id": -1002934622997,
+            "message_id": 398
+        },
+        "proof_chat_id": 7977916861,
+        "proof_message_id": 3412,
+        "proof_message_ids": [
+            3412
+        ],
+        "proof_uploaded_at": 1791111286,
+        "main_discussion_chat_id": -1003039256186,
+        "main_discussion_message_id": 7823,
+        "forward_channel_id": -1004406338659,
+        "backup_discussion_chat_id": -1003936574510,
+        "backup_discussion_message_id": 496,
+        "reviewed_at": 1791111293,
+        "channel_message_id": 84,
+        "submission_reward": {
+            "status": "granted",
+            "group_id": -1003039256186,
+            "group_title": "主群",
+            "amount": 100,
+            "balance": 260,
+            "granted_at": 1791111293
+        }
+    },
+    "7f7c0751a6a4413b": {
+        "status": "approved",
+        "user_id": 7977916861,
+        "user_chat_id": 7977916861,
+        "username": "ktm797",
+        "anonymous": true,
+        "author": "KT猫 (@ktm797, ID: 7977916861)",
+        "report_author": "匿名投稿",
+        "report_content": "11111",
+        "user_message_id": 3433,
+        "source_message_ids": [
+            3433
+        ],
+        "submitted_at": 1792142194,
+        "submission_kind": "comment",
+        "target_channel_id": -1002934622997,
+        "comment_target": {
+            "channel_id": -1002934622997,
+            "message_id": 404
+        },
+        "proof_chat_id": 7977916861,
+        "proof_message_id": 3435,
+        "proof_message_ids": [
+            3435
+        ],
+        "proof_uploaded_at": 1792142195,
+        "comment_button_config": {
+            "bottom_comment_buttons_enabled": true,
+            "comment_buttons": [
+                {
+                    "text": "艺术展老师报告区",
+                    "url": "https://t.me/+NtE1N4u4M2MzMjJh"
+                }
+            ]
+        },
+        "main_discussion_chat_id": -1003039256186,
+        "main_discussion_message_id": 8071,
+        "forward_channel_id": -1004406338659,
+        "backup_discussion_chat_id": -1003936574510,
+        "backup_discussion_message_id": 1516,
+        "reviewed_at": 1792142203,
+        "channel_message_id": 85,
+        "submission_reward": {
+            "status": "granted",
+            "group_id": -1003039256186,
+            "group_title": "主群",
+            "amount": 50,
+            "balance": 60,
+            "granted_at": 1792142203
+        }
+    },
+    "5cfdeaf796b44aa8": {
+        "status": "approved",
+        "user_id": 7977916861,
+        "user_chat_id": 7977916861,
+        "username": "ktm797",
+        "anonymous": true,
+        "author": "KT猫 (@ktm797, ID: 7977916861)",
+        "report_author": "匿名投稿",
+        "report_content": "好的",
+        "user_message_id": 3451,
+        "source_message_ids": [
+            3451
+        ],
+        "submitted_at": 1792142972,
+        "submission_kind": "comment",
+        "target_channel_id": -1002934622997,
+        "comment_target": {
+            "channel_id": -1002934622997,
+            "message_id": 406
+        },
+        "proof_chat_id": 7977916861,
+        "proof_message_id": 3453,
+        "proof_message_ids": [
+            3453
+        ],
+        "proof_uploaded_at": 1792142973,
+        "comment_button_config": {
+            "bottom_comment_buttons_enabled": true,
+            "comment_buttons": [
+                {
+                    "text": "艺术展老师报告区",
+                    "url": "https://t.me/+NtE1N4u4M2MzMjJh"
+                }
+            ]
+        },
+        "main_discussion_chat_id": -1003039256186,
+        "main_discussion_message_id": 8074,
+        "forward_channel_id": -1004406338659,
+        "backup_discussion_chat_id": -1003936574510,
+        "backup_discussion_message_id": 1519,
+        "reviewed_at": 1792142981,
+        "channel_message_id": 86,
+        "submission_reward": {
+            "status": "granted",
+            "group_id": -1003039256186,
+            "group_title": "主群",
+            "amount": 50,
+            "balance": 110,
+            "granted_at": 1792142981
+        }
+    }
+}

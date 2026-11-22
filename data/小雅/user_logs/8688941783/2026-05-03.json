@@ -1,0 +1,28 @@
+{
+    "messages": [
+        {
+            "message_id": 45476,
+            "user_id": 8688941783,
+            "user_name": "小六",
+            "type": "text",
+            "content": {
+                "text": "/start",
+                "file_id": null
+            },
+            "timestamp": 1777827540,
+            "datetime": "2026-05-03 16:59:00"
+        },
+        {
+            "message_id": 45477,
+            "user_id": 8688941783,
+            "user_name": "小六",
+            "type": "text",
+            "content": {
+                "text": "什么用",
+                "file_id": null
+            },
+            "timestamp": 1777827547,
+            "datetime": "2026-05-03 16:59:07"
+        }
+    ]
+}

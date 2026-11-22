@@ -1,0 +1,168 @@
+{
+    "users": {
+        "6085551760": {
+            "name": "J-Satchmo",
+            "username": "iwoai",
+            "balance": 100,
+            "points": 20,
+            "stamina": 100,
+            "charm": 100,
+            "mood": 80,
+            "luck": 100,
+            "hunger": -380,
+            "relationship_status": "单身",
+            "level": 1,
+            "exp": 0,
+            "hp": 100,
+            "attack": 10,
+            "defense": 5,
+            "equipment_attack": 0,
+            "equipment_defense": 0
+        },
+        "7357117687": {
+            "name": "行走的艺术家🎨",
+            "username": "ls2174",
+            "balance": 100,
+            "points": 2119,
+            "stamina": 100,
+            "charm": 100,
+            "mood": 80,
+            "luck": 100,
+            "hunger": -380,
+            "relationship_status": "单身",
+            "level": 1,
+            "exp": 0,
+            "hp": 100,
+            "attack": 10,
+            "defense": 5,
+            "equipment_attack": 0,
+            "equipment_defense": 0
+        },
+        "7977916861": {
+            "name": "KT猫",
+            "username": "ktm797",
+            "balance": 100,
+            "points": 110,
+            "stamina": 100,
+            "charm": 100,
+            "mood": 80,
+            "luck": 100,
+            "hunger": -380,
+            "relationship_status": "单身",
+            "level": 1,
+            "exp": 0,
+            "hp": 100,
+            "attack": 10,
+            "defense": 5,
+            "equipment_attack": 0,
+            "equipment_defense": 0
+        },
+        "777000": {
+            "name": "Telegram",
+            "username": null,
+            "balance": 100,
+            "points": 0,
+            "stamina": 100,
+            "charm": 100,
+            "mood": 80,
+            "luck": 100,
+            "hunger": -270,
+            "relationship_status": "单身",
+            "level": 1,
+            "exp": 0,
+            "hp": 100,
+            "attack": 10,
+            "defense": 5,
+            "equipment_attack": 0,
+            "equipment_defense": 0
+        },
+        "8995618361": {
+            "name": "Leda Matthews",
+            "username": null,
+            "balance": 100,
+            "points": 0,
+            "stamina": 100,
+            "charm": 100,
+            "mood": 80,
+            "luck": 100,
+            "hunger": -140,
+            "relationship_status": "单身",
+            "level": 1,
+            "exp": 0,
+            "hp": 100,
+            "attack": 10,
+            "defense": 5,
+            "equipment_attack": 0,
+            "equipment_defense": 0
+        },
+        "8864410927": {
+            "name": "艺术展【投稿报告找我】",
+            "username": null,
+            "balance": 100,
+            "points": 0,
+            "stamina": 100,
+            "charm": 64,
+            "mood": 80,
+            "luck": 100,
+            "hunger": 80,
+            "relationship_status": "单身",
+            "level": 1,
+            "exp": 0,
+            "hp": 100,
+            "attack": 10,
+            "defense": 5,
+            "equipment_attack": 0,
+            "equipment_defense": 0
+        }
+    },
+    "point_logs": {
+        "6085551760": [
+            {
+                "timestamp": 1791207389,
+                "reason": "管理员调整积分",
+                "amount": 20,
+                "balance": 20
+            }
+        ],
+        "7357117687": [
+            {
+                "timestamp": 1795164512,
+                "reason": "管理员调整积分",
+                "amount": 1999,
+                "balance": 2119
+            },
+            {
+                "timestamp": 1793464829,
+                "reason": "管理员调整积分",
+                "amount": 100,
+                "balance": 120
+            },
+            {
+                "timestamp": 1791207400,
+                "reason": "管理员调整积分",
+                "amount": 20,
+                "balance": 20
+            }
+        ],
+        "7977916861": [
+            {
+                "timestamp": 1792142981,
+                "reason": "评论审核奖励",
+                "amount": 50,
+                "balance": 110
+            },
+            {
+                "timestamp": 1792142203,
+                "reason": "评论审核奖励",
+                "amount": 50,
+                "balance": 60
+            },
+            {
+                "timestamp": 1791208511,
+                "reason": "管理员调整积分",
+                "amount": 10,
+                "balance": 10
+            }
+        ]
+    }
+}

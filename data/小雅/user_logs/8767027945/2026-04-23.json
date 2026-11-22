@@ -1,0 +1,16 @@
+{
+    "messages": [
+        {
+            "message_id": 45218,
+            "user_id": 8767027945,
+            "user_name": "黄昏",
+            "type": "text",
+            "content": {
+                "text": "1",
+                "file_id": null
+            },
+            "timestamp": 1776935125,
+            "datetime": "2026-04-23 09:05:25"
+        }
+    ]
+}

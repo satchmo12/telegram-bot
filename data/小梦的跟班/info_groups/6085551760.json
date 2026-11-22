@@ -1,0 +1,42 @@
+{
+    "users": {
+        "6247279560": {
+            "name": "梦【收NFT/礼物】",
+            "username": "mr666",
+            "balance": 100,
+            "points": 0,
+            "stamina": 100,
+            "charm": 88,
+            "mood": 80,
+            "luck": 100,
+            "hunger": -40,
+            "relationship_status": "单身",
+            "level": 1,
+            "exp": 0,
+            "hp": 100,
+            "attack": 10,
+            "defense": 5,
+            "equipment_attack": 0,
+            "equipment_defense": 0
+        },
+        "6085551760": {
+            "name": "J-Satchmo",
+            "username": "iwoai",
+            "balance": 100,
+            "points": 0,
+            "stamina": 100,
+            "charm": 70,
+            "mood": 80,
+            "luck": 100,
+            "hunger": 50,
+            "relationship_status": "单身",
+            "level": 1,
+            "exp": 0,
+            "hp": 100,
+            "attack": 10,
+            "defense": 5,
+            "equipment_attack": 0,
+            "equipment_defense": 0
+        }
+    }
+}

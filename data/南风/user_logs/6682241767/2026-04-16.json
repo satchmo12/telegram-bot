@@ -1,0 +1,16 @@
+{
+    "messages": [
+        {
+            "message_id": 187,
+            "user_id": 6682241767,
+            "user_name": "啊格🦅（资金转帐语音确认）",
+            "type": "text",
+            "content": {
+                "text": "/start",
+                "file_id": null
+            },
+            "timestamp": 1776364488,
+            "datetime": "2026-04-16 18:34:48"
+        }
+    ]
+}

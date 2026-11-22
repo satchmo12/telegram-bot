@@ -1,0 +1,92 @@
+{
+    "sessions": {
+        "main": {
+            "ads": [
+                {
+                    "id": 1,
+                    "name": "",
+                    "enabled": false,
+                    "interval_min": 60,
+                    "payload": {
+                        "type": "text",
+                        "text": "修车找老师 @zhaolaoshiqun",
+                        "entities": [
+                            {
+                                "length": 14,
+                                "offset": 6,
+                                "type": "mention"
+                            }
+                        ]
+                    },
+                    "targets": [
+                        -1003903448500
+                    ],
+                    "random_enabled": false,
+                    "random_payloads": [
+                        {
+                            "type": "text",
+                            "text": "随机1",
+                            "entities": []
+                        },
+                        {
+                            "type": "text",
+                            "text": "随机2",
+                            "entities": []
+                        },
+                        {
+                            "type": "text",
+                            "text": "随机3",
+                            "entities": []
+                        }
+                    ],
+                    "mode": "interval"
+                }
+            ],
+            "next_id": 2
+        },
+        "+16105232173": {
+            "ads": [
+                {
+                    "id": 1,
+                    "name": "",
+                    "enabled": true,
+                    "mode": "interval",
+                    "interval_min": 240,
+                    "times": "",
+                    "payload": {
+                        "type": "text",
+                        "text": "用户合并",
+                        "entities": []
+                    },
+                    "random_enabled": true,
+                    "random_payloads": [
+                        {
+                            "type": "text",
+                            "text": "都在干啥啊",
+                            "entities": []
+                        },
+                        {
+                            "type": "text",
+                            "text": "有没有人聊天啊",
+                            "entities": []
+                        },
+                        {
+                            "type": "text",
+                            "text": "好无聊啊",
+                            "entities": []
+                        },
+                        {
+                            "type": "text",
+                            "text": "一起聊天啊",
+                            "entities": []
+                        }
+                    ],
+                    "targets": [
+                        -1002703604440
+                    ]
+                }
+            ],
+            "next_id": 2
+        }
+    }
+}

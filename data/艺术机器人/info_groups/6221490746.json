@@ -1,0 +1,23 @@
+{
+    "users": {
+        "6221490746": {
+            "name": "冰 魄",
+            "username": "denelwu",
+            "balance": 100,
+            "points": 0,
+            "stamina": 100,
+            "charm": 74,
+            "mood": 80,
+            "luck": 100,
+            "hunger": 30,
+            "relationship_status": "单身",
+            "level": 1,
+            "exp": 0,
+            "hp": 100,
+            "attack": 10,
+            "defense": 5,
+            "equipment_attack": 0,
+            "equipment_defense": 0
+        }
+    }
+}

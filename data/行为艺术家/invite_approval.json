@@ -1,0 +1,37 @@
+{
+    "-1003039256186:6819879789": {
+        "chat_id": -1003039256186,
+        "user_id": 6819879789,
+        "username": "bdbbc",
+        "full_name": "沙",
+        "inviter_id": 6085551760,
+        "inviter_name": "J-Satchmo",
+        "inviter_username": "iwoai",
+        "invite_code": "hQTfn1",
+        "invite_link": "https://t.me/+6cMmr-0Jybg1ZTA1",
+        "status": "approved",
+        "created_at": 1790952739,
+        "reviewed_at": 1790952825,
+        "reviewer_id": 7357117687,
+        "approved_invite_link": "https://t.me/+fB26xCTZVTw5Zjk1",
+        "reject_count": 1,
+        "review_messages": [
+            {
+                "admin_id": 8698074686,
+                "message_id": 3371
+            },
+            {
+                "admin_id": 6085551760,
+                "message_id": 3372
+            },
+            {
+                "admin_id": 7357117687,
+                "message_id": 3373
+            },
+            {
+                "admin_id": 7977916861,
+                "message_id": 3374
+            }
+        ]
+    }
+}

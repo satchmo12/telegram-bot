@@ -1,0 +1,28 @@
+{
+    "messages": [
+        {
+            "message_id": 268,
+            "user_id": 8540666001,
+            "user_name": "布",
+            "type": "text",
+            "content": {
+                "text": "你好",
+                "file_id": null
+            },
+            "timestamp": 1777124641,
+            "datetime": "2026-04-25 13:44:01"
+        },
+        {
+            "message_id": 269,
+            "user_id": 8540666001,
+            "user_name": "布",
+            "type": "text",
+            "content": {
+                "text": "hi",
+                "file_id": null
+            },
+            "timestamp": 1777124644,
+            "datetime": "2026-04-25 13:44:04"
+        }
+    ]
+}
