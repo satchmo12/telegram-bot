@@ -37,6 +37,9 @@ def register_group_handlers(app):
 
     # 上榜投稿是主机器人私聊能力，不依赖群功能总开关。
     register_ranking_submission_handlers(app)
+    # 投稿与收录搜索的入口会在主机器人私聊菜单中展示，不能依赖群功能。
+    # 否则关闭 group 后，用户仍能看到“查找收录标签”，但回调和输入不会被处理。
+    register_publish_setting_handlers(app)
 
     if not is_feature_enabled(app, "group"):
         return
@@ -65,7 +68,6 @@ def register_group_handlers(app):
         register_protocol_ad_handlers(app)
         
     
-    register_publish_setting_handlers(app)
     # 需要较后注册的群路由
     register_user_tracker_handlers(app)
     register_handle_force_handlers(app)

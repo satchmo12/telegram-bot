@@ -1,5 +1,5 @@
 {
-    "next_id": 15,
+    "next_id": 16,
     "rules": [
         {
             "id": 1,
@@ -673,6 +673,52 @@
                     "id": 6,
                     "from": "水费",
                     "to": "课费"
+                }
+            ]
+        },
+        {
+            "id": 15,
+            "enabled": true,
+            "channel_id": "-1002886908693",
+            "note": "重庆同城资源",
+            "output_template": "✨城市: #重庆\n\n{content}",
+            "output_entities": [
+                {
+                    "custom_emoji_id": "5775917048097939066",
+                    "length": 1,
+                    "offset": 0,
+                    "type": "custom_emoji"
+                }
+            ],
+            "cut_words": [],
+            "cut_includes_word": true,
+            "personal_report_link_enabled": false,
+            "personal_report_link_field": "",
+            "replacements": [
+                {
+                    "id": 1,
+                    "from": "妹子花名",
+                    "to": "艺名"
+                },
+                {
+                    "id": 2,
+                    "from": "所在位置",
+                    "to": "区域"
+                },
+                {
+                    "id": 3,
+                    "from": "上课费用",
+                    "to": "课费"
+                },
+                {
+                    "id": 4,
+                    "from": "联系方式",
+                    "to": "联系"
+                },
+                {
+                    "id": 5,
+                    "from": "服务类别",
+                    "to": "标签"
                 }
             ]
         }

@@ -5699,8 +5699,8 @@ async def _handle_report_comment_edit_input(update: Update, context: ContextType
     if not content:
         await msg.reply_text("❗ 请发送新的文字评论内容，或发送“取消”。")
         return True
-    if len(content) > 3500:
-        await msg.reply_text("❗ 评论内容不能超过 3500 个字符。")
+    if len(content) > 4000:
+        await msg.reply_text("❗ 评论内容不能超过 4000 个字符。")
         return True
 
     data = _load_comment_reports()

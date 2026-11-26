@@ -62,6 +62,39 @@
                     "speed": "",
                     "submit_to_bot": false,
                     "session_name": "main"
+                },
+                {
+                    "name": "未命名",
+                    "sources": [
+                        -1002886908693
+                    ],
+                    "targets": [],
+                    "source_title": "重庆同城资源",
+                    "target_title": "",
+                    "enabled": true,
+                    "mode": "listen",
+                    "filter": "all",
+                    "exclude_channels": [],
+                    "show_contact": true,
+                    "replace_channel_user": "",
+                    "replace_group_name": "",
+                    "replace_submit_user": "",
+                    "clear_links": false,
+                    "skip_links": false,
+                    "listen_outgoing": true,
+                    "start_id": "",
+                    "end_id": "",
+                    "history_daily_limit": 0,
+                    "history_auto_listen": true,
+                    "include_words": [],
+                    "replace_words": [],
+                    "block_words": [],
+                    "cut_words": "",
+                    "suffix": "",
+                    "media_replace": "",
+                    "speed": "",
+                    "submit_to_bot": true,
+                    "session_name": "main"
                 }
             ]
         }

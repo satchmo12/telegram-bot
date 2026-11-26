@@ -415,7 +415,7 @@ async def _show_submission_prompt(message, submission: dict[str, Any], config: d
     elif status == "collecting_media":
         count = len(submission.get("media", []))
         await message.reply_text(
-            f"请上传图片或视频（已收到 {count}/{MAX_MEDIA} 个）。\n"
+            f"请上传图片、视频或文件（已收到 {count}/{MAX_MEDIA} 个）。\n"
             "上传完成后点击“完成媒体上传”。",
             reply_markup=_media_upload_markup(
                 sid,
@@ -448,7 +448,7 @@ async def _copy_media_with_caption(
     the media and generated text in the *same* channel post.
     """
     if not media:
-        raise ValueError("投稿至少需要一个图片或视频。")
+        raise ValueError("投稿至少需要一个图片、视频或文件。")
     if _caption_length(caption) > MAX_CAPTION_LENGTH:
         raise ValueError(f"生成内容超过 Telegram 媒体说明上限（{MAX_CAPTION_LENGTH} 个字符）。")
 
@@ -752,7 +752,7 @@ async def _begin_submission(query, context: ContextTypes.DEFAULT_TYPE) -> None:
         return await _reply_or_edit(
             query,
             f"已使用模板：<b>{html.escape(str(only_template.get('name') or '未命名模板'))}</b>\n\n"
-            f"请上传图片或视频，最多 {MAX_MEDIA} 个。上传完成后点击下方按钮。",
+            f"请上传图片、视频或文件，最多 {MAX_MEDIA} 个。上传完成后点击下方按钮。",
             parse_mode=ParseMode.HTML,
             reply_markup=_media_upload_markup(sid, can_switch_template=False),
         )
@@ -869,7 +869,7 @@ async def _handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -
         return await _reply_or_edit(
             query,
             f"已选择模板：<b>{html.escape(str(template.get('name') or '未命名模板'))}</b>\n\n"
-            f"请上传图片或视频，最多 {MAX_MEDIA} 个。上传完成后点击下方按钮。",
+            f"请上传图片、视频或文件，最多 {MAX_MEDIA} 个。上传完成后点击下方按钮。",
             parse_mode=ParseMode.HTML,
             reply_markup=_media_upload_markup(
                 str(submission["id"]),
@@ -925,7 +925,7 @@ async def _handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -
             if submission.get("status") != "collecting_media":
                 return await query.answer("当前不在媒体上传阶段。", show_alert=True)
             if not submission.get("media"):
-                return await query.answer("请至少上传一个图片或视频。", show_alert=True)
+                return await query.answer("请至少上传一个图片、视频或文件。", show_alert=True)
             template = _find_template(config, str(submission.get("template_id")))
             if not template:
                 return await query.answer("模板已删除，请重新发起投稿。", show_alert=True)
@@ -1142,9 +1142,7 @@ async def _handle_admin_input(update: Update, context: ContextTypes.DEFAULT_TYPE
 
 async def _handle_submission_media(update: Update, context: ContextTypes.DEFAULT_TYPE) -> bool:
     message = update.message
-    if not message or not (message.photo or message.video):
-        return False
-    if not _is_master_bot(context) or not message.from_user:
+    if not message or not _is_master_bot(context) or not message.from_user:
         return False
     data = _load_submissions()
     submission = _find_active_submission(data["submissions"], message.from_user.id)
@@ -1156,6 +1154,27 @@ async def _handle_submission_media(update: Update, context: ContextTypes.DEFAULT
         return True
     if submission.get("status") != "collecting_media":
         return False
+
+    # This stage must claim every private message. Otherwise a forwarded
+    # channel document falls through to the generic private-forward router,
+    # which replies with the channel ID instead of accepting the submission.
+    if message.photo:
+        kind = "photo"
+    elif message.video:
+        kind = "video"
+    elif message.document:
+        kind = "document"
+    else:
+        await message.reply_text(
+            "❗ 当前正在收集上榜文件，请上传图片、视频或文件。\n"
+            "上传完成后点击“完成媒体上传”。",
+            reply_markup=_media_upload_markup(
+                str(submission["id"]),
+                can_switch_template=len(_templates(_load_config())) > 1,
+            ),
+        )
+        return True
+
     media = submission.setdefault("media", [])
     if len(media) >= MAX_MEDIA:
         await message.reply_text(f"❗ 最多只能上传 {MAX_MEDIA} 个媒体文件，请点击“完成媒体上传”。")
@@ -1163,7 +1182,7 @@ async def _handle_submission_media(update: Update, context: ContextTypes.DEFAULT
     media.append({
         "chat_id": message.chat_id,
         "message_id": message.message_id,
-        "kind": "video" if message.video else "photo",
+        "kind": kind,
         "media_group_id": message.media_group_id or "",
     })
     _touch(submission)

@@ -443,6 +443,7 @@ async def private_forward_router(update: Update, context: ContextTypes.DEFAULT_T
         user_data.get(WAITING_POST)
         or user_data.get("publish_reject_reason")
         or user_data.get("publish_keyword_search")
+        or user_data.get("publish_keyword_post_search")
         or user_data.get("publish_template_draft")
         or user_data.get("publish_template_flow")
         or user_data.get("publish_keyword_label_input")
