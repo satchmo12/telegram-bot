@@ -1,19 +1,44 @@
 """Collected-teacher roster and category browsing for publication channels.
 
-This module is intentionally bound to the legacy ``publish_setting`` facade at
-startup.  Keeping the facade preserves existing imports and callback routes
-while moving the cohesive roster feature out of the large publication module.
+The implementation is bound to the legacy :mod:`channel.publish_setting`
+facade after that module has finished initializing.  This preserves the
+existing command/callback entry points and lets its tests monkey-patch shared
+storage helpers without introducing an eager circular import.
 """
 from __future__ import annotations
 
+import re
 import time
 import types
 import uuid
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
 from pypinyin import lazy_pinyin
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, MessageEntity, Update
 from telegram.ext import ContextTypes
+
+if TYPE_CHECKING:
+    # These names are injected by ``bind_runtime`` once publish_setting is
+    # fully loaded.  Keeping the imports type-check-only avoids importing the
+    # facade back while this module itself is still being initialized.
+    from admin_permissions import has_admin_permission
+    from channel.publish_setting import (
+        MASTER_BOT_NAME,
+        _as_int,
+        _backup_channel_id,
+        _checkin_command_text,
+        _checkin_contact_keys,
+        _checkin_field_values,
+        _checkin_group_value_for_label,
+        _clean_keyword_value,
+        _fallback_channel_message_link,
+        _load_checkin_posts,
+        _load_keyword_map,
+        _remove_post_collection,
+        _repair_promoted_backup_indexes,
+        load_default_publish_profile,
+    )
+    from utils import get_runtime_bot_name
 
 
 COLLECTION_DISPLAY_CHANNEL_OPTIONS = {
@@ -655,7 +680,7 @@ def _teacher_list_content_payload(
     if has_secondary_group:
         lines.append(f"〔{secondary['name']}〕")
     lines.append("")
-    link_items: list[tuple[str, str]] = []
+    link_items: list[tuple[str, int, int, str]] = []
     for offset, post in enumerate(visible_posts, start=start + 1):
         name_text = _collection_display_value(post, config)
         line = f"{offset}. {name_text}"

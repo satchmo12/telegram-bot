@@ -5,7 +5,7 @@ import copy
 import json
 from types import SimpleNamespace
 import html
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 from urllib.parse import quote, urlparse
 import os
 import random
@@ -69,6 +69,23 @@ from inline_button_settings import (
     set_button_row_mode,
     swap_buttons,
 )
+
+if TYPE_CHECKING:
+    # The roster implementation is imported near the end of this module,
+    # after the shared publication helpers have been defined.  These imports
+    # make its public helpers visible to static analyzers without importing it
+    # prematurely and creating a publish_setting <-> publish_roster cycle.
+    from channel.publish_roster import (
+        _collection_display_category_labels,
+        _collection_display_channel_label,
+        _collection_display_channel_mode,
+        _collection_display_command_text,
+        _collection_display_labels,
+        _filter_collection_display_posts,
+        _load_collection_display_posts,
+        _store_teacher_filter_result,
+        _teacher_list_filtered_payload,
+    )
 
 PUBLISH_CONFIG_FILE = "config_data/publish_config.json"
 ANON_CHAT_FILE = "data/anon_chat.json"
@@ -7821,7 +7838,7 @@ async def _capture_comment_source_message(
     # Discussion forwards originate from the configured publication channel,
     # not from the discussion chat. Resolve that channel's profile as well.
     config = load_publish_config_for_channel(channel_id, root_config)
-    if config is None or not bool(config.get("comment_forward_enabled", False)):
+    if config is None:
         return
 
     # Some bots receive an edit only through the linked discussion group's
@@ -7867,30 +7884,37 @@ async def _capture_comment_source_message(
             main_channel_id=channel_id,
             main_message_id=channel_message_id,
         )
+        # A linked-discussion edit is only a fallback delivery path for the
+        # source channel edit.  Collection synchronization must work even when
+        # the optional comment-forward feature is disabled; do not continue on
+        # to create/update a discussion mapping in that configuration.
+        return
 
-    if getattr(update, "edited_message", None) is None:
-        # 首次收到讨论组自动转发，收录关键词
-        entries = _extract_routing_keywords(msg, config)
+    if not bool(config.get("comment_forward_enabled", False)):
+        return
 
-        _register_post_keywords(
-            entries, int(channel_id), int(channel_message_id)
-        )
-        _register_checkin_post(
-            config, int(channel_id), int(channel_message_id), entries
-        )
+    # 首次收到讨论组自动转发，收录关键词
+    entries = _extract_routing_keywords(msg, config)
 
-        # 更新用户名对应的报告定位
-        _update_comment_report_position(
-            config,
-            int(channel_id),
-            int(channel_message_id),
-            entries,
-        )
+    _register_post_keywords(
+        entries, int(channel_id), int(channel_message_id)
+    )
+    _register_checkin_post(
+        config, int(channel_id), int(channel_message_id), entries
+    )
 
-        print(
-            "✅ 已通过讨论组转发收录频道帖关键词 "
-            f"channel={channel_id} message={channel_message_id} keywords={len(entries)}"
-        )
+    # 更新用户名对应的报告定位
+    _update_comment_report_position(
+        config,
+        int(channel_id),
+        int(channel_message_id),
+        entries,
+    )
+
+    print(
+        "✅ 已通过讨论组转发收录频道帖关键词 "
+        f"channel={channel_id} message={channel_message_id} keywords={len(entries)}"
+    )
 
     records = _load_comment_map()
     records[_comment_map_key(channel_id, channel_message_id)] = {

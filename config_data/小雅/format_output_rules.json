@@ -565,7 +565,7 @@
                 "【约课请"
             ],
             "cut_includes_word": false,
-            "personal_report_link_enabled": true,
+            "personal_report_link_enabled": false,
             "personal_report_link_field": "",
             "replacements": [
                 {

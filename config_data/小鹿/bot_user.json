@@ -197,7 +197,7 @@
         "name": "Alda",
         "username": "",
         "join_time": 1794356062,
-        "last_active": 1794948176,
+        "last_active": 1795681365,
         "blocked": false
     },
     "7386417765": {
@@ -227,8 +227,9 @@
         "name": "Freddie",
         "username": "",
         "join_time": 1794778128,
-        "last_active": 1794778128,
-        "blocked": false
+        "last_active": 1795680498,
+        "blocked": true,
+        "blocked_at": 1795680510
     },
     "8482229959": {
         "name": "Anand",
@@ -319,6 +320,13 @@
         "username": "LN8008",
         "join_time": 1795678308,
         "last_active": 1795678429,
+        "blocked": false
+    },
+    "8511220367": {
+        "name": "Ankita",
+        "username": "",
+        "join_time": 1795725578,
+        "last_active": 1795725593,
         "blocked": false
     }
 }

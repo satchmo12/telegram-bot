@@ -247,6 +247,12 @@ def _is_unverifiable_force_subscribe_target_error(exc: Exception) -> bool:
         "username not found",
         "bot is not a member",
         "bot was kicked",
+        # Telegram returns this when the bot cannot inspect the target's
+        # membership list (usually because it left the target or lacks the
+        # necessary administrator access). It is a target configuration
+        # problem, not a transient failure worth retrying for every user.
+        "member list is inaccessible",
+        "member list is not accessible",
         "forbidden",
     )
     return isinstance(exc, (BadRequest, Forbidden)) and any(
@@ -590,6 +596,19 @@ async def force_subscribe_sweep(context: ContextTypes.DEFAULT_TYPE):
         except (TypeError, ValueError):
             continue
         group_cfg = group_cfg_map.get(chat_id_str, {})
+        # A prior restriction may remain in our local record after the bot
+        # has been removed from the source group. The bot cannot lift that
+        # restriction any more, and retrying target membership checks only
+        # creates noisy errors. Drop the stale local tracking records.
+        if isinstance(group_cfg, dict) and group_cfg.get("bot_in_group") is False:
+            for uid_str in list(users):
+                try:
+                    user_id = int(uid_str)
+                except (TypeError, ValueError):
+                    continue
+                _remove_mute_record(chat_id_str, user_id)
+                remove_mute(chat_id_str, user_id)
+            continue
         force_on = bool(group_cfg.get("force_subscribe", False)) if isinstance(group_cfg, dict) else False
         configured_targets = get_force_subscribe_targets(chat_id_str)
         for uid_str, info in list(users.items()):

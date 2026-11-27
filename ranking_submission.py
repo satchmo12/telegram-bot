@@ -709,6 +709,11 @@ async def _begin_submission(query, context: ContextTypes.DEFAULT_TYPE) -> None:
     user = query.from_user
     if not user:
         return
+    # “我要上榜” is an explicit switch into the public submission flow.  An
+    # administrator may have left the template/channel editor open earlier;
+    # without clearing that state, a forwarded post can be parsed as a channel
+    # ID before the media collector gets a chance to receive it.
+    context.user_data.pop("rank_admin_draft", None)
     config = _load_config()
     templates = _templates(config)
     if not templates:
@@ -1162,6 +1167,10 @@ async def _handle_submission_media(update: Update, context: ContextTypes.DEFAULT
         kind = "photo"
     elif message.video:
         kind = "video"
+    elif message.animation:
+        # Telegram GIFs/animations are captionable media and are published by
+        # the same copy flow as ordinary videos.
+        kind = "animation"
     elif message.document:
         kind = "document"
     else:
@@ -1267,12 +1276,15 @@ async def _private_interceptor(update: Update, context: ContextTypes.DEFAULT_TYP
 
 
 def register_ranking_submission_handlers(app) -> None:
-    """Register independent state handlers before generic private forwarding."""
+    """Register independent state handlers before every other private input flow."""
     app.add_handler(CallbackQueryHandler(_handle_callback, pattern=r"^rank:"), group=-19)
     app.add_handler(
         MessageHandler(
             filters.ChatType.PRIVATE & (~filters.COMMAND) & ~filters.UpdateType.BUSINESS_MESSAGE,
             _private_interceptor,
         ),
-        group=-19,
+        # An active 上榜 flow must own forwarded media before stale template,
+        # channel-ID, reply-keyboard, or custom-command editor states can
+        # interpret it as ordinary text.
+        group=-31,
     )
