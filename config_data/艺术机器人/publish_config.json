@@ -142,5 +142,7 @@
     "checkin_channel": "main",
     "backup_channel_routes": {
         "-1001951594315": -1002667629429
-    }
+    },
+    "checkin_auto_reaction_enabled": false,
+    "checkin_auto_reaction_emoji": ""
 }

@@ -172,6 +172,7 @@ BOT_ADMIN_REQUIRED_FIELDS = {
     "verify",
     "verify_math",
     "join_request_enabled",
+    "media_private_view_enabled",
     "ad_filter",
     "spam_limit",
     "force_subscribe",
@@ -2537,6 +2538,7 @@ def _build_group_category_keyboard(
                 ("verify_math", "数字验证"),
                 ("join_request_enabled", "处理入群申请"),
                 ("invite_approval_enabled", "邀请审核"),
+                ("media_private_view_enabled", "图片私聊查看"),
             ]
             buttons = [_category_toggle_button(chat_id, cfg, key, label, category) for key, label in fields]
             rows.extend(buttons[index:index + 2] for index in range(0, len(buttons), 2))
@@ -4126,7 +4128,7 @@ async def group_setting_callback(update: Update, context: ContextTypes.DEFAULT_T
             | GAME_TOGGLE_KEYS
             | LOTTERY_TOGGLE_KEYS
             | {"talk_lottery_enabled"}
-            | {"ad_push_enabled", "spam_limit", "force_subscribe", "force_subscribe_new_only" }
+            | {"ad_push_enabled", "spam_limit", "force_subscribe", "force_subscribe_new_only", "media_private_view_enabled" }
             |  {"points_enabled" }
         ):
             await query.answer("处理中...", show_alert=False)

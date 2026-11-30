@@ -34,7 +34,7 @@
         "channel_clone": false,
         "telethon_manage": false,
         "bot_channel_config": false,
-        "group_config": false,
+        "group_config": true,
         "global_ad_config": false,
         "keyword_post_search": false
     },
@@ -71,5 +71,7 @@
     "backup_channel_routes": {},
     "keyword_search_channel": "main",
     "checkin_channel": "main",
-    "collection_display_channel": "main"
+    "collection_display_channel": "main",
+    "checkin_auto_reaction_enabled": false,
+    "checkin_auto_reaction_emoji": ""
 }

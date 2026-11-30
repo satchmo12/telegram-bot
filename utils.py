@@ -581,6 +581,9 @@ GROUP_CONFIG_DEFAULTS = {
     # Handle Telegram join requests only when this per-group switch is enabled.
     "join_request_enabled": False,
     "silent": False,
+    # When the managed-bot relay is enabled, replace group photos/videos with
+    # a deep link that delivers the original media in the visitor's private chat.
+    "media_private_view_enabled": False,
     "ad_filter": False,
     # Advertisement-filter behavior.  A group can limit detection to visitor
     # bot messages, use delete-only mode, or kick repeat offenders.

@@ -71,5 +71,7 @@
     "backup_channel_routes": {},
     "keyword_search_channel": "main",
     "checkin_channel": "main",
-    "collection_display_channel": "main"
+    "collection_display_channel": "main",
+    "checkin_auto_reaction_enabled": false,
+    "checkin_auto_reaction_emoji": ""
 }

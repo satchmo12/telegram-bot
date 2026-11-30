@@ -22,7 +22,7 @@ from telegram import (
     Update,
 )
 from telegram.ext import ApplicationHandlerStop, CallbackQueryHandler, CommandHandler, ContextTypes, MessageHandler, TypeHandler, filters
-from telegram.error import BadRequest, Forbidden, RetryAfter
+from telegram.error import BadRequest, Forbidden, RetryAfter, TelegramError
 
 from datetime import datetime, timedelta, timezone
 import io
@@ -400,6 +400,10 @@ def load_publish_registry():
         "checkin_cancel_command_text": "取消打卡",
         "checkin_online_command_text": "在线宝宝",
         "checkin_online_text": "在线宝宝",
+        # React to messages from currently checked-in roster members.
+        "checkin_auto_reaction_enabled": False,
+        # Empty means use the default thumbs-up reaction.
+        "checkin_auto_reaction_emoji": "",
         # Per-bot roster built from collected channel posts.
         "collection_display_enabled": False,
         "collection_display_command_text": "老师",
@@ -1497,6 +1501,60 @@ def _checkin_duration_seconds(config: dict) -> int:
     return max(1, min(hours, 168)) * 3600
 
 
+CHECKIN_AUTO_REACTION_DEFAULT_EMOJI = "👍"
+CHECKIN_AUTO_REACTION_CACHE_KEY = "checkin_auto_reaction_usernames"
+CHECKIN_AUTO_REACTION_CACHE_SECONDS = 30
+
+
+def _checkin_auto_reaction_emoji(config: dict) -> str:
+    value = str((config or {}).get("checkin_auto_reaction_emoji") or "").strip()
+    return value or CHECKIN_AUTO_REACTION_DEFAULT_EMOJI
+
+
+def _clear_checkin_auto_reaction_cache(context: ContextTypes.DEFAULT_TYPE) -> None:
+    context.application.bot_data.pop(CHECKIN_AUTO_REACTION_CACHE_KEY, None)
+
+
+def _checkin_usernames_for_reaction(
+    context: ContextTypes.DEFAULT_TYPE, config: dict
+) -> set[str]:
+    """Return every roster username without requiring an active check-in."""
+    now_ts = int(time.time())
+    checkin_channel_id = _checkin_channel_id(config)
+    cached = context.application.bot_data.get(CHECKIN_AUTO_REACTION_CACHE_KEY)
+    if (
+        isinstance(cached, dict)
+        and cached.get("channel_id") == checkin_channel_id
+        and int(cached.get("expires_at", 0) or 0) > now_ts
+    ):
+        return {
+            str(username).strip().lstrip("@").lower()
+            for username in cached.get("usernames", [])
+            if str(username).strip()
+        }
+
+    data = _load_checkin_posts()
+    usernames = set()
+    for post in data.get("posts", {}).values():
+        if (
+            not isinstance(post, dict)
+            or _as_int(post.get("channel_id")) != checkin_channel_id
+        ):
+            continue
+        usernames.update(
+            str(username).strip().lstrip("@").lower()
+            for username in (post.get("eligible_usernames") or [])
+            if str(username).strip()
+        )
+
+    context.application.bot_data[CHECKIN_AUTO_REACTION_CACHE_KEY] = {
+        "channel_id": checkin_channel_id,
+        "usernames": sorted(usernames),
+        "expires_at": now_ts + CHECKIN_AUTO_REACTION_CACHE_SECONDS,
+    }
+    return usernames
+
+
 def _load_checkin_posts() -> dict:
     data = load_json(CHECKIN_POSTS_FILE)
     if not isinstance(data, dict):
@@ -2339,6 +2397,108 @@ def _online_baby_payload(config: dict):
     return result_text, entities, len(online_posts)
 
 
+def _utf16_text_length(text: str) -> int:
+    """Telegram MessageEntity offsets and limits are measured in UTF-16 units."""
+    return len(text.encode("utf-16-le")) // 2
+
+
+ONLINE_BABY_ENTITIES_PER_MESSAGE = 90
+
+
+def _split_online_baby_payload(
+    text: str,
+    entities: list[MessageEntity],
+    *,
+    limit: int = 4096,
+) -> list[tuple[str, list[MessageEntity]]]:
+    """Split the roster without losing text-link entities in later messages."""
+    if (
+        _utf16_text_length(text) <= limit
+        and len(entities or []) <= ONLINE_BABY_ENTITIES_PER_MESSAGE
+    ):
+        return [(text, entities)]
+
+    utf16_offsets = [0]
+    for char in text:
+        utf16_offsets.append(utf16_offsets[-1] + _utf16_text_length(char))
+
+    chunks = []
+    start = 0
+    while start < len(text):
+        end = start
+        while end < len(text) and utf16_offsets[end + 1] - utf16_offsets[start] <= limit:
+            end += 1
+
+        # Keep roster groups together where possible. An entity crossing this
+        # boundary is recreated in both messages below.
+        if end < len(text):
+            line_break = text.rfind("\n", start + 1, end + 1)
+            if line_break > start:
+                end = line_break + 1
+
+        chunk_start = utf16_offsets[start]
+        chunk_end = utf16_offsets[end]
+        overlapping_entities = [
+            entity
+            for entity in entities or []
+            if int(entity.offset) < chunk_end
+            and int(entity.offset) + int(entity.length) > chunk_start
+        ]
+        # Telegram can reject or silently discard later formatting entities in
+        # a very dense message. Keep each roster part well below that limit in
+        # addition to the normal 4096-character text limit.
+        if len(overlapping_entities) > ONLINE_BABY_ENTITIES_PER_MESSAGE:
+            last_entity = overlapping_entities[ONLINE_BABY_ENTITIES_PER_MESSAGE - 1]
+            entity_end = int(last_entity.offset) + int(last_entity.length)
+            while end > start and utf16_offsets[end] > entity_end:
+                end -= 1
+            chunk_end = utf16_offsets[end]
+
+        chunk_entities = []
+        for entity in entities or []:
+            entity_start = int(entity.offset)
+            entity_end = entity_start + int(entity.length)
+            overlap_start = max(chunk_start, entity_start)
+            overlap_end = min(chunk_end, entity_end)
+            if overlap_start >= overlap_end:
+                continue
+
+            entity_data = entity.to_dict()
+            entity_data["offset"] = overlap_start - chunk_start
+            entity_data["length"] = overlap_end - overlap_start
+            chunk_entities.append(MessageEntity.de_json(entity_data, bot=None))
+
+        chunks.append((text[start:end], chunk_entities))
+        start = end
+
+    return chunks
+
+
+async def _send_online_baby_payload(
+    context: ContextTypes.DEFAULT_TYPE,
+    chat_id: int,
+    text: str,
+    entities: list[MessageEntity],
+    *,
+    reply_to_message=None,
+) -> None:
+    """Deliver every online-baby roster chunk with its matching link entities."""
+    for chunk_text, chunk_entities in _split_online_baby_payload(text, entities):
+        if reply_to_message is not None:
+            await reply_to_message.reply_text(
+                chunk_text,
+                entities=chunk_entities or None,
+                disable_web_page_preview=True,
+            )
+        else:
+            await context.bot.send_message(
+                chat_id=chat_id,
+                text=chunk_text,
+                entities=chunk_entities or None,
+                disable_web_page_preview=True,
+            )
+
+
 async def send_online_babies_to_group(
     context: ContextTypes.DEFAULT_TYPE,
     chat_id: int,
@@ -2351,11 +2511,11 @@ async def send_online_babies_to_group(
     if not payload:
         return False
     text, entities, _ = payload
-    await context.bot.send_message(
-        chat_id=chat_id,
-        text=text,
-        entities=entities or None,
-        disable_web_page_preview=True,
+    await _send_online_baby_payload(
+        context,
+        chat_id,
+        text,
+        entities,
     )
     return True
 
@@ -2464,10 +2624,12 @@ async def _handle_checkin_group_message(update: Update, context: ContextTypes.DE
             await msg.reply_text("当前暂无在线宝宝。")
             return True
         result_text, entities, online_count = payload
-        await msg.reply_text(
+        await _send_online_baby_payload(
+            context,
+            int(update.effective_chat.id),
             result_text,
-            entities=entities or None,
-            disable_web_page_preview=True,
+            entities,
+            reply_to_message=msg,
         )
         elapsed = time.perf_counter() - started_at
         if elapsed >= 0.5:
@@ -2536,6 +2698,7 @@ async def _handle_checkin_group_message(update: Update, context: ContextTypes.DE
                 checkins.pop(str(update.effective_user.id), None)
                 changed += 1
         _save_checkin_posts(data)
+        _clear_checkin_auto_reaction_cache(context)
         await msg.reply_text(
             f"✅ 已{'打卡' if command == checkin_command else '取消打卡'}，"
             f"{'打卡成功，牛马上线' if command == checkin_command else '下线成功，祝早日财富自由'}"
@@ -2548,6 +2711,44 @@ async def _handle_checkin_group_message(update: Update, context: ContextTypes.DE
 async def _checkin_group_interceptor(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if await _handle_checkin_group_message(update, context):
         raise ApplicationHandlerStop
+
+
+async def _auto_react_to_online_checkin_member(
+    update: Update, context: ContextTypes.DEFAULT_TYPE
+) -> None:
+    """Add the configured reaction when a currently online roster member speaks."""
+    message = update.message
+    chat = update.effective_chat
+    user = update.effective_user
+    if (
+        not message
+        or not chat
+        or chat.type not in {"group", "supergroup"}
+        or not user
+        or bool(getattr(user, "is_bot", False))
+    ):
+        return
+
+    config = load_default_publish_profile()
+    if not (
+        bool(config.get("checkin_enabled", False))
+        and bool(config.get("checkin_auto_reaction_enabled", False))
+    ):
+        return
+    username = str(getattr(user, "username", "") or "").strip().lstrip("@").lower()
+    if not username or username not in _checkin_usernames_for_reaction(context, config):
+        return
+
+    try:
+        await context.bot.set_message_reaction(
+            chat_id=chat.id,
+            message_id=message.message_id,
+            reaction=_checkin_auto_reaction_emoji(config),
+        )
+    except TelegramError as exc:
+        # Groups may restrict available reactions; do not let that affect the
+        # member's normal message processing.
+        print(f"在线打卡自动点赞失败 chat={chat.id} message={message.message_id}: {exc}")
 
 
 def _checkin_settings_text(config: dict) -> str:
@@ -2567,6 +2768,9 @@ def _checkin_settings_text(config: dict) -> str:
         f"取消文案：{_checkin_command_text(config, 'checkin_cancel_command_text', '取消打卡')}",
         f"在线展示文案：{_checkin_command_text(config, 'checkin_online_command_text', '在线宝宝')}",
         f"展示文案：{_checkin_command_text(config, 'checkin_online_text', '在线宝宝')}",
+        f"榜单人员发言自动点赞：{'✅ 开启' if config.get('checkin_auto_reaction_enabled', False) else '🚫 关闭'}",
+        f"点赞表情：{_checkin_auto_reaction_emoji(config)}"
+        + ("（默认）" if not str(config.get('checkin_auto_reaction_emoji') or '').strip() else ""),
         "",
         "管理员发布带 @用户名 的主频道帖子后，对应用户可按上述文案打卡或取消。",
     ])
@@ -2628,6 +2832,14 @@ def _checkin_settings_keyboard(config: dict) -> InlineKeyboardMarkup:
             callback_data="publish:checkin_online_text",
             )
         ],
+        [InlineKeyboardButton(
+            f"{'✅' if bool(config.get('checkin_auto_reaction_enabled', False)) else '🚫'} 榜单人员发言自动点赞",
+            callback_data="publish:toggle_checkin_auto_reaction",
+        )],
+        [InlineKeyboardButton(
+            f"👍 点赞表情：{_checkin_auto_reaction_emoji(config)}",
+            callback_data="publish:checkin_auto_reaction_emoji",
+        )],
         [InlineKeyboardButton("⬅️ 返回", callback_data="publish:back")],
     ])
 
@@ -4028,7 +4240,7 @@ async def _append_post_deep_links(
         report_label = "点击查看"
         lines.append((f"{prefix}{report_label}", len(prefix), len(report_label), report_url))
     if comment_url:
-        label = "✍️ 写报告"
+        label = "\n ✍️ 写报告"
         lines.append((label, 0, len(label), comment_url))
     if not lines:
         return False
@@ -4041,14 +4253,17 @@ async def _append_post_deep_links(
     )
 
     async def edit_body(body: str, entities, *, is_caption: bool) -> bool:
-        separator = "\n\n" if body else ""
-        new_body = f"{body}{separator}" + "\n".join(line[0] for line in lines)
+        # Templates often already end with one or more blank lines. Normalize
+        # the boundary before the personal-report block to exactly ``\n\n``.
+        body_without_trailing_newlines = body.rstrip("\n")
+        separator = "\n\n" if body_without_trailing_newlines else ""
+        new_body = f"{body_without_trailing_newlines}{separator}" + "\n".join(line[0] for line in lines)
         limit = 1024 if is_caption else 4096
         if len(new_body) > limit:
             return False
 
         new_entities = list(entities or [])
-        line_start = len(body) + len(separator)
+        line_start = len(body_without_trailing_newlines) + len(separator)
         for index, (line, link_offset, link_length, url) in enumerate(lines):
             if index:
                 line_start += 1  # newline between the appended lines
@@ -11219,9 +11434,31 @@ async def _handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if action == "toggle_checkin":
         config["checkin_enabled"] = not bool(config.get("checkin_enabled", False))
         save_publish_config(config)
+        _clear_checkin_auto_reaction_cache(context)
         return await query.edit_message_text(
             _checkin_settings_text(config),
             reply_markup=_checkin_settings_keyboard(config),
+        )
+
+    if action == "toggle_checkin_auto_reaction":
+        config["checkin_auto_reaction_enabled"] = not bool(
+            config.get("checkin_auto_reaction_enabled", False)
+        )
+        save_publish_config(config)
+        _clear_checkin_auto_reaction_cache(context)
+        return await query.edit_message_text(
+            _checkin_settings_text(config),
+            reply_markup=_checkin_settings_keyboard(config),
+        )
+
+    if action == "checkin_auto_reaction_emoji":
+        context.user_data["publish_checkin_setting_field"] = "checkin_auto_reaction_emoji"
+        return await query.edit_message_text(
+            "请输入榜单人员发言自动点赞使用的一个 Emoji，例如：❤️ 或 🔥。\n"
+            "发送“默认”或“无”可恢复默认 👍。",
+            reply_markup=InlineKeyboardMarkup([[
+                InlineKeyboardButton("⬅️ 返回打卡设置", callback_data="publish:checkin_settings")
+            ]]),
         )
 
     if action == "toggle_checkin_channel":
@@ -13598,6 +13835,15 @@ async def _handle_checkin_settings_input(update: Update, context: ContextTypes.D
             config[field] = "+".join(labels)
         elif field in {"checkin_group_label", "checkin_subgroup_label"}:
             config[field] = "" if value in {"无", "-"} else value[:30]
+        elif field == "checkin_auto_reaction_emoji":
+            if value in {"默认", "无", "-"}:
+                config[field] = ""
+            elif not value or any(char.isspace() for char in value) or len(value) > 16:
+                return await update.message.reply_text(
+                    "❗ 请输入一个不含空格的 Emoji；发送“默认”或“无”可恢复 👍。"
+                )
+            else:
+                config[field] = value
         elif field in {"checkin_command_text", "checkin_cancel_command_text", "checkin_online_command_text", "checkin_online_text"}:
             if not value or len(value) > 30:
                 return await update.message.reply_text("❗ 文案不能为空且不能超过 30 个字符。")
@@ -13615,6 +13861,7 @@ async def _handle_checkin_settings_input(update: Update, context: ContextTypes.D
         else:
             return
         save_publish_config(config)
+        _clear_checkin_auto_reaction_cache(context)
         return await update.message.reply_text(
             "✅ 已保存打卡设置。\n\n" + _checkin_settings_text(config),
             reply_markup=_checkin_settings_keyboard(config),
@@ -14290,6 +14537,15 @@ def register_publish_setting_handlers(app):
             _checkin_group_interceptor,
         ),
         group=-23,
+    )
+    # Run after the check-in command handler so the “取消打卡” command itself
+    # is not auto-reacted to after it has removed the member from the roster.
+    app.add_handler(
+        MessageHandler(
+            filters.ChatType.GROUPS & ~filters.UpdateType.BUSINESS_MESSAGE,
+            _auto_react_to_online_checkin_member,
+        ),
+        group=-22,
     )
     # The private bottom keyboard uses Telegram's native user picker. It must
     # run before generic text/update handlers consume the service message.

@@ -319,7 +319,7 @@
         "name": "-",
         "username": "LN8008",
         "join_time": 1795678308,
-        "last_active": 1795678429,
+        "last_active": 1795849084,
         "blocked": false
     },
     "8511220367": {
@@ -327,6 +327,21 @@
         "username": "",
         "join_time": 1795725578,
         "last_active": 1795725593,
+        "blocked": false
+    },
+    "6367607812": {
+        "name": "Nazab",
+        "username": "",
+        "join_time": 1795886762,
+        "last_active": 1795886776,
+        "blocked": true,
+        "blocked_at": 1795888827
+    },
+    "8258419506": {
+        "name": "cc",
+        "username": "GGgg6600",
+        "join_time": 1795934569,
+        "last_active": 1795934569,
         "blocked": false
     }
 }

@@ -1082,8 +1082,6 @@ def _build_start_panel_rows(
         return bool(user_id and has_admin_permission(context, int(user_id), permission))
 
     def show_custom_button(key: str) -> bool:
-        # Visibility settings apply only to ordinary users. The bot owner and
-        # super administrators always retain every management entry.
         return is_bot_admin_viewer or bool(custom_menu_buttons.get(key, True))
 
     rows: list[list[InlineKeyboardButton]] = []
@@ -1188,17 +1186,17 @@ def _build_start_panel_rows(
     if resource_row:
         rows.append(resource_row)
 
-    # The roster is public only on the master bot. It uses the same collection
-    # display switch as the reply-keyboard entry.
-
-
-    # Post lookup is deliberately explicit. It must never consume ordinary
-    # private text such as a protocol-login phone number. Its start-panel entry
-    # is configurable together with the other ordinary-user menu buttons.
     if show_custom_button("keyword_post_search"):
         rows.append(
             [
                 InlineKeyboardButton("🔎 查找收录标签", callback_data="publish:keyword_post_search"),
+            ]
+        )
+    
+    if  bot_name == MASTER_BOT_NAME:
+        rows.append(
+            [
+                InlineKeyboardButton("🤖机器人帮助", url="https://t.me/bot_xiaoya"),
             ]
         )
 

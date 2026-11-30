@@ -142,5 +142,6 @@
     ],
     "backup_channel_routes": {
         "-1002750050910": -1002667629429
-    }
+    },
+    "checkin_auto_reaction_enabled": true
 }
