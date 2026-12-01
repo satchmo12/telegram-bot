@@ -14576,7 +14576,7 @@ def register_publish_setting_handlers(app):
             & ~filters.UpdateType.BUSINESS_MESSAGE,
             _group_keyword_reply_interceptor,
         ),
-        group=-22,
+        group=-16,
     )
     # Keyword search must run before bot.py's group=0 private-forward handlers.
     # If it does not consume the message, processing falls through normally.
