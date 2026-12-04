@@ -85,6 +85,25 @@ def button_api_kwargs(button: dict) -> dict:
     return api_kwargs
 
 
+def custom_emoji_id_from_message(message) -> str:
+    """Extract the first Telegram custom-emoji id from a user message.
+
+    Button editors use this when an administrator sends a Premium emoji to set
+    the optional icon shown before a URL button's text.
+    """
+    for entities in (
+        getattr(message, "entities", None) or [],
+        getattr(message, "caption_entities", None) or [],
+    ):
+        for entity in entities:
+            if getattr(entity, "type", None) != "custom_emoji":
+                continue
+            emoji_id = str(getattr(entity, "custom_emoji_id", "") or "").strip()
+            if emoji_id:
+                return emoji_id
+    return ""
+
+
 def button_rows(buttons, *, limit: int = MAX_INLINE_BUTTONS) -> List[List[Tuple[int, dict]]]:
     """Group a flat button list into Telegram keyboard rows.
 

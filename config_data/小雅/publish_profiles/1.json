@@ -164,7 +164,7 @@
     "checkin_online_command_text": "在线宝宝",
     "checkin_online_text": "在线老师欢迎咨询",
     "user_mark_enabled": true,
-    "user_mark_report_chat_id": -1003861180330,
+    "user_mark_report_chat_id": -1002738424346,
     "user_mark_labels": [
         "广告",
         "骗子",
@@ -203,5 +203,14 @@
     "keyword_search_channel": "main",
     "checkin_channel": "main",
     "collection_display_channel": "main",
-    "checkin_auto_reaction_enabled": true
+    "checkin_auto_reaction_enabled": true,
+    "checkin_buttons": [
+        {
+            "text": "加入交流群",
+            "url": "http://t.me/iwoai",
+            "style": "success",
+            "id": 1,
+            "icon_custom_emoji_id": "5303138782004924588"
+        }
+    ]
 }

@@ -54,6 +54,7 @@ from channel.publish_setting import (
     handle_report_start_parameter,
     handle_teacher_list_callback,
     load_publish_config,
+    is_user_mark_report_group_member,
     USER_MARK_REQUEST_ID,
 )
 from custom_command_templates import (
@@ -121,10 +122,14 @@ async def _show_reply_keyboard(update, context, *, prompt: str = "请选择功�
         keyboard[-1].append(label)
     keyboard.append(["🔎查找收录老师与标签"])
     # Telegram's native picker only works in private chats.
+    publish_config = load_publish_config()
+    user = update.effective_user
     if (
         update.effective_chat
         and update.effective_chat.type == "private"
-        and bool(load_publish_config().get("user_mark_enabled", False))
+        and user
+        and bool(publish_config.get("user_mark_enabled", False))
+        and is_user_mark_report_group_member(user.id, publish_config)
     ):
         keyboard.append([
             KeyboardButton(
@@ -139,7 +144,7 @@ async def _show_reply_keyboard(update, context, *, prompt: str = "请选择功�
             )
         ])
     bot_name = str(context.application.bot_data.get("name", "")).strip()
-    if bool(load_publish_config().get("collection_display_enabled", False)):
+    if bool(publish_config.get("collection_display_enabled", False)):
         keyboard.append(["老师列表"])
 
     reply_markup = ReplyKeyboardMarkup(

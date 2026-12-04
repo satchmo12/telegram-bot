@@ -39,5 +39,5 @@
             "type": "custom_emoji"
         }
     ],
-    "reply_keyboard_button_enabled": false
+    "reply_keyboard_button_enabled": true
 }

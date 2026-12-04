@@ -6,7 +6,7 @@ import json
 from types import SimpleNamespace
 import html
 from typing import TYPE_CHECKING, Optional
-from urllib.parse import quote, urlparse
+from urllib.parse import quote
 import os
 import random
 import re
@@ -61,13 +61,16 @@ from inline_button_settings import (
     apply_per_row_layout,
     build_reply_markup,
     button_at,
+    custom_emoji_id_from_message,
     layout_description,
     layout_detail_keyboard,
     layout_overview_keyboard,
     layout_swap_keyboard,
     move_button,
+    normalize_buttons,
     set_button_row_mode,
     swap_buttons,
+    is_valid_url,
 )
 
 if TYPE_CHECKING:
@@ -97,7 +100,8 @@ ORIGINAL_PUBLISH_INFO_FILE = "data/publish_original_info.json"
 CALLBACK_PREFIX = "publish"
 BUTTON_TEXT_MAX_LENGTH = 64
 MAX_PUBLISH_BUTTONS = MAX_INLINE_BUTTONS
-BUTTON_CONFIG_KEYS = frozenset({"buttons", "comment_buttons"})
+BUTTON_CONFIG_KEYS = frozenset({"buttons", "comment_buttons", "checkin_buttons"})
+CHECKIN_BUTTON_INPUT_KEY = "publish_checkin_button_input"
 PENDING_PROOF_KEY = "publish_pending_proof_id"
 REJECT_REASON_KEY = "publish_reject_reason"
 COMMENT_TARGET_KEY = "publish_comment_target"
@@ -347,6 +351,8 @@ def load_publish_registry():
         "buttons": [],
         # Buttons used only for comments mirrored to the forwarding channel.
         "comment_buttons": [],
+        # Buttons shown below the online check-in roster in group chats.
+        "checkin_buttons": [],
         # Keep existing bots' public buttons visible until an owner changes
         # this setting in 投稿配置.
         "bottom_buttons_enabled": True,
@@ -1600,6 +1606,24 @@ def _user_mark_labels(config: dict) -> list[str]:
     return result[:30]
 
 
+def is_user_mark_report_group_member(user_id: int, config: dict) -> bool:
+    """Whether a user exists in the bot's saved member list for the result group.
+
+    The Bot API cannot enumerate every group member.  User marking therefore
+    deliberately relies on the member records already collected by the bot,
+    rather than making a live ``get_chat_member`` request here.
+    """
+    report_chat_id = _as_int((config or {}).get("user_mark_report_chat_id"))
+    try:
+        user_id = int(user_id)
+    except (TypeError, ValueError):
+        return False
+    if report_chat_id is None or user_id <= 0:
+        return False
+    members = load_json(os.path.join("data", "group_users", f"{report_chat_id}.json"))
+    return isinstance(members, dict) and str(user_id) in members
+
+
 def _load_user_marks() -> dict:
     data = load_json(USER_MARK_FILE)
     if not isinstance(data, dict):
@@ -1762,6 +1786,12 @@ async def _handle_user_mark_callback(query, context: ContextTypes.DEFAULT_TYPE, 
         target_user_id = int(parts[2])
     except (TypeError, ValueError):
         return await query.answer("用户参数无效。", show_alert=True)
+    actor = getattr(query, "from_user", None)
+    if not actor or not is_user_mark_report_group_member(getattr(actor, "id", 0), config):
+        return await query.answer(
+            "仅结果群的已记录成员可以查看或标记用户标签。",
+            show_alert=True,
+        )
     labels = _user_mark_labels(config)
     target_record = _user_mark_record(target_user_id)
     target = {
@@ -1851,6 +1881,9 @@ async def _handle_user_mark_users_shared(update: Update, context: ContextTypes.D
     if not bool(config.get("user_mark_enabled", False)):
         await msg.reply_text("❌ 请先在投稿设置中开启“用户标记”。")
         return True
+    if not is_user_mark_report_group_member(actor.id, config):
+        await msg.reply_text("❌ 仅结果群的已记录成员可以使用用户标签。")
+        return True
     if not labels:
         await msg.reply_text("❌ 请先在投稿设置的“用户标记设置”中配置可选标签。")
         return True
@@ -1887,6 +1920,9 @@ async def _handle_user_mark_query(update: Update, context: ContextTypes.DEFAULT_
     config = load_publish_config()
     if not bool(config.get("user_mark_enabled", False)):
         return False
+    actor = update.effective_user
+    if not actor or not is_user_mark_report_group_member(actor.id, config):
+        return True
     report_chat_id = _as_int(config.get("user_mark_report_chat_id"))
     labels = _user_mark_labels(config)
     target_user = getattr(msg.reply_to_message, "from_user", None)
@@ -2480,15 +2516,24 @@ async def _send_online_baby_payload(
     text: str,
     entities: list[MessageEntity],
     *,
+    config: Optional[dict] = None,
     reply_to_message=None,
 ) -> None:
-    """Deliver every online-baby roster chunk with its matching link entities."""
-    for chunk_text, chunk_entities in _split_online_baby_payload(text, entities):
+    """Deliver every online-baby roster chunk with its matching link entities.
+
+    A roster can span multiple messages.  The configured check-in buttons go
+    on the final chunk so they remain visually at the bottom of the roster.
+    """
+    chunks = _split_online_baby_payload(text, entities)
+    reply_markup = publish_buttons_keyboard(config or {}, button_key="checkin_buttons")
+    for index, (chunk_text, chunk_entities) in enumerate(chunks):
+        chunk_markup = reply_markup if index == len(chunks) - 1 else None
         if reply_to_message is not None:
             await reply_to_message.reply_text(
                 chunk_text,
                 entities=chunk_entities or None,
                 disable_web_page_preview=True,
+                reply_markup=chunk_markup,
             )
         else:
             await context.bot.send_message(
@@ -2496,6 +2541,7 @@ async def _send_online_baby_payload(
                 text=chunk_text,
                 entities=chunk_entities or None,
                 disable_web_page_preview=True,
+                reply_markup=chunk_markup,
             )
 
 
@@ -2516,6 +2562,7 @@ async def send_online_babies_to_group(
         chat_id,
         text,
         entities,
+        config=config,
     )
     return True
 
@@ -2629,6 +2676,7 @@ async def _handle_checkin_group_message(update: Update, context: ContextTypes.DE
             int(update.effective_chat.id),
             result_text,
             entities,
+            config=config,
             reply_to_message=msg,
         )
         elapsed = time.perf_counter() - started_at
@@ -2771,8 +2819,9 @@ def _checkin_settings_text(config: dict) -> str:
         f"榜单人员发言自动点赞：{'✅ 开启' if config.get('checkin_auto_reaction_enabled', False) else '🚫 关闭'}",
         f"点赞表情：{_checkin_auto_reaction_emoji(config)}"
         + ("（默认）" if not str(config.get('checkin_auto_reaction_emoji') or '').strip() else ""),
+        f"底部按钮：{len(_publish_buttons(config, 'checkin_buttons'))} 个",
         "",
-        "管理员发布带 @用户名 的主频道帖子后，对应用户可按上述文案打卡或取消。",
+        "管理员发布带 @用户名 的主频道帖子后，对应用户可按上述文案打卡或取消。设置底部按钮后，会显示在在线榜单消息底部。",
     ])
 
 
@@ -2839,6 +2888,10 @@ def _checkin_settings_keyboard(config: dict) -> InlineKeyboardMarkup:
         [InlineKeyboardButton(
             f"👍 点赞表情：{_checkin_auto_reaction_emoji(config)}",
             callback_data="publish:checkin_auto_reaction_emoji",
+        )],
+        [InlineKeyboardButton(
+            f"🔘 底部按钮设置（{len(_publish_buttons(config, 'checkin_buttons'))}）",
+            callback_data="publish:checkin_buttons",
         )],
         [InlineKeyboardButton("⬅️ 返回", callback_data="publish:back")],
     ])
@@ -2915,7 +2968,8 @@ def _user_mark_settings_text(config: dict) -> str:
         f"结果群：{report_chat_id if report_chat_id is not None else '未设置'}",
         f"可选标签：{'、'.join(labels) if labels else '未设置'}",
         "",
-        "查询结果会发送到结果群；点击“标记”可多选标签，确定后每个已选标签加 1。",
+        "仅结果群中机器人已记录的成员可以使用用户标签；查询结果会发送到结果群。",
+        "点击“标记”可多选标签，确定后每个已选标签加 1。",
     ])
 
 
@@ -9308,26 +9362,179 @@ def _button_config_key(button_key: str) -> str:
     return button_key if button_key in BUTTON_CONFIG_KEYS else "buttons"
 
 
+def _button_subject(button_key: str) -> str:
+    """Return the user-facing owner of a stored button collection."""
+    button_key = _button_config_key(button_key)
+    if button_key == "comment_buttons":
+        return "评论"
+    if button_key == "checkin_buttons":
+        return "打卡底部"
+    return "投稿"
+
+
+def _button_parent_callback(button_key: str) -> str:
+    """Return the panel to reopen after configuring a button collection."""
+    button_key = _button_config_key(button_key)
+    if button_key == "comment_buttons":
+        return "publish:comment_buttons"
+    if button_key == "checkin_buttons":
+        return "publish:checkin_buttons"
+    return "publish:buttons"
+
+
+BUTTON_STYLE_LABELS = {
+    "": "默认",
+    "primary": "蓝色",
+    "success": "绿色",
+    "danger": "红色",
+}
+
+
+def _button_style_label(button: dict) -> str:
+    return BUTTON_STYLE_LABELS.get(str(button.get("style") or "").lower(), "默认")
+
+
+def _checkin_button_manager_text(config: dict) -> str:
+    buttons = _publish_buttons(config, "checkin_buttons")
+    lines = [
+        "🔘 打卡底部按钮设置",
+        f"当前：{len(buttons)} / {MAX_PUBLISH_BUTTONS} 个按钮",
+        "",
+        "展示在线榜单时，按钮会显示在最后一条消息底部。",
+        "点击已有按钮可修改文字、链接、颜色或会员表情。",
+    ]
+    if buttons:
+        lines.extend(["", "当前按钮："])
+        for index, button in enumerate(buttons, start=1):
+            emoji = " · 会员表情" if button.get("icon_custom_emoji_id") else ""
+            lines.append(
+                f"{index}. {html.escape(str(button.get('text') or '未命名'))}"
+                f" · {_button_style_label(button)}{emoji}"
+            )
+    else:
+        lines.append("\n当前未设置按钮。")
+    return "\n".join(lines)
+
+
+def _checkin_button_manager_keyboard(config: dict) -> InlineKeyboardMarkup:
+    buttons = _publish_buttons(config, "checkin_buttons")
+    rows = []
+    for index, button in enumerate(buttons, start=1):
+        rows.append([
+            InlineKeyboardButton(
+                f"⚙️ #{index} {str(button.get('text') or '未命名')[:32]}",
+                callback_data=f"publish:checkin_button_open:{index}",
+            ),
+            InlineKeyboardButton("🗑", callback_data=f"publish:checkin_button_delete:{index}"),
+        ])
+    if len(buttons) < MAX_PUBLISH_BUTTONS:
+        rows.append([InlineKeyboardButton("➕ 添加按钮", callback_data="publish:checkin_button_add")])
+    if buttons:
+        rows.extend([
+            [InlineKeyboardButton(
+                "📐 排版与排序",
+                callback_data="publish:button_layout:checkin_buttons",
+            )],
+            [InlineKeyboardButton("🧹 清空全部", callback_data="publish:checkin_button_clear")],
+        ])
+    rows.append([InlineKeyboardButton("⬅️ 返回打卡设置", callback_data="publish:checkin_settings")])
+    return InlineKeyboardMarkup(rows)
+
+
+def _checkin_button_detail_text(index: int, button: dict) -> str:
+    emoji_id = str(button.get("icon_custom_emoji_id") or "").strip()
+    return "\n".join([
+        f"🔘 打卡底部按钮 · #{index}",
+        f"文字：{html.escape(str(button.get('text') or '未设置'))}",
+        f"链接：{html.escape(str(button.get('url') or '未设置'))}",
+        f"颜色：{_button_style_label(button)}",
+        f"会员表情：{'已设置' if emoji_id else '未设置'}",
+        "",
+        "发送会员表情即可将它显示在按钮文字前。",
+    ])
+
+
+def _checkin_button_detail_keyboard(index: int, button: dict) -> InlineKeyboardMarkup:
+    emoji_state = "✅" if button.get("icon_custom_emoji_id") else "➕"
+    return InlineKeyboardMarkup([
+        [
+            InlineKeyboardButton("✏️ 修改文字", callback_data=f"publish:checkin_button_field:{index}:text"),
+            InlineKeyboardButton("🔗 修改链接", callback_data=f"publish:checkin_button_field:{index}:url"),
+        ],
+        [
+            InlineKeyboardButton(
+                f"🎨 颜色：{_button_style_label(button)}",
+                callback_data=f"publish:checkin_button_style_menu:{index}",
+            ),
+            InlineKeyboardButton(
+                f"{emoji_state} 会员表情",
+                callback_data=f"publish:checkin_button_field:{index}:emoji",
+            ),
+        ],
+        [InlineKeyboardButton(
+            "📐 排版与排序",
+            callback_data="publish:button_layout:checkin_buttons",
+        )],
+        [InlineKeyboardButton("🗑 删除此按钮", callback_data=f"publish:checkin_button_delete:{index}")],
+        [InlineKeyboardButton("⬅️ 返回按钮列表", callback_data="publish:checkin_buttons")],
+    ])
+
+
+def _checkin_button_style_keyboard(index: int) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup([
+        [
+            InlineKeyboardButton("⚪ 默认", callback_data=f"publish:checkin_button_style:{index}:default"),
+            InlineKeyboardButton("🔵 蓝色", callback_data=f"publish:checkin_button_style:{index}:primary"),
+        ],
+        [
+            InlineKeyboardButton("🟢 绿色", callback_data=f"publish:checkin_button_style:{index}:success"),
+            InlineKeyboardButton("🔴 红色", callback_data=f"publish:checkin_button_style:{index}:danger"),
+        ],
+        [InlineKeyboardButton("⬅️ 返回按钮", callback_data=f"publish:checkin_button_open:{index}")],
+    ])
+
+
 def _publish_buttons(
     config: dict,
     button_key: str = "buttons",
 ) -> list[dict]:
-    """Return valid custom buttons from the selected publish configuration."""
+    """Return a normalized shared-button collection for this configuration.
+
+    ``inline_button_settings`` owns the URL-button schema and row-layout
+    rules.  The publish settings keep their legacy numeric ``id`` only for
+    identifying an item in this settings UI.
+    """
     button_key = _button_config_key(button_key)
-    buttons = config.get(button_key, []) if isinstance(config, dict) else []
-    if not isinstance(buttons, list):
+    raw_buttons = config.get(button_key, []) if isinstance(config, dict) else []
+    if not isinstance(raw_buttons, list):
         return []
-    return [button for button in buttons if isinstance(button, dict)]
+    limited_raw_buttons = raw_buttons[:MAX_PUBLISH_BUTTONS]
+    valid_sources = [
+        button
+        for button in limited_raw_buttons
+        if isinstance(button, dict)
+        and str(button.get("text") or "").strip()
+        and str(button.get("url") or "").strip()
+    ]
+    buttons = normalize_buttons(limited_raw_buttons, limit=MAX_PUBLISH_BUTTONS)
+    for button, source in zip(buttons, valid_sources):
+        if source.get("id") is not None:
+            button["id"] = source["id"]
+    return buttons
 
 
 def _button_settings_text(config: dict, button_key: str = "buttons") -> str:
     button_key = _button_config_key(button_key)
     buttons = _publish_buttons(config, button_key)
-    is_comment_button = button_key == "comment_buttons"
-    subject = "评论" if is_comment_button else "投稿"
+    subject = _button_subject(button_key)
+    description = (
+        "展示在线榜单时，会在最后一条消息下方附加这些链接按钮。"
+        if button_key == "checkin_buttons"
+        else f"{subject}发布到频道时，会在消息下方附加这些链接按钮。"
+    )
     lines = [
         f"🔘 {subject}按钮设置",
-        f"{subject}发布到频道时，会在消息下方附加这些链接按钮。",
+        description,
         "",
     ]
     if not buttons:
@@ -9343,7 +9550,7 @@ def _button_settings_text(config: dict, button_key: str = "buttons") -> str:
 
 def _publish_button_layout_text(config: dict, button_key: str = "buttons") -> str:
     button_key = _button_config_key(button_key)
-    subject = "评论" if button_key == "comment_buttons" else "投稿"
+    subject = _button_subject(button_key)
     lines = [
         f"📐 {subject}按钮 · 排版与排序",
         "点击上方按钮后可前后移动、交换位置，或设置是否与前一个按钮同一行。",
@@ -9362,7 +9569,7 @@ def _publish_button_layout_keyboard(config: dict, button_key: str = "buttons"):
         _publish_buttons(config, button_key),
         select_callback=lambda index: f"publish:button_layout_open:{button_key}:{index}",
         preset_callback=lambda per_row: f"publish:button_layout_preset:{button_key}:{per_row}",
-        back_callback=f"publish:{'comment_buttons' if button_key == 'comment_buttons' else 'buttons'}",
+        back_callback=_button_parent_callback(button_key),
     )
 
 
@@ -9403,14 +9610,12 @@ def publish_buttons_keyboard(
 ):
     """Build the custom URL keyboard for a published post or comment."""
     button_key = _button_config_key(button_key)
-    enabled_key = (
-        "bottom_comment_buttons_enabled"
-        if button_key == "comment_buttons"
-        else "bottom_buttons_enabled"
-    )
-    enabled_default = False if button_key == "comment_buttons" else True
-    if not bool(config.get(enabled_key, enabled_default)):
-        return None
+    if button_key == "comment_buttons":
+        if not bool(config.get("bottom_comment_buttons_enabled", False)):
+            return None
+    elif button_key == "buttons":
+        if not bool(config.get("bottom_buttons_enabled", True)):
+            return None
 
     # Use the same renderer as advertisement buttons so a stored ``new_row``
     # layout (and future visual button fields) behaves consistently everywhere.
@@ -9440,7 +9645,7 @@ def publish_button_settings_keyboard(config: dict, button_key: str = "buttons"):
                 )],
             ]
         )
-    rows.append([InlineKeyboardButton("⬅️ 返回", callback_data="publish:back")])
+    rows.append([InlineKeyboardButton("⬅️ 返回", callback_data=_button_parent_callback(button_key))])
     return InlineKeyboardMarkup(rows)
 
 
@@ -9463,9 +9668,7 @@ def _button_selection_keyboard(
                 )
             ]
         )
-    rows.append([
-        InlineKeyboardButton("⬅️ 返回", callback_data=f"publish:{button_key}")
-    ])
+    rows.append([InlineKeyboardButton("⬅️ 返回", callback_data=_button_parent_callback(button_key))])
     return InlineKeyboardMarkup(rows)
 
 
@@ -9493,10 +9696,7 @@ def _normalize_button_url(value: str):
     url = (value or "").strip()
     if url.startswith("t.me/"):
         url = f"https://{url}"
-    parsed = urlparse(url)
-    if parsed.scheme not in {"http", "https", "tg"} or not parsed.netloc and parsed.scheme != "tg":
-        return None
-    return url
+    return url if is_valid_url(url) else None
 
 
 def _clear_button_input(context: ContextTypes.DEFAULT_TYPE):
@@ -12164,9 +12364,127 @@ async def _handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     )
         return
 
+    if action == "checkin_buttons":
+        _clear_button_input(context)
+        context.user_data.pop(CHECKIN_BUTTON_INPUT_KEY, None)
+        return await query.edit_message_text(
+            _checkin_button_manager_text(config),
+            reply_markup=_checkin_button_manager_keyboard(config),
+            parse_mode="HTML",
+            disable_web_page_preview=True,
+        )
+
+    if action.startswith("checkin_button_") and action != "checkin_button_field":
+        context.user_data.pop(CHECKIN_BUTTON_INPUT_KEY, None)
+
+    if action == "checkin_button_add":
+        buttons = _publish_buttons(config, "checkin_buttons")
+        if len(buttons) >= MAX_PUBLISH_BUTTONS:
+            return await query.answer(f"最多只能设置 {MAX_PUBLISH_BUTTONS} 个按钮。", show_alert=True)
+        buttons.append({"text": "新按钮", "url": "https://t.me/"})
+        config["checkin_buttons"] = buttons
+        save_publish_config(config)
+        index = len(buttons)
+        await query.answer("已添加按钮，请继续设置。")
+        return await query.edit_message_text(
+            _checkin_button_detail_text(index, buttons[-1]),
+            reply_markup=_checkin_button_detail_keyboard(index, buttons[-1]),
+            parse_mode="HTML",
+            disable_web_page_preview=True,
+        )
+
+    if action in {
+        "checkin_button_open",
+        "checkin_button_delete",
+        "checkin_button_field",
+        "checkin_button_style_menu",
+        "checkin_button_style",
+    }:
+        try:
+            button_index = int(parts[2])
+        except (IndexError, ValueError):
+            return await query.answer("按钮参数无效。", show_alert=True)
+        buttons = _publish_buttons(config, "checkin_buttons")
+        button = button_at(buttons, button_index)
+        if not button:
+            return await query.answer("按钮不存在或已删除。", show_alert=True)
+
+        if action == "checkin_button_open":
+            return await query.edit_message_text(
+                _checkin_button_detail_text(button_index, button),
+                reply_markup=_checkin_button_detail_keyboard(button_index, button),
+                parse_mode="HTML",
+                disable_web_page_preview=True,
+            )
+        if action == "checkin_button_delete":
+            buttons.pop(button_index - 1)
+            config["checkin_buttons"] = buttons
+            save_publish_config(config)
+            await query.answer("已删除按钮。")
+            return await query.edit_message_text(
+                _checkin_button_manager_text(config),
+                reply_markup=_checkin_button_manager_keyboard(config),
+                parse_mode="HTML",
+                disable_web_page_preview=True,
+            )
+        if action == "checkin_button_field":
+            field = parts[3] if len(parts) > 3 else ""
+            if field not in {"text", "url", "emoji"}:
+                return await query.answer("按钮设置项无效。", show_alert=True)
+            context.user_data[CHECKIN_BUTTON_INPUT_KEY] = {
+                "index": button_index,
+                "field": field,
+            }
+            prompts = {
+                "text": "请输入新的按钮文字（最多 64 个字符）。",
+                "url": "请输入新的按钮链接，支持 http://、https://、tg:// 或 t.me/。",
+                "emoji": "请发送一个会员表情；发送“清空”可移除按钮会员表情。",
+            }
+            return await query.edit_message_text(
+                prompts[field],
+                reply_markup=InlineKeyboardMarkup([[
+                    InlineKeyboardButton(
+                        "⬅️ 返回按钮",
+                        callback_data=f"publish:checkin_button_open:{button_index}",
+                    )
+                ]]),
+            )
+        if action == "checkin_button_style_menu":
+            return await query.edit_message_text(
+                "🎨 请选择按钮颜色。",
+                reply_markup=_checkin_button_style_keyboard(button_index),
+            )
+        style = parts[3] if len(parts) > 3 else ""
+        if style not in {"default", "primary", "success", "danger"}:
+            return await query.answer("按钮颜色无效。", show_alert=True)
+        if style == "default":
+            button.pop("style", None)
+        else:
+            button["style"] = style
+        config["checkin_buttons"] = buttons
+        save_publish_config(config)
+        await query.answer("已更新按钮颜色。")
+        return await query.edit_message_text(
+            _checkin_button_detail_text(button_index, button),
+            reply_markup=_checkin_button_detail_keyboard(button_index, button),
+            parse_mode="HTML",
+            disable_web_page_preview=True,
+        )
+
+    if action == "checkin_button_clear":
+        config["checkin_buttons"] = []
+        save_publish_config(config)
+        await query.answer("已清空全部按钮。")
+        return await query.edit_message_text(
+            _checkin_button_manager_text(config),
+            reply_markup=_checkin_button_manager_keyboard(config),
+            parse_mode="HTML",
+            disable_web_page_preview=True,
+        )
+
     if action in {"buttons", "comment_buttons"}:
         _clear_button_input(context)
-        button_key = "comment_buttons" if action == "comment_buttons" else "buttons"
+        button_key = action
         return await query.edit_message_text(
             _button_settings_text(config, button_key),
             reply_markup=publish_button_settings_keyboard(config, button_key),
@@ -12235,7 +12553,7 @@ async def _handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
             return await query.answer("按钮不存在或已删除", show_alert=True)
         if action == "button_layout_open":
             return await query.edit_message_text(
-                f"📐 {'评论' if button_key == 'comment_buttons' else '投稿'}按钮 · #{button_index} 排版设置",
+                f"📐 {_button_subject(button_key)}按钮 · #{button_index} 排版设置",
                 reply_markup=_publish_button_layout_detail_keyboard(config, button_key, button_index),
             )
         if action == "button_layout_move":
@@ -12247,7 +12565,7 @@ async def _handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
             save_publish_config(config)
             await query.answer("已调整按钮顺序。")
             return await query.edit_message_text(
-                f"📐 {'评论' if button_key == 'comment_buttons' else '投稿'}按钮 · #{new_index} 排版设置",
+                f"📐 {_button_subject(button_key)}按钮 · #{new_index} 排版设置",
                 reply_markup=_publish_button_layout_detail_keyboard(config, button_key, new_index),
             )
         if action == "button_layout_row":
@@ -12260,7 +12578,7 @@ async def _handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
             save_publish_config(config)
             await query.answer("已更新按钮所在行。")
             return await query.edit_message_text(
-                f"📐 {'评论' if button_key == 'comment_buttons' else '投稿'}按钮 · #{button_index} 排版设置",
+                f"📐 {_button_subject(button_key)}按钮 · #{button_index} 排版设置",
                 reply_markup=_publish_button_layout_detail_keyboard(config, button_key, button_index),
             )
         if action == "button_layout_swap_menu":
@@ -13877,6 +14195,73 @@ async def _handle_collection_display_settings_input(
 
 
 async def _handle_checkin_settings_input(update: Update, context: ContextTypes.DEFAULT_TYPE) -> bool:
+    button_input = context.user_data.get(CHECKIN_BUTTON_INPUT_KEY)
+    if isinstance(button_input, dict):
+        message = update.message
+        if not message:
+            return True
+        try:
+            button_index = int(button_input.get("index"))
+        except (TypeError, ValueError):
+            context.user_data.pop(CHECKIN_BUTTON_INPUT_KEY, None)
+            return True
+        field = str(button_input.get("field") or "")
+        config = load_publish_config()
+        buttons = _publish_buttons(config, "checkin_buttons")
+        button = button_at(buttons, button_index)
+        if not button:
+            context.user_data.pop(CHECKIN_BUTTON_INPUT_KEY, None)
+            await message.reply_text("❗ 按钮不存在或已删除。")
+            return True
+
+        value = str(getattr(message, "text", "") or "").strip()
+        if value in {"取消", "返回"}:
+            context.user_data.pop(CHECKIN_BUTTON_INPUT_KEY, None)
+            await message.reply_text(
+                "已取消按钮修改。",
+                reply_markup=_checkin_button_detail_keyboard(button_index, button),
+            )
+            return True
+
+        if field == "text":
+            if not value or len(value) > BUTTON_TEXT_MAX_LENGTH:
+                await message.reply_text(
+                    f"❗ 按钮文字不能为空且不能超过 {BUTTON_TEXT_MAX_LENGTH} 个字符。"
+                )
+                return True
+            button["text"] = value
+        elif field == "url":
+            url = _normalize_button_url(value)
+            if not url:
+                await message.reply_text(
+                    "❗ 链接格式不正确，请输入 https://、http://、tg:// 或 t.me/ 链接。"
+                )
+                return True
+            button["url"] = url
+        elif field == "emoji":
+            if value in {"清空", "无", "-"}:
+                button.pop("icon_custom_emoji_id", None)
+            else:
+                emoji_id = custom_emoji_id_from_message(message)
+                if not emoji_id:
+                    await message.reply_text(
+                        "❗ 请发送一个 Telegram 会员表情；普通 Emoji 不能作为按钮会员标识。"
+                    )
+                    return True
+                button["icon_custom_emoji_id"] = emoji_id
+        else:
+            context.user_data.pop(CHECKIN_BUTTON_INPUT_KEY, None)
+            return True
+
+        config["checkin_buttons"] = buttons
+        save_publish_config(config)
+        context.user_data.pop(CHECKIN_BUTTON_INPUT_KEY, None)
+        await message.reply_text(
+            "✅ 已保存按钮设置。",
+            reply_markup=_checkin_button_detail_keyboard(button_index, button),
+        )
+        return True
+
     if context.user_data.get("publish_checkin_setting_field"):
         field = context.user_data.pop("publish_checkin_setting_field")
         if not update.message or not update.message.text:
@@ -14216,7 +14601,7 @@ async def _handle_text_input(update: Update, context: ContextTypes.DEFAULT_TYPE)
                 if len(buttons) >= MAX_PUBLISH_BUTTONS:
                     _clear_button_input(context)
                     return await update.message.reply_text(
-                        f"❗ 最多只能设置 {MAX_PUBLISH_BUTTONS} 个投稿按钮。"
+                        f"❗ 最多只能设置 {MAX_PUBLISH_BUTTONS} 个{_button_subject(button_key)}按钮。"
                     )
                 button_id = max(
                     (int(button.get("id", 0) or 0) for button in buttons), default=0
