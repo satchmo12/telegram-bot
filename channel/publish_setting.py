@@ -222,7 +222,7 @@ async def _retry_flood_control(operation, *, action: str):
 # post.  Twenty seconds made every forwarded album look stalled; three seconds
 # still tolerates delayed album updates while keeping normal publication prompt.
 MEDIA_GROUP_BUFFER_KEY = "publish_pending_media_groups"
-MEDIA_GROUP_WAIT_SECONDS = 20.0
+MEDIA_GROUP_WAIT_SECONDS = 30.0
 PUBLISH_SOURCE_DEDUP_KEY = "publish_source_dedup"
 PUBLISH_SOURCE_DEDUP_TTL_SECONDS = 600
 BOT_RULE_POST_GUARD_KEY = "bot_publish_rule_post_guard"
@@ -3602,6 +3602,78 @@ def _find_report_id_by_username(username: str) -> str:
     return str(matches[0][0])
 
 
+def _create_report_from_indexed_username_posts(username: str) -> bool:
+    """Create a username report from already-indexed channel posts.
+
+    A post can be collected before its report record exists (for example, if
+    report links were enabled only later).  Private ``@username`` lookup should
+    still open a report in that case: the keyword index is enough to identify
+    the post and recover its saved fields.
+    """
+    username = _normalize_report_username(username)
+    if not username:
+        return False
+
+    data = _load_keyword_map()
+    posts: dict[tuple[int, int], int] = {}
+    for records in data.values():
+        for record in records if isinstance(records, list) else []:
+            if not isinstance(record, dict):
+                continue
+            raw = str(record.get("raw") or record.get("key") or "")
+            usernames = {
+                item.lower()
+                for item in re.findall(r"@([A-Za-z0-9_]{5,32})", raw)
+            }
+            if username not in usernames:
+                continue
+            channel_id = _as_int(record.get("channel_id"))
+            message_id = _as_int(record.get("channel_message_id"))
+            if (
+                channel_id is None
+                or message_id is None
+                or message_id <= 0
+            ):
+                continue
+            key = (channel_id, message_id)
+            posts[key] = max(posts.get(key, 0), int(record.get("created_at", 0) or 0))
+
+    if not posts:
+        return False
+
+    # Each record in the keyword index is one field. Reassemble every field of
+    # each matched post so the newly created report has the same subject data
+    # as a report created during normal publication.
+    subjects_by_post: dict[tuple[int, int], list[dict]] = {
+        key: [] for key in posts
+    }
+    for records in data.values():
+        for record in records if isinstance(records, list) else []:
+            if not isinstance(record, dict):
+                continue
+            key = (
+                _as_int(record.get("channel_id")),
+                _as_int(record.get("channel_message_id")),
+            )
+            if key not in subjects_by_post:
+                continue
+            label = str(record.get("label") or "").strip()
+            value = str(record.get("raw") or record.get("key") or "").strip()
+            if label and value:
+                subjects_by_post[key].append({"label": label, "value": value})
+
+    for (channel_id, message_id), _created_at in sorted(
+        posts.items(), key=lambda item: item[1]
+    ):
+        _create_comment_report(
+            channel_id,
+            message_id,
+            username,
+            subject_entries=subjects_by_post[(channel_id, message_id)],
+        )
+    return True
+
+
 def _merge_report_username(old_username: str, new_username: str) -> tuple[bool, str]:
     """Move old username report history under the new username report ID."""
     old_username = _normalize_report_username(old_username)
@@ -3686,6 +3758,8 @@ async def _handle_username_report_lookup(update: Update, context: ContextTypes.D
     if not username or not msg.text.strip().startswith("@"):
         return False
     report_id = _find_report_id_by_username(username)
+    if not report_id and _create_report_from_indexed_username_posts(username):
+        report_id = _find_report_id_by_username(username)
     if not report_id:
         return False
     report = _get_comment_report(report_id)

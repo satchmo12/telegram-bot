@@ -25,6 +25,12 @@ from telegram.ext import (
 
 from forward.message_forward import build_message_payload
 from group.grouplist import load_users
+from group.verification_challenge import (
+    EMOJI_ORDER_LENGTH,
+    create_emoji_order_challenge,
+    emoji_order_keyboard,
+    emoji_order_question,
+)
 from utils import (
     bot_datetime_from_timestamp,
     bot_now,
@@ -57,8 +63,6 @@ ENTRY_VERIFICATION_METHODS = {
     "emoji_order": "😀 表情顺序验证",
 }
 ENTRY_VERIFICATION_CHALLENGE_TTL = 5 * 60
-EMOJI_ORDER_OPTIONS = ("😀", "😎", "🤖", "🍀", "🎯", "🚀")
-EMOJI_ORDER_LENGTH = 3
 _entry_verification_challenges: dict[tuple[str, int], dict] = {}
 
 
@@ -238,34 +242,9 @@ def _entry_verification_challenge_text(record: dict, question: str) -> str:
     )
 
 
-def _emoji_order_question(sequence: list[str], selected: list[str]) -> str:
-    progress = " ".join(selected) if selected else "尚未开始"
-    return (
-        f"请按以下顺序点击表情（共 {len(sequence)} 步）：\n"
-        f"{' → '.join(sequence)}\n\n"
-        f"当前进度：{progress}（{len(selected)}/{len(sequence)}）"
-    )
-
-
-def _emoji_order_keyboard(lottery_id: str, user_id: int, token: str, options: list[str]) -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup([
-        [
-            InlineKeyboardButton(
-                emoji,
-                callback_data=f"{CALLBACK_PREFIX}:entry_verify:{lottery_id}:{user_id}:{token}:{index}",
-            )
-            for index, emoji in enumerate(options[row_start:row_start + 3], start=row_start)
-        ]
-        for row_start in range(0, len(options), 3)
-    ])
-
-
 def _create_emoji_order_entry_verification_challenge(record: dict, user_id: int):
     """Create a three-step sequence challenge with six clickable emoji buttons."""
-    options = list(EMOJI_ORDER_OPTIONS)
-    sequence = random.sample(options, EMOJI_ORDER_LENGTH)
-    random.shuffle(options)
-    token = secrets.token_hex(4)
+    sequence, options, token = create_emoji_order_challenge()
     lottery_id = str(record["id"])
     _entry_verification_challenges[_entry_verification_challenge_key(lottery_id, user_id)] = {
         "method": "emoji_order",
@@ -275,7 +254,10 @@ def _create_emoji_order_entry_verification_challenge(record: dict, user_id: int)
         "token": token,
         "expires_at": int(time.time()) + ENTRY_VERIFICATION_CHALLENGE_TTL,
     }
-    return _emoji_order_question(sequence, []), _emoji_order_keyboard(lottery_id, user_id, token, options)
+    return emoji_order_question(sequence, []), emoji_order_keyboard(
+        options,
+        lambda index: f"{CALLBACK_PREFIX}:entry_verify:{lottery_id}:{user_id}:{token}:{index}",
+    )
 
 
 def _create_entry_verification_challenge(record: dict, user_id: int):
@@ -2197,8 +2179,11 @@ async def event_lottery_callback(update: Update, context: ContextTypes.DEFAULT_T
                 )
             selected.append(emoji)
             if len(selected) < len(sequence):
-                question = _emoji_order_question(sequence, selected)
-                keyboard = _emoji_order_keyboard(lottery_id, target_user_id, token, options)
+                question = emoji_order_question(sequence, selected)
+                keyboard = emoji_order_keyboard(
+                    options,
+                    lambda index: f"{CALLBACK_PREFIX}:entry_verify:{lottery_id}:{target_user_id}:{token}:{index}",
+                )
                 await query.answer(f"正确，已完成 {len(selected)}/{len(sequence)}")
                 return await query.edit_message_text(
                     _entry_verification_challenge_text(record, question),

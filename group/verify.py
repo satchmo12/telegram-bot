@@ -27,6 +27,12 @@ from telegram.ext import (
 )
 from telegram.helpers import mention_html
 from group.grouplist import load_users, save_users
+from group.verification_challenge import (
+    EMOJI_ORDER_LENGTH,
+    create_emoji_order_challenge,
+    emoji_order_keyboard,
+    emoji_order_question,
+)
 
 from command_router import register_command
 from utils import (
@@ -46,6 +52,19 @@ pending_verification = {}
 override_chat_map = {}
 # 数字验证题： (chat_id, user_id) -> {"answer": int, "options": set[int], "expires_at": datetime}
 math_verification_challenges = {}
+# 表情顺序验证题： (chat_id, user_id) -> {"answer": [...], "selected": [...], ...}
+emoji_verification_challenges = {}
+# Pending join requests have not joined the group yet, so they use their own
+# short-lived verification state rather than the mute/unmute member state.
+pending_join_request_verifications = {}
+join_request_math_challenges = {}
+join_request_emoji_challenges = {}
+
+JOIN_VERIFICATION_METHODS = {
+    "button": "✅ 单按钮验证",
+    "numeric": "🧮 数字验证",
+    "emoji_order": "😀 表情顺序验证",
+}
 
 VERIFICATION_TIMEOUT = timedelta(minutes=2)
 JOIN_EVENT_DEDUP_SECONDS = 15
@@ -101,6 +120,7 @@ def _clear_pending_verification(chat_id, user_id: int):
     user_id = int(user_id)
     pending_verification.get(chat_id, {}).pop(user_id, None)
     math_verification_challenges.pop(_verification_key(chat_id, user_id), None)
+    emoji_verification_challenges.pop(_verification_key(chat_id, user_id), None)
     if override_chat_map.get(user_id) == chat_id:
         override_chat_map.pop(user_id, None)
 
@@ -110,8 +130,22 @@ def _is_verification_active(chat_id, user_id: int) -> bool:
     return bool(expires_at and datetime.utcnow() <= expires_at)
 
 
-def _create_math_challenge(chat_id, user_id: int, expires_at: datetime):
-    """Create one addition/subtraction challenge whose operands and answer are 0..100."""
+def _clear_join_request_verification(chat_id, user_id: int):
+    key = _verification_key(chat_id, user_id)
+    pending_join_request_verifications.pop(key, None)
+    join_request_math_challenges.pop(key, None)
+    join_request_emoji_challenges.pop(key, None)
+
+
+def _is_join_request_verification_active(chat_id, user_id: int) -> bool:
+    expires_at = pending_join_request_verifications.get(
+        _verification_key(chat_id, user_id)
+    )
+    return bool(expires_at and datetime.utcnow() <= expires_at)
+
+
+def _numeric_question_and_options() -> tuple[str, int, list[int]]:
+    """Create the common four-choice arithmetic question used by both flows."""
     if random.choice((True, False)):
         left = random.randint(1, 99)
         right = random.randint(1, 100 - left)
@@ -126,8 +160,22 @@ def _create_math_challenge(chat_id, user_id: int, expires_at: datetime):
     options = {answer}
     while len(options) < 4:
         options.add(random.randint(0, 100))
-    options = list(options)
-    random.shuffle(options)
+    result = list(options)
+    random.shuffle(result)
+    return f"{left} {operator} {right} = ?", answer, result
+
+
+def _join_verification_method(group_config: dict) -> str:
+    """Return the configured mode, preserving the old ``verify_math`` switch."""
+    method = str((group_config or {}).get("verify_method") or "").strip()
+    if method in JOIN_VERIFICATION_METHODS:
+        return method
+    return "numeric" if bool((group_config or {}).get("verify_math", False)) else "button"
+
+
+def _create_math_challenge(chat_id, user_id: int, expires_at: datetime):
+    """Create one addition/subtraction challenge whose operands and answer are 0..100."""
+    question, answer, options = _numeric_question_and_options()
 
     chat_id = str(chat_id)
     user_id = int(user_id)
@@ -152,7 +200,72 @@ def _create_math_challenge(chat_id, user_id: int, expires_at: datetime):
             for index in range(0, len(options), 2)
         ]
     )
-    return f"{left} {operator} {right} = ?", keyboard
+    return question, keyboard
+
+
+def _create_emoji_order_challenge(chat_id, user_id: int, expires_at: datetime):
+    """Create the shared three-step emoji challenge for a new group member."""
+    sequence, options, challenge_token = create_emoji_order_challenge()
+    chat_id = str(chat_id)
+    user_id = int(user_id)
+    emoji_verification_challenges[_verification_key(chat_id, user_id)] = {
+        "answer": sequence,
+        "options": options,
+        "selected": [],
+        "expires_at": expires_at,
+        "token": challenge_token,
+    }
+    keyboard = emoji_order_keyboard(
+        options,
+        lambda index: f"verify_emoji|{chat_id}|{user_id}|{challenge_token}|{index}",
+    )
+    return emoji_order_question(sequence, []), keyboard
+
+
+def _create_join_request_math_challenge(chat_id, user_id: int, expires_at: datetime):
+    question, answer, options = _numeric_question_and_options()
+    chat_id = str(chat_id)
+    user_id = int(user_id)
+    challenge_token = secrets.token_hex(4)
+    join_request_math_challenges[_verification_key(chat_id, user_id)] = {
+        "answer": answer,
+        "options": set(options),
+        "expires_at": expires_at,
+        "token": challenge_token,
+    }
+    keyboard = InlineKeyboardMarkup([
+        [
+            InlineKeyboardButton(
+                str(option),
+                callback_data=(
+                    f"verify_request_math|{chat_id}|{user_id}|{challenge_token}|{option}"
+                ),
+            )
+            for option in options[index : index + 2]
+        ]
+        for index in range(0, len(options), 2)
+    ])
+    return question, keyboard
+
+
+def _create_join_request_emoji_challenge(chat_id, user_id: int, expires_at: datetime):
+    sequence, options, challenge_token = create_emoji_order_challenge()
+    chat_id = str(chat_id)
+    user_id = int(user_id)
+    join_request_emoji_challenges[_verification_key(chat_id, user_id)] = {
+        "answer": sequence,
+        "options": options,
+        "selected": [],
+        "expires_at": expires_at,
+        "token": challenge_token,
+    }
+    keyboard = emoji_order_keyboard(
+        options,
+        lambda index: (
+            f"verify_request_emoji|{chat_id}|{user_id}|{challenge_token}|{index}"
+        ),
+    )
+    return emoji_order_question(sequence, []), keyboard
 
 
 async def _restore_member_permissions(
@@ -364,11 +477,23 @@ async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
             return
 
         group_config = get_group_whitelist(context).get(str(chat_id), {})
-        if bool(group_config.get("verify_math", False)):
+        verification_method = _join_verification_method(group_config)
+        if verification_method == "numeric":
             expires_at = pending_verification[str(chat_id)][user_id]
             question, keyboard = _create_math_challenge(chat_id, user_id, expires_at)
             await update.message.reply_text(
                 f"🧮 请完成数字验证（100 以内加减法）\n\n题目：{question}\n请选择正确答案：",
+                reply_markup=keyboard,
+            )
+            return
+        if verification_method == "emoji_order":
+            expires_at = pending_verification[str(chat_id)][user_id]
+            question, keyboard = _create_emoji_order_challenge(
+                chat_id, user_id, expires_at
+            )
+            await update.message.reply_text(
+                "😀 请完成表情顺序验证\n\n"
+                f"{question}\n\n请依次点击下方表情按钮：",
                 reply_markup=keyboard,
             )
             return
@@ -430,6 +555,11 @@ async def verify_math_callback(update: Update, context: ContextTypes.DEFAULT_TYP
         _clear_pending_verification(chat_id, target_user_id)
         await query.answer("验证已过期或无效。", show_alert=True)
         return
+    group_config = get_group_whitelist(context).get(str(chat_id), {})
+    if _join_verification_method(group_config) != "numeric":
+        _clear_pending_verification(chat_id, target_user_id)
+        await query.answer("验证方式已变更，请重新打开验证链接。", show_alert=True)
+        return
 
     challenge = math_verification_challenges.get(
         _verification_key(chat_id, target_user_id)
@@ -461,6 +591,114 @@ async def verify_math_callback(update: Update, context: ContextTypes.DEFAULT_TYP
     except Exception as exc:
         logging.exception(
             "[入群验证] 数字验证解禁失败 chat=%s user=%s: %s",
+            chat_id,
+            target_user_id,
+            exc,
+        )
+        await query.answer("验证失败，请稍后再试。", show_alert=True)
+        return
+
+    await query.answer("验证成功！")
+    try:
+        await query.edit_message_text("✅ 验证成功！你现在可以在群里正常发言了。")
+    except Exception:
+        await context.bot.send_message(
+            chat_id=target_user_id,
+            text="✅ 验证成功！你现在可以在群里正常发言了。",
+        )
+
+
+async def verify_emoji_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Handle one click in the private emoji-order join verification."""
+    query = update.callback_query
+    if not query or not query.data or not query.from_user:
+        return
+
+    try:
+        _, chat_id, target_user_id, challenge_token, selected_index = query.data.split(
+            "|", 4
+        )
+        target_user_id = int(target_user_id)
+        selected_index = int(selected_index)
+    except (TypeError, ValueError):
+        await query.answer("验证题无效，请重新打开验证链接。", show_alert=True)
+        return
+
+    if query.from_user.id != target_user_id:
+        await query.answer("这不是你的验证题。", show_alert=True)
+        return
+    if override_chat_map.get(target_user_id) != str(chat_id) or not _is_verification_active(
+        chat_id, target_user_id
+    ):
+        _clear_pending_verification(chat_id, target_user_id)
+        await query.answer("验证已过期或无效。", show_alert=True)
+        return
+    group_config = get_group_whitelist(context).get(str(chat_id), {})
+    if _join_verification_method(group_config) != "emoji_order":
+        _clear_pending_verification(chat_id, target_user_id)
+        await query.answer("验证方式已变更，请重新打开验证链接。", show_alert=True)
+        return
+
+    challenge = emoji_verification_challenges.get(
+        _verification_key(chat_id, target_user_id)
+    )
+    if (
+        not isinstance(challenge, dict)
+        or challenge.get("expires_at") is None
+        or datetime.utcnow() > challenge["expires_at"]
+        or challenge.get("token") != challenge_token
+    ):
+        _clear_pending_verification(chat_id, target_user_id)
+        await query.answer("验证已过期，请重新打开验证链接。", show_alert=True)
+        return
+
+    options = challenge.get("options")
+    sequence = challenge.get("answer")
+    selected = challenge.get("selected")
+    if (
+        not isinstance(options, list)
+        or not isinstance(sequence, list)
+        or not isinstance(selected, list)
+        or not 0 <= selected_index < len(options)
+        or len(sequence) != EMOJI_ORDER_LENGTH
+        or len(selected) >= len(sequence)
+    ):
+        _clear_pending_verification(chat_id, target_user_id)
+        await query.answer("验证已过期，请重新打开验证链接。", show_alert=True)
+        return
+
+    emoji = options[selected_index]
+    if emoji != sequence[len(selected)]:
+        expires_at = pending_verification[str(chat_id)][target_user_id]
+        question, keyboard = _create_emoji_order_challenge(
+            chat_id, target_user_id, expires_at
+        )
+        await query.answer("表情顺序不正确，已生成新题目。", show_alert=True)
+        return await query.edit_message_text(
+            "😀 请完成表情顺序验证\n\n"
+            f"{question}\n\n请依次点击下方表情按钮：",
+            reply_markup=keyboard,
+        )
+
+    selected.append(emoji)
+    if len(selected) < len(sequence):
+        question = emoji_order_question(sequence, selected)
+        keyboard = emoji_order_keyboard(
+            options,
+            lambda index: f"verify_emoji|{chat_id}|{target_user_id}|{challenge_token}|{index}",
+        )
+        await query.answer(f"正确，已完成 {len(selected)}/{len(sequence)}")
+        return await query.edit_message_text(
+            "😀 请完成表情顺序验证\n\n"
+            f"{question}\n\n请依次点击下方表情按钮：",
+            reply_markup=keyboard,
+        )
+
+    try:
+        await _complete_verification(context, chat_id, target_user_id)
+    except Exception as exc:
+        logging.exception(
+            "[入群验证] 表情验证解禁失败 chat=%s user=%s: %s",
             chat_id,
             target_user_id,
             exc,
@@ -589,41 +827,217 @@ async def handle_join_request(update: Update, context: ContextTypes.DEFAULT_TYPE
 
 
 # ---------- 2️⃣ 用户点击按钮 ----------
+async def _approve_join_request(
+    context: ContextTypes.DEFAULT_TYPE, chat_id: int, user
+):
+    """Approve one verified join request and retain the normal member record."""
+    bot_member = await context.bot.get_chat_member(chat_id, context.bot.id)
+    if bot_member.status not in {ChatMemberStatus.ADMINISTRATOR, ChatMemberStatus.OWNER}:
+        raise PermissionError("机器人不是群管理员，无法批准申请。")
+    await context.bot.approve_chat_join_request(chat_id=chat_id, user_id=user.id)
+
+    users = load_users(chat_id)
+    uid = str(user.id)
+    existing = users.get(uid, {}) if isinstance(users.get(uid, {}), dict) else {}
+    users[uid] = {
+        "full_name": user.full_name,
+        "username": user.username,
+        "username_history": existing.get("username_history", []),
+        "join_time": int(time.time()),
+        "last_seen": int(time.time()),
+    }
+    save_users(chat_id, users)
+
+
 async def verify_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
-    await query.answer()
+    if not query or not query.data or not query.from_user:
+        return
 
     try:
         _, chat_id_str, user_id_str = query.data.split("|")
         chat_id = int(chat_id_str)
         user_id = int(user_id_str)
-      
+    except (TypeError, ValueError):
+        return await query.answer("验证请求无效。", show_alert=True)
+
+    if query.from_user.id != user_id:
+        return await query.answer("这不是你的入群验证。", show_alert=True)
+
+    try:
         group_cfg = get_group_whitelist(context).get(str(chat_id), {})
         if not isinstance(group_cfg, dict) or not bool(group_cfg.get("join_request_enabled", False)):
             return await query.edit_message_text("❌ 入群申请处理功能已关闭。")
-        bot_member = await context.bot.get_chat_member(chat_id, context.bot.id)
-        if bot_member.status not in {ChatMemberStatus.ADMINISTRATOR, ChatMemberStatus.OWNER}:
-            return await query.edit_message_text("❌ 机器人不是群管理员，无法批准申请。")
+        method = _join_verification_method(group_cfg)
+        if method == "button":
+            await _approve_join_request(context, chat_id, query.from_user)
+            await query.answer("验证成功！")
+            return await query.edit_message_text("✅ 验证成功，已批准入群。")
 
-        await context.bot.approve_chat_join_request(chat_id=chat_id, user_id=user_id)
+        expires_at = datetime.utcnow() + VERIFICATION_TIMEOUT
+        pending_join_request_verifications[_verification_key(chat_id, user_id)] = expires_at
+        if method == "numeric":
+            question, keyboard = _create_join_request_math_challenge(
+                chat_id, user_id, expires_at
+            )
+            await query.answer()
+            return await query.edit_message_text(
+                "🧮 请完成数字验证（100 以内加减法）\n\n"
+                f"题目：{question}\n请选择正确答案：",
+                reply_markup=keyboard,
+            )
+        if method == "emoji_order":
+            question, keyboard = _create_join_request_emoji_challenge(
+                chat_id, user_id, expires_at
+            )
+            await query.answer()
+            return await query.edit_message_text(
+                "😀 请完成表情顺序验证\n\n"
+                f"{question}\n\n请依次点击下方表情按钮：",
+                reply_markup=keyboard,
+            )
+        return await query.answer("验证方式无效。", show_alert=True)
+    except PermissionError as exc:
+        return await query.edit_message_text(f"❌ {exc}")
+    except Exception as exc:
+        logging.exception("入群申请验证处理失败 chat=%s user=%s: %s", chat_id, user_id, exc)
+        await query.answer("审核失败，请稍后重试。", show_alert=True)
 
-        users = load_users(chat_id)
-        uid = str(user_id)
-        existing = users.get(uid, {}) if isinstance(users.get(uid, {}), dict) else {}
-        users[uid] = {
-            "full_name": query.from_user.full_name,
-            "username": query.from_user.username,
-            "username_history": existing.get("username_history", []),
-            "join_time": int(time.time()),
-            "last_seen": int(time.time()),
-        }
-        save_users(chat_id, users)
 
-        await query.edit_message_text("✅ 已批准入群")
+async def _complete_join_request_verification(query, context, chat_id, user_id: int):
+    try:
+        await _approve_join_request(context, int(chat_id), query.from_user)
+    except PermissionError as exc:
+        await query.answer(str(exc), show_alert=True)
+        return False
+    except Exception as exc:
+        logging.exception(
+            "入群申请验证批准失败 chat=%s user=%s: %s", chat_id, user_id, exc
+        )
+        await query.answer("批准入群失败，请稍后重试。", show_alert=True)
+        return False
+    _clear_join_request_verification(chat_id, user_id)
+    await query.answer("验证成功！")
+    await query.edit_message_text("✅ 验证成功，已批准入群。")
+    return True
 
-    except Exception as e:
 
-        await query.edit_message_text("❌ 审核失败")
+async def verify_request_math_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    query = update.callback_query
+    if not query or not query.data or not query.from_user:
+        return
+    try:
+        _, chat_id, target_user_id, challenge_token, selected_answer = query.data.split(
+            "|", 4
+        )
+        target_user_id, selected_answer = int(target_user_id), int(selected_answer)
+    except (TypeError, ValueError):
+        return await query.answer("验证题无效，请重新开始验证。", show_alert=True)
+    if query.from_user.id != target_user_id:
+        return await query.answer("这不是你的验证题。", show_alert=True)
+    group_cfg = get_group_whitelist(context).get(str(chat_id), {})
+    if (
+        not isinstance(group_cfg, dict)
+        or not bool(group_cfg.get("join_request_enabled", False))
+        or _join_verification_method(group_cfg) != "numeric"
+    ):
+        _clear_join_request_verification(chat_id, target_user_id)
+        return await query.answer("验证方式已变更或功能已关闭。", show_alert=True)
+    if not _is_join_request_verification_active(chat_id, target_user_id):
+        _clear_join_request_verification(chat_id, target_user_id)
+        return await query.answer("验证已过期，请重新开始验证。", show_alert=True)
+    challenge = join_request_math_challenges.get(
+        _verification_key(chat_id, target_user_id)
+    )
+    if (
+        not isinstance(challenge, dict)
+        or challenge.get("token") != challenge_token
+        or challenge.get("expires_at") is None
+        or datetime.utcnow() > challenge["expires_at"]
+        or selected_answer not in challenge.get("options", set())
+    ):
+        _clear_join_request_verification(chat_id, target_user_id)
+        return await query.answer("验证已过期，请重新开始验证。", show_alert=True)
+    if selected_answer != challenge.get("answer"):
+        return await query.answer("答案不正确，请重新选择。", show_alert=True)
+    await _complete_join_request_verification(query, context, chat_id, target_user_id)
+
+
+async def verify_request_emoji_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    query = update.callback_query
+    if not query or not query.data or not query.from_user:
+        return
+    try:
+        _, chat_id, target_user_id, challenge_token, selected_index = query.data.split(
+            "|", 4
+        )
+        target_user_id, selected_index = int(target_user_id), int(selected_index)
+    except (TypeError, ValueError):
+        return await query.answer("验证题无效，请重新开始验证。", show_alert=True)
+    if query.from_user.id != target_user_id:
+        return await query.answer("这不是你的验证题。", show_alert=True)
+    group_cfg = get_group_whitelist(context).get(str(chat_id), {})
+    if (
+        not isinstance(group_cfg, dict)
+        or not bool(group_cfg.get("join_request_enabled", False))
+        or _join_verification_method(group_cfg) != "emoji_order"
+    ):
+        _clear_join_request_verification(chat_id, target_user_id)
+        return await query.answer("验证方式已变更或功能已关闭。", show_alert=True)
+    if not _is_join_request_verification_active(chat_id, target_user_id):
+        _clear_join_request_verification(chat_id, target_user_id)
+        return await query.answer("验证已过期，请重新开始验证。", show_alert=True)
+    challenge = join_request_emoji_challenges.get(
+        _verification_key(chat_id, target_user_id)
+    )
+    options = challenge.get("options") if isinstance(challenge, dict) else None
+    sequence = challenge.get("answer") if isinstance(challenge, dict) else None
+    selected = challenge.get("selected") if isinstance(challenge, dict) else None
+    if (
+        not isinstance(challenge, dict)
+        or challenge.get("token") != challenge_token
+        or challenge.get("expires_at") is None
+        or datetime.utcnow() > challenge["expires_at"]
+        or not isinstance(options, list)
+        or not isinstance(sequence, list)
+        or not isinstance(selected, list)
+        or not 0 <= selected_index < len(options)
+        or len(sequence) != EMOJI_ORDER_LENGTH
+        or len(selected) >= len(sequence)
+    ):
+        _clear_join_request_verification(chat_id, target_user_id)
+        return await query.answer("验证已过期，请重新开始验证。", show_alert=True)
+
+    emoji = options[selected_index]
+    if emoji != sequence[len(selected)]:
+        expires_at = pending_join_request_verifications[
+            _verification_key(chat_id, target_user_id)
+        ]
+        question, keyboard = _create_join_request_emoji_challenge(
+            chat_id, target_user_id, expires_at
+        )
+        await query.answer("表情顺序不正确，已生成新题目。", show_alert=True)
+        return await query.edit_message_text(
+            "😀 请完成表情顺序验证\n\n"
+            f"{question}\n\n请依次点击下方表情按钮：",
+            reply_markup=keyboard,
+        )
+
+    selected.append(emoji)
+    if len(selected) < len(sequence):
+        keyboard = emoji_order_keyboard(
+            options,
+            lambda index: (
+                f"verify_request_emoji|{chat_id}|{target_user_id}|{challenge_token}|{index}"
+            ),
+        )
+        await query.answer(f"正确，已完成 {len(selected)}/{len(sequence)}")
+        return await query.edit_message_text(
+            "😀 请完成表情顺序验证\n\n"
+            f"{emoji_order_question(sequence, selected)}\n\n请依次点击下方表情按钮：",
+            reply_markup=keyboard,
+        )
+    await _complete_join_request_verification(query, context, chat_id, target_user_id)
 
 
 # 注册
@@ -632,6 +1046,9 @@ def register_verification_handlers(app):
     app.add_handler(ChatJoinRequestHandler(handle_join_request))
     app.add_handler(CallbackQueryHandler(verify_callback, pattern=r"^verify_group\|"))
     app.add_handler(CallbackQueryHandler(verify_math_callback, pattern=r"^verify_math\|"))
+    app.add_handler(CallbackQueryHandler(verify_emoji_callback, pattern=r"^verify_emoji\|"))
+    app.add_handler(CallbackQueryHandler(verify_request_math_callback, pattern=r"^verify_request_math\|"))
+    app.add_handler(CallbackQueryHandler(verify_request_emoji_callback, pattern=r"^verify_request_emoji\|"))
 
     app.add_handler(
         MessageHandler(filters.StatusUpdate.NEW_CHAT_MEMBERS, handle_new_member_verify),

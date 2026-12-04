@@ -1,3 +1,4 @@
 {
-    "show_reply_keyboard": false
+    "show_reply_keyboard": false,
+    "reply_keyboard_button_enabled": true
 }

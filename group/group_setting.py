@@ -134,7 +134,6 @@ TOGGLE_FIELDS = [
     ("custom_qa_enabled", "自定义问答"),
     ("voice_reply_enabled", "语音回复"),
     ("verify", "身份验证"),
-    ("verify_math", "数字验证"),
     ("join_request_enabled", "处理入群申请"),
     ("welcome", "入群欢迎"),
     ("silent", "隐私模式"),
@@ -170,13 +169,18 @@ TALK_LOTTERY_TOGGLE_FIELDS = [
 LOTTERY_TOGGLE_KEYS = {item[0] for item in LOTTERY_TOGGLE_FIELDS}
 BOT_ADMIN_REQUIRED_FIELDS = {
     "verify",
-    "verify_math",
     "join_request_enabled",
     "media_private_view_enabled",
     "ad_filter",
     "spam_limit",
     "force_subscribe",
     "force_subscribe_new_only",
+}
+
+JOIN_VERIFICATION_METHODS = {
+    "button": "✅ 单按钮验证",
+    "numeric": "🧮 数字验证",
+    "emoji_order": "😀 表情顺序验证",
 }
 ONLINE_BABY_MIN_INTERVAL = 1
 ONLINE_BABY_MAX_INTERVAL = 1440
@@ -678,6 +682,14 @@ def _toggle_value(cfg: dict, key: str) -> bool:
     default = TOGGLE_DEFAULTS.get(key, False)
     value = cfg.get(key, default)
     return value if isinstance(value, bool) else default
+
+
+def _join_verification_method(cfg: dict) -> str:
+    """Read the join-verification mode and preserve old numeric settings."""
+    method = str((cfg or {}).get("verify_method") or "").strip()
+    if method in JOIN_VERIFICATION_METHODS:
+        return method
+    return "numeric" if bool((cfg or {}).get("verify_math", False)) else "button"
 
 
 def _visible_toggle_fields(bot_is_admin: bool) -> list[tuple[str, str]]:
@@ -2489,6 +2501,34 @@ def _category_toggle_button(chat_id: str, cfg: dict, key: str, label: str, categ
     )
 
 
+def _join_verification_method_text(cfg: dict) -> str:
+    method = _join_verification_method(cfg)
+    return "\n".join([
+        "🛡 入群验证方式",
+        "",
+        f"当前方式：{JOIN_VERIFICATION_METHODS[method]}",
+        "单按钮：用户点击即可完成验证。",
+        "数字验证：完成 100 以内加减法四选一。",
+        "表情顺序验证：按题目顺序依次点击 3 个表情。",
+    ])
+
+
+def _join_verification_method_keyboard(chat_id: str, cfg: dict, category: str) -> InlineKeyboardMarkup:
+    current = _join_verification_method(cfg)
+    rows = [
+        [InlineKeyboardButton(
+            f"{'✅' if method == current else '▫️'} {label}",
+            callback_data=f"{CALLBACK_PREFIX}:verify_method_set:{chat_id}:{method}:{category}",
+        )]
+        for method, label in JOIN_VERIFICATION_METHODS.items()
+    ]
+    rows.append([InlineKeyboardButton(
+        "⬅️ 返回管理与安全",
+        callback_data=f"{CALLBACK_PREFIX}:category:{chat_id}:{category}",
+    )])
+    return InlineKeyboardMarkup(rows)
+
+
 def _build_group_category_text(chat_id: str, cfg: dict, category: str, *, bot_is_admin: bool) -> str:
     title, description = GROUP_SETTING_CATEGORIES[category]
     lines = [title, f"群ID：<code>{chat_id}</code>", "", description]
@@ -2535,13 +2575,17 @@ def _build_group_category_keyboard(
         if bot_is_admin:
             fields = [
                 ("verify", "身份验证"),
-                ("verify_math", "数字验证"),
                 ("join_request_enabled", "处理入群申请"),
                 ("invite_approval_enabled", "邀请审核"),
                 ("media_private_view_enabled", "图片私聊查看"),
             ]
             buttons = [_category_toggle_button(chat_id, cfg, key, label, category) for key, label in fields]
             rows.extend(buttons[index:index + 2] for index in range(0, len(buttons), 2))
+            verification_method = _join_verification_method(cfg)
+            rows.append([InlineKeyboardButton(
+                f"🛡 验证方式：{JOIN_VERIFICATION_METHODS[verification_method]}",
+                callback_data=f"{CALLBACK_PREFIX}:verify_method:{chat_id}:{category}",
+            )])
             spam_limit = int(cfg.get("spam_limit_max_per_minute", 10))
             rows.append([
                 _category_toggle_button(chat_id, cfg, "spam_limit", "防刷屏限频", category),
@@ -4050,6 +4094,50 @@ async def group_setting_callback(update: Update, context: ContextTypes.DEFAULT_T
     if action == "category" and len(parts) >= 4:
         return await _open_group_category_panel(
             query, context, parts[2], parts[3], user_id
+        )
+
+    if action == "verify_method" and len(parts) >= 4:
+        chat_id_str, category = parts[2], parts[3]
+        chat_id = _parse_chat_id(chat_id_str)
+        if chat_id is None:
+            return await query.answer("群ID无效。", show_alert=True)
+        if not await _can_manage_group(context, user_id, chat_id):
+            return await query.answer("你不是该群管理员，无法修改。", show_alert=True)
+        if not await _is_bot_group_admin(context, chat_id):
+            return await query.answer("机器人不是该群管理员，无法配置此项。", show_alert=True)
+        cfg = data.get(chat_id_str, {})
+        if not isinstance(cfg, dict):
+            cfg = {}
+        await query.answer()
+        return await query.edit_message_text(
+            _join_verification_method_text(cfg),
+            reply_markup=_join_verification_method_keyboard(chat_id_str, cfg, category),
+        )
+
+    if action == "verify_method_set" and len(parts) >= 5:
+        chat_id_str, method, category = parts[2], parts[3], parts[4]
+        chat_id = _parse_chat_id(chat_id_str)
+        if chat_id is None:
+            return await query.answer("群ID无效。", show_alert=True)
+        if method not in JOIN_VERIFICATION_METHODS:
+            return await query.answer("验证方式无效。", show_alert=True)
+        if not await _can_manage_group(context, user_id, chat_id):
+            return await query.answer("你不是该群管理员，无法修改。", show_alert=True)
+        if not await _is_bot_group_admin(context, chat_id):
+            return await query.answer("机器人不是该群管理员，无法配置此项。", show_alert=True)
+        cfg = data.get(chat_id_str, {})
+        if not isinstance(cfg, dict):
+            cfg = {}
+        cfg["verify_method"] = method
+        # Keep old installations and integrations which still read this field
+        # consistent with the new three-way setting.
+        cfg["verify_math"] = method == "numeric"
+        data[chat_id_str] = cfg
+        save_json(GROUP_LIST_FILE, data)
+        await query.answer("已设置入群验证方式。")
+        return await query.edit_message_text(
+            _join_verification_method_text(cfg),
+            reply_markup=_join_verification_method_keyboard(chat_id_str, cfg, category),
         )
 
     if action == "open" and len(parts) >= 3:

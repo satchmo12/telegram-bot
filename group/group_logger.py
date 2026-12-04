@@ -88,6 +88,9 @@ async def log_group(update: Update, context: ContextTypes.DEFAULT_TYPE):
             "recommend_last_ts": 0,
             "verify": False,
             "verify_math": False,
+            # button / numeric / emoji_order. ``verify_math`` is retained for
+            # old group records and migrates lazily when settings are opened.
+            "verify_method": "button",
             "silent": False,
             "ad_filter": False,
             "ad_push_enabled": False,
