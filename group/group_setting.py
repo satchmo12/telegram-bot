@@ -113,12 +113,19 @@ from inline_button_settings import (
     build_reply_markup,
     button_api_kwargs,
     button_at,
+    button_detail_keyboard,
+    button_detail_text,
+    button_field_prompt,
+    button_manager_keyboard,
+    button_manager_text,
+    button_style_keyboard,
     layout_description,
     layout_detail_keyboard,
     layout_overview_keyboard,
     layout_swap_keyboard,
     move_button,
     normalize_buttons,
+    new_url_button,
     parse_button_lines,
     set_button_row_mode,
     swap_buttons,
@@ -1088,26 +1095,9 @@ MAX_AD_MEDIA = 10
 # keyboards below that ceiling while allowing substantially more than the
 # former three-button restriction.
 MAX_AD_BUTTONS = MAX_INLINE_BUTTONS
-AD_BUTTON_STYLE_LABELS = {
-    "": "默认",
-    "primary": "蓝色",
-    "success": "绿色",
-    "danger": "红色",
-}
-
-
 def _normalize_ad_buttons(raw_buttons) -> list[dict]:
     """Compatibility wrapper for shared URL-button normalization."""
     return normalize_buttons(raw_buttons, limit=MAX_AD_BUTTONS)
-
-def _ad_button_style_label(button: dict) -> str:
-    return AD_BUTTON_STYLE_LABELS.get(str(button.get("style") or "").lower(), "默认")
-
-
-def _ad_button_summary(button: dict) -> str:
-    emoji = " · 会员表情" if button.get("icon_custom_emoji_id") else ""
-    return f"{_ad_button_style_label(button)}{emoji}"
-
 
 def _ad_button_at(ad: dict, index) -> Optional[dict]:
     buttons = ad.get("buttons") if isinstance(ad.get("buttons"), list) else []
@@ -1119,23 +1109,12 @@ def _ad_button_markup_kwargs(button: dict) -> dict:
 
 def _ad_button_manager_text(title: str, ad: dict) -> str:
     buttons = ad.get("buttons") if isinstance(ad.get("buttons"), list) else []
-    lines = [
-        f"🔘 {title}",
-        f"当前：{len(buttons)} / {MAX_AD_BUTTONS} 个按钮",
-        "",
-        "点击已有按钮可单独修改文字、链接、颜色或会员表情。",
-        "使用“排版与排序”可把多个按钮放在同一行、调整顺序或交换位置。",
-    ]
-    if not buttons:
-        lines.append("\n当前未设置按钮。")
-    else:
-        lines.append("")
-        for index, button in enumerate(buttons, start=1):
-            lines.append(
-                f"{index}. {html.escape(str(button.get('text') or '未命名'))}"
-                f" · {_ad_button_summary(button)}"
-            )
-    return "\n".join(lines)
+    return button_manager_text(
+        title,
+        buttons,
+        limit=MAX_AD_BUTTONS,
+        description="使用“排版与排序”可把多个按钮放在同一行、调整顺序或交换位置。",
+    )
 
 
 def _ad_button_layout_text(title: str, ad: dict) -> str:
@@ -1185,70 +1164,45 @@ def _ad_button_layout_swap_markup(ad: dict, index: int, *, swap_callback, back_c
 
 
 def _ad_button_detail_text(title: str, index: int, button: dict) -> str:
-    emoji_id = str(button.get("icon_custom_emoji_id") or "").strip()
-    return "\n".join([
-        f"🔘 {title} · 按钮 #{index}",
-        f"文字：{html.escape(str(button.get('text') or '未设置'))}",
-        f"链接：{html.escape(str(button.get('url') or '未设置'))}",
-        f"颜色：{_ad_button_style_label(button)}",
-        f"会员表情：{'已设置' if emoji_id else '未设置'}",
-        "",
-        "会员表情会显示在按钮文字前；发送时需要机器人具备 Telegram Premium 或符合 Telegram 的按钮图标权限。",
-    ])
+    return button_detail_text(
+        title,
+        index,
+        button,
+        emoji_hint="会员表情会显示在按钮文字前；发送时需要机器人具备 Telegram Premium 或符合 Telegram 的按钮图标权限。",
+    )
 
 
 def _ad_button_manager_keyboard(ad: dict, *, button_callback, add_callback: str, clear_callback: str, bulk_callback: str, layout_callback: str, back_callback: str) -> InlineKeyboardMarkup:
     buttons = ad.get("buttons") if isinstance(ad.get("buttons"), list) else []
-    rows = []
-    for index, button in enumerate(buttons, start=1):
-        label = str(button.get("text") or "未命名")[:32]
-        rows.append([
-            InlineKeyboardButton(f"⚙️ #{index} {label}", callback_data=button_callback("open", index)),
-            InlineKeyboardButton("🗑", callback_data=button_callback("delete", index)),
-        ])
-    if len(buttons) < MAX_AD_BUTTONS:
-        rows.append([InlineKeyboardButton("➕ 添加按钮", callback_data=add_callback)])
-    if buttons:
-        rows.extend([
-            [InlineKeyboardButton("📐 排版与排序", callback_data=layout_callback)],
-            [
-                InlineKeyboardButton("📋 批量覆盖", callback_data=bulk_callback),
-                InlineKeyboardButton("🧹 清空全部", callback_data=clear_callback),
-            ],
-        ])
-    rows.append([InlineKeyboardButton("⬅️ 返回广告", callback_data=back_callback)])
-    return InlineKeyboardMarkup(rows)
+    return button_manager_keyboard(
+        buttons,
+        button_callback=button_callback,
+        add_callback=add_callback,
+        layout_callback=layout_callback,
+        clear_callback=clear_callback,
+        bulk_callback=bulk_callback,
+        back_callback=back_callback,
+        back_label="⬅️ 返回广告",
+        limit=MAX_AD_BUTTONS,
+    )
 
 
 def _ad_button_detail_keyboard(button: dict, *, field_callback, style_menu_callback: str, layout_callback: str, delete_callback: str, back_callback: str) -> InlineKeyboardMarkup:
-    icon_state = "✅" if button.get("icon_custom_emoji_id") else "➕"
-    return InlineKeyboardMarkup([
-        [
-            InlineKeyboardButton("✏️ 修改文字", callback_data=field_callback("text")),
-            InlineKeyboardButton("🔗 修改链接", callback_data=field_callback("url")),
-        ],
-        [
-            InlineKeyboardButton(f"🎨 颜色：{_ad_button_style_label(button)}", callback_data=style_menu_callback),
-            InlineKeyboardButton(f"{icon_state} 会员表情", callback_data=field_callback("emoji")),
-        ],
-        [InlineKeyboardButton("📐 排版与排序", callback_data=layout_callback)],
-        [InlineKeyboardButton("🗑 删除此按钮", callback_data=delete_callback)],
-        [InlineKeyboardButton("⬅️ 返回按钮列表", callback_data=back_callback)],
-    ])
+    return button_detail_keyboard(
+        button,
+        field_callback=field_callback,
+        style_menu_callback=style_menu_callback,
+        layout_callback=layout_callback,
+        delete_callback=delete_callback,
+        back_callback=back_callback,
+    )
 
 
 def _ad_button_style_keyboard(*, style_callback, back_callback: str) -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup([
-        [
-            InlineKeyboardButton("⚪ 默认", callback_data=style_callback("default")),
-            InlineKeyboardButton("🔵 蓝色", callback_data=style_callback("primary")),
-        ],
-        [
-            InlineKeyboardButton("🟢 绿色", callback_data=style_callback("success")),
-            InlineKeyboardButton("🔴 红色", callback_data=style_callback("danger")),
-        ],
-        [InlineKeyboardButton("⬅️ 返回按钮", callback_data=back_callback)],
-    ])
+    return button_style_keyboard(
+        style_callback=style_callback,
+        back_callback=back_callback,
+    )
 
 
 def _custom_emoji_id_from_message(message) -> str:
@@ -3574,7 +3528,7 @@ async def group_setting_callback(update: Update, context: ContextTypes.DEFAULT_T
             buttons = ad.setdefault("buttons", [])
             if len(buttons) >= MAX_AD_BUTTONS:
                 return await query.answer(f"最多只能设置 {MAX_AD_BUTTONS} 个按钮。", show_alert=True)
-            buttons.append({"text": "新按钮", "url": "https://t.me/"})
+            buttons.append(new_url_button())
             _save_global_ad_push_config(cfg)
             index = len(buttons)
             await query.answer("已添加按钮，请继续修改文字和链接。")
@@ -3730,14 +3684,10 @@ async def group_setting_callback(update: Update, context: ContextTypes.DEFAULT_T
                     "kind": "global_ad", "field": f"button_{field}",
                     "ad_id": ad_id, "button_index": button_index,
                 }
-                prompts = {
-                    "text": "请输入新的按钮文字（最多 64 个字符）。",
-                    "url": "请输入新的按钮链接，必须以 http://、https:// 或 tg:// 开头。",
-                    "emoji": "请发送一个会员表情，系统会读取其中第一个表情作为按钮图标；发送“清空”可移除。",
-                }
+                prompt = button_field_prompt(field)
                 await query.answer()
                 return await query.edit_message_text(
-                    prompts[field],
+                    prompt,
                     reply_markup=InlineKeyboardMarkup([[
                         InlineKeyboardButton("⬅️ 返回按钮", callback_data=f"{CALLBACK_PREFIX}:global_ad_button_open:{ad_id}:{button_index}")
                     ]]),
@@ -4762,7 +4712,7 @@ async def group_setting_callback(update: Update, context: ContextTypes.DEFAULT_T
             buttons = ad.setdefault("buttons", [])
             if len(buttons) >= MAX_AD_BUTTONS:
                 return await query.answer(f"最多只能设置 {MAX_AD_BUTTONS} 个按钮。", show_alert=True)
-            buttons.append({"text": "新按钮", "url": "https://t.me/"})
+            buttons.append(new_url_button())
             data[chat_id_str] = cfg
             save_json(GROUP_LIST_FILE, data)
             index = len(buttons)
@@ -4926,14 +4876,10 @@ async def group_setting_callback(update: Update, context: ContextTypes.DEFAULT_T
                     "kind": "group_ad", "field": f"button_{field}",
                     "chat_id": chat_id_str, "ad_id": ad_id, "button_index": button_index,
                 }
-                prompts = {
-                    "text": "请输入新的按钮文字（最多 64 个字符）。",
-                    "url": "请输入新的按钮链接，必须以 http://、https:// 或 tg:// 开头。",
-                    "emoji": "请发送一个会员表情，系统会读取其中第一个表情作为按钮图标；发送“清空”可移除。",
-                }
+                prompt = button_field_prompt(field)
                 await query.answer()
                 return await query.edit_message_text(
-                    prompts[field],
+                    prompt,
                     reply_markup=InlineKeyboardMarkup([[
                         InlineKeyboardButton("⬅️ 返回按钮", callback_data=f"{CALLBACK_PREFIX}:ad_multi_button_open:{chat_id_str}:{ad_id}:{button_index}")
                     ]]),

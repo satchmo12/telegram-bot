@@ -61,6 +61,12 @@ from inline_button_settings import (
     apply_per_row_layout,
     build_reply_markup,
     button_at,
+    button_detail_keyboard,
+    button_detail_text,
+    button_field_prompt,
+    button_manager_keyboard,
+    button_manager_text,
+    button_style_keyboard,
     custom_emoji_id_from_message,
     layout_description,
     layout_detail_keyboard,
@@ -68,6 +74,7 @@ from inline_button_settings import (
     layout_swap_keyboard,
     move_button,
     normalize_buttons,
+    new_url_button,
     set_button_row_mode,
     swap_buttons,
     is_valid_url,
@@ -9382,116 +9389,50 @@ def _button_parent_callback(button_key: str) -> str:
     return "publish:buttons"
 
 
-BUTTON_STYLE_LABELS = {
-    "": "默认",
-    "primary": "蓝色",
-    "success": "绿色",
-    "danger": "红色",
-}
-
-
-def _button_style_label(button: dict) -> str:
-    return BUTTON_STYLE_LABELS.get(str(button.get("style") or "").lower(), "默认")
-
-
 def _checkin_button_manager_text(config: dict) -> str:
     buttons = _publish_buttons(config, "checkin_buttons")
-    lines = [
-        "🔘 打卡底部按钮设置",
-        f"当前：{len(buttons)} / {MAX_PUBLISH_BUTTONS} 个按钮",
-        "",
-        "展示在线榜单时，按钮会显示在最后一条消息底部。",
-        "点击已有按钮可修改文字、链接、颜色或会员表情。",
-    ]
-    if buttons:
-        lines.extend(["", "当前按钮："])
-        for index, button in enumerate(buttons, start=1):
-            emoji = " · 会员表情" if button.get("icon_custom_emoji_id") else ""
-            lines.append(
-                f"{index}. {html.escape(str(button.get('text') or '未命名'))}"
-                f" · {_button_style_label(button)}{emoji}"
-            )
-    else:
-        lines.append("\n当前未设置按钮。")
-    return "\n".join(lines)
+    return button_manager_text(
+        "打卡底部按钮设置",
+        buttons,
+        limit=MAX_PUBLISH_BUTTONS,
+        description="展示在线榜单时，按钮会显示在最后一条消息底部。",
+    )
 
 
 def _checkin_button_manager_keyboard(config: dict) -> InlineKeyboardMarkup:
     buttons = _publish_buttons(config, "checkin_buttons")
-    rows = []
-    for index, button in enumerate(buttons, start=1):
-        rows.append([
-            InlineKeyboardButton(
-                f"⚙️ #{index} {str(button.get('text') or '未命名')[:32]}",
-                callback_data=f"publish:checkin_button_open:{index}",
-            ),
-            InlineKeyboardButton("🗑", callback_data=f"publish:checkin_button_delete:{index}"),
-        ])
-    if len(buttons) < MAX_PUBLISH_BUTTONS:
-        rows.append([InlineKeyboardButton("➕ 添加按钮", callback_data="publish:checkin_button_add")])
-    if buttons:
-        rows.extend([
-            [InlineKeyboardButton(
-                "📐 排版与排序",
-                callback_data="publish:button_layout:checkin_buttons",
-            )],
-            [InlineKeyboardButton("🧹 清空全部", callback_data="publish:checkin_button_clear")],
-        ])
-    rows.append([InlineKeyboardButton("⬅️ 返回打卡设置", callback_data="publish:checkin_settings")])
-    return InlineKeyboardMarkup(rows)
+    return button_manager_keyboard(
+        buttons,
+        button_callback=lambda action, index: f"publish:checkin_button_{action}:{index}",
+        add_callback="publish:checkin_button_add",
+        layout_callback="publish:button_layout:checkin_buttons",
+        clear_callback="publish:checkin_button_clear",
+        back_callback="publish:checkin_settings",
+        back_label="⬅️ 返回打卡设置",
+        limit=MAX_PUBLISH_BUTTONS,
+    )
 
 
 def _checkin_button_detail_text(index: int, button: dict) -> str:
-    emoji_id = str(button.get("icon_custom_emoji_id") or "").strip()
-    return "\n".join([
-        f"🔘 打卡底部按钮 · #{index}",
-        f"文字：{html.escape(str(button.get('text') or '未设置'))}",
-        f"链接：{html.escape(str(button.get('url') or '未设置'))}",
-        f"颜色：{_button_style_label(button)}",
-        f"会员表情：{'已设置' if emoji_id else '未设置'}",
-        "",
-        "发送会员表情即可将它显示在按钮文字前。",
-    ])
+    return button_detail_text("打卡底部按钮", index, button)
 
 
 def _checkin_button_detail_keyboard(index: int, button: dict) -> InlineKeyboardMarkup:
-    emoji_state = "✅" if button.get("icon_custom_emoji_id") else "➕"
-    return InlineKeyboardMarkup([
-        [
-            InlineKeyboardButton("✏️ 修改文字", callback_data=f"publish:checkin_button_field:{index}:text"),
-            InlineKeyboardButton("🔗 修改链接", callback_data=f"publish:checkin_button_field:{index}:url"),
-        ],
-        [
-            InlineKeyboardButton(
-                f"🎨 颜色：{_button_style_label(button)}",
-                callback_data=f"publish:checkin_button_style_menu:{index}",
-            ),
-            InlineKeyboardButton(
-                f"{emoji_state} 会员表情",
-                callback_data=f"publish:checkin_button_field:{index}:emoji",
-            ),
-        ],
-        [InlineKeyboardButton(
-            "📐 排版与排序",
-            callback_data="publish:button_layout:checkin_buttons",
-        )],
-        [InlineKeyboardButton("🗑 删除此按钮", callback_data=f"publish:checkin_button_delete:{index}")],
-        [InlineKeyboardButton("⬅️ 返回按钮列表", callback_data="publish:checkin_buttons")],
-    ])
+    return button_detail_keyboard(
+        button,
+        field_callback=lambda field: f"publish:checkin_button_field:{index}:{field}",
+        style_menu_callback=f"publish:checkin_button_style_menu:{index}",
+        layout_callback="publish:button_layout:checkin_buttons",
+        delete_callback=f"publish:checkin_button_delete:{index}",
+        back_callback="publish:checkin_buttons",
+    )
 
 
 def _checkin_button_style_keyboard(index: int) -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup([
-        [
-            InlineKeyboardButton("⚪ 默认", callback_data=f"publish:checkin_button_style:{index}:default"),
-            InlineKeyboardButton("🔵 蓝色", callback_data=f"publish:checkin_button_style:{index}:primary"),
-        ],
-        [
-            InlineKeyboardButton("🟢 绿色", callback_data=f"publish:checkin_button_style:{index}:success"),
-            InlineKeyboardButton("🔴 红色", callback_data=f"publish:checkin_button_style:{index}:danger"),
-        ],
-        [InlineKeyboardButton("⬅️ 返回按钮", callback_data=f"publish:checkin_button_open:{index}")],
-    ])
+    return button_style_keyboard(
+        style_callback=lambda style: f"publish:checkin_button_style:{index}:{style}",
+        back_callback=f"publish:checkin_button_open:{index}",
+    )
 
 
 def _publish_buttons(
@@ -12381,7 +12322,7 @@ async def _handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
         buttons = _publish_buttons(config, "checkin_buttons")
         if len(buttons) >= MAX_PUBLISH_BUTTONS:
             return await query.answer(f"最多只能设置 {MAX_PUBLISH_BUTTONS} 个按钮。", show_alert=True)
-        buttons.append({"text": "新按钮", "url": "https://t.me/"})
+        buttons.append(new_url_button())
         config["checkin_buttons"] = buttons
         save_publish_config(config)
         index = len(buttons)
@@ -12435,13 +12376,9 @@ async def _handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 "index": button_index,
                 "field": field,
             }
-            prompts = {
-                "text": "请输入新的按钮文字（最多 64 个字符）。",
-                "url": "请输入新的按钮链接，支持 http://、https://、tg:// 或 t.me/。",
-                "emoji": "请发送一个会员表情；发送“清空”可移除按钮会员表情。",
-            }
+            prompt = button_field_prompt(field)
             return await query.edit_message_text(
-                prompts[field],
+                prompt,
                 reply_markup=InlineKeyboardMarkup([[
                     InlineKeyboardButton(
                         "⬅️ 返回按钮",

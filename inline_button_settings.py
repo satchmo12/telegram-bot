@@ -4,6 +4,7 @@ A button collection stays as a flat list so existing configurations keep working
 ``new_row`` controls the visual layout: omitted (the legacy format) means that
 that button starts a new row; ``False`` places it beside the previous button.
 """
+import html
 from typing import Callable, Iterable, List, Optional, Sequence, Tuple
 
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup
@@ -12,6 +13,12 @@ MAX_INLINE_BUTTONS = 20
 MAX_BUTTONS_PER_ROW = 8
 VALID_BUTTON_STYLES = frozenset({"primary", "success", "danger"})
 VALID_URL_PREFIXES = ("http://", "https://", "tg://")
+BUTTON_STYLE_LABELS = {
+    "": "默认",
+    "primary": "蓝色",
+    "success": "绿色",
+    "danger": "红色",
+}
 
 
 def is_valid_url(url: str) -> bool:
@@ -83,6 +90,165 @@ def button_api_kwargs(button: dict) -> dict:
     if emoji_id.isdigit():
         api_kwargs["icon_custom_emoji_id"] = emoji_id
     return api_kwargs
+
+
+def button_style_label(button: dict) -> str:
+    """Return the user-facing style name for a stored URL button."""
+    return BUTTON_STYLE_LABELS.get(str(button.get("style") or "").lower(), "默认")
+
+
+def button_summary(button: dict) -> str:
+    """Describe optional visual button properties for a management list."""
+    emoji = " · 会员表情" if button.get("icon_custom_emoji_id") else ""
+    return f"{button_style_label(button)}{emoji}"
+
+
+def new_url_button() -> dict:
+    """Return the initial editable item used by all URL-button managers."""
+    return {"text": "新按钮", "url": "https://t.me/"}
+
+
+def button_field_prompt(field: str) -> Optional[str]:
+    """Return a shared prompt for an editable URL-button field."""
+    return {
+        "text": "请输入新的按钮文字（最多 64 个字符）。",
+        "url": "请输入新的按钮链接，支持 http://、https://、tg:// 或 t.me/。",
+        "emoji": "请发送一个会员表情；发送“清空”可移除按钮会员表情。",
+    }.get(str(field or ""))
+
+
+def button_manager_text(
+    title: str,
+    buttons,
+    *,
+    limit: int = MAX_INLINE_BUTTONS,
+    description: str = "",
+) -> str:
+    """Build the reusable button-list screen used by feature settings."""
+    button_list = buttons if isinstance(buttons, list) else []
+    lines = [
+        f"🔘 {title}",
+        f"当前：{len(button_list)} / {limit} 个按钮",
+        "",
+    ]
+    if description:
+        lines.append(description)
+    lines.append("点击已有按钮可修改文字、链接、颜色或会员表情。")
+    if not button_list:
+        lines.append("\n当前未设置按钮。")
+    else:
+        lines.append("\n当前按钮：")
+        for index, button in enumerate(button_list, start=1):
+            lines.append(
+                f"{index}. {html.escape(str(button.get('text') or '未命名'))}"
+                f" · {button_summary(button)}"
+            )
+    return "\n".join(lines)
+
+
+def button_manager_keyboard(
+    buttons,
+    *,
+    button_callback: Callable[[str, int], str],
+    add_callback: str,
+    layout_callback: str,
+    back_callback: str,
+    limit: int = MAX_INLINE_BUTTONS,
+    clear_callback: Optional[str] = None,
+    bulk_callback: Optional[str] = None,
+    back_label: str = "⬅️ 返回",
+) -> InlineKeyboardMarkup:
+    """Build the shared add/open/delete button-management keyboard."""
+    button_list = buttons if isinstance(buttons, list) else []
+    rows = []
+    for index, button in enumerate(button_list, start=1):
+        label = str(button.get("text") or "未命名")[:32]
+        rows.append([
+            InlineKeyboardButton(
+                f"⚙️ #{index} {label}", callback_data=button_callback("open", index)
+            ),
+            InlineKeyboardButton("🗑", callback_data=button_callback("delete", index)),
+        ])
+    if len(button_list) < limit:
+        rows.append([InlineKeyboardButton("➕ 添加按钮", callback_data=add_callback)])
+    if button_list:
+        rows.append([InlineKeyboardButton("📐 排版与排序", callback_data=layout_callback)])
+        optional_actions = []
+        if bulk_callback:
+            optional_actions.append(InlineKeyboardButton("📋 批量覆盖", callback_data=bulk_callback))
+        if clear_callback:
+            optional_actions.append(InlineKeyboardButton("🧹 清空全部", callback_data=clear_callback))
+        if optional_actions:
+            rows.append(optional_actions)
+    rows.append([InlineKeyboardButton(back_label, callback_data=back_callback)])
+    return InlineKeyboardMarkup(rows)
+
+
+def button_detail_text(
+    title: str,
+    index: int,
+    button: dict,
+    *,
+    emoji_hint: str = "发送会员表情即可将它显示在按钮文字前。",
+) -> str:
+    """Build the common per-button edit summary."""
+    emoji_id = str(button.get("icon_custom_emoji_id") or "").strip()
+    return "\n".join([
+        f"🔘 {title} · 按钮 #{index}",
+        f"文字：{html.escape(str(button.get('text') or '未设置'))}",
+        f"链接：{html.escape(str(button.get('url') or '未设置'))}",
+        f"颜色：{button_style_label(button)}",
+        f"会员表情：{'已设置' if emoji_id else '未设置'}",
+        "",
+        emoji_hint,
+    ])
+
+
+def button_detail_keyboard(
+    button: dict,
+    *,
+    field_callback: Callable[[str], str],
+    style_menu_callback: str,
+    layout_callback: str,
+    delete_callback: str,
+    back_callback: str,
+) -> InlineKeyboardMarkup:
+    """Build the shared text/link/style/member-emoji edit controls."""
+    icon_state = "✅" if button.get("icon_custom_emoji_id") else "➕"
+    return InlineKeyboardMarkup([
+        [
+            InlineKeyboardButton("✏️ 修改文字", callback_data=field_callback("text")),
+            InlineKeyboardButton("🔗 修改链接", callback_data=field_callback("url")),
+        ],
+        [
+            InlineKeyboardButton(
+                f"🎨 颜色：{button_style_label(button)}", callback_data=style_menu_callback
+            ),
+            InlineKeyboardButton(
+                f"{icon_state} 会员表情", callback_data=field_callback("emoji")
+            ),
+        ],
+        [InlineKeyboardButton("📐 排版与排序", callback_data=layout_callback)],
+        [InlineKeyboardButton("🗑 删除此按钮", callback_data=delete_callback)],
+        [InlineKeyboardButton("⬅️ 返回按钮列表", callback_data=back_callback)],
+    ])
+
+
+def button_style_keyboard(
+    *, style_callback: Callable[[str], str], back_callback: str
+) -> InlineKeyboardMarkup:
+    """Build the reusable URL-button color picker."""
+    return InlineKeyboardMarkup([
+        [
+            InlineKeyboardButton("⚪ 默认", callback_data=style_callback("default")),
+            InlineKeyboardButton("🔵 蓝色", callback_data=style_callback("primary")),
+        ],
+        [
+            InlineKeyboardButton("🟢 绿色", callback_data=style_callback("success")),
+            InlineKeyboardButton("🔴 红色", callback_data=style_callback("danger")),
+        ],
+        [InlineKeyboardButton("⬅️ 返回按钮", callback_data=back_callback)],
+    ])
 
 
 def custom_emoji_id_from_message(message) -> str:
