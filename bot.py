@@ -956,7 +956,7 @@ def _build_help_text(context: ContextTypes.DEFAULT_TYPE, user_id: Optional[int] 
     can_manage_channel_config = bool(
         user_id and any(
             has_admin_permission(context, int(user_id), permission)
-            for permission in ("channel_config", "telethon_manage", "bot_channel_config")
+            for permission in ("channel_config", "telethon_manage", "bot_channel_config", "global_ad_config")
         )
     )
     can_manage_group_config = can_manage_group_config or bool(
@@ -994,6 +994,7 @@ def _build_help_text(context: ContextTypes.DEFAULT_TYPE, user_id: Optional[int] 
                 "/channel_config 打开频道配置",
                 "频道配置 查看频道设置",
                 "机器人频道配置 设置机器人频道转发",
+                "全频道广告推送 查看或设置频道广告推送",
                 "登录小号 / 查看登录 管理协议号",
                 "订阅会员 / 订阅列表 / 添加订阅 管理订阅",
             ]
@@ -1160,6 +1161,8 @@ def _build_start_panel_rows(
             channel_row.append(InlineKeyboardButton("📣克隆频道", callback_data="chcfg:back"))
         if  show_custom_button("bot_channel_config"):
             channel_row.append(InlineKeyboardButton("📣机器人频道配置", callback_data="chcfg:bot"))
+        if can_use("global_ad_config"):
+            channel_row.append(InlineKeyboardButton("📣全频道广告推送", callback_data="chad:menu"))
         if  show_custom_button("telethon_manage"):
             channel_row.append(InlineKeyboardButton("📱管理协议号(可群发)", callback_data="tlogin:list"))
        

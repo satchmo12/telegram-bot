@@ -24,6 +24,7 @@ from menu import register_menu_handlers
 from feature_flags import is_feature_enabled
 from channel.telethon_login import register_telethon_login_handlers
 from channel.telethon_ad_push import register_protocol_ad_handlers
+from channel.channel_ad_push import register_channel_ad_push_handlers
 
 
 def register_group_handlers(app):
@@ -34,6 +35,7 @@ def register_group_handlers(app):
     # 成员状态更新用于维护 groups.json，不能依赖群功能开关；否则关闭后再
     # 被踢出群时，机器人不会收到处理该更新的 handler，面板会保留过期群组。
     register_group_logger_handlers(app)
+    register_channel_ad_push_handlers(app)
 
     # 上榜投稿是主机器人私聊能力，不依赖群功能总开关。
     register_ranking_submission_handlers(app)

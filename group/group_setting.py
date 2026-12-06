@@ -1089,7 +1089,7 @@ async def _open_lottery_settings_panel(
     )
     
     
-MAX_GROUP_ADS = 20
+# 广告任务不设数量上限；单条广告的媒体、按钮等仍按 Telegram 限制控制。
 MAX_AD_MEDIA = 10
 # Telegram supports up to 100 inline buttons per message. Keep advertising
 # keyboards below that ceiling while allowing substantially more than the
@@ -1421,7 +1421,7 @@ def _get_group_ads(cfg: dict) -> list[dict]:
 
     normalized = []
     used = set()
-    for index, raw_ad in enumerate(ads[:MAX_GROUP_ADS], start=1):
+    for index, raw_ad in enumerate(ads, start=1):
         if not isinstance(raw_ad, dict):
             continue
         try:
@@ -1456,7 +1456,7 @@ def _build_ad_push_settings_text(chat_id: str, cfg: dict) -> str:
     ads = _get_group_ads(cfg)
     lines = [
         "📢 本群广告推送",
-        f"广告数量：{len(ads)} / {MAX_GROUP_ADS}",
+        f"广告数量：{len(ads)}（不限）",
         "",
         "每条广告可独立开关、设置间隔/定时模式，并可立即发送。",
     ]
@@ -1486,8 +1486,7 @@ def _build_ad_push_settings_keyboard(chat_id: str, cfg: dict) -> InlineKeyboardM
                 callback_data=f"{CALLBACK_PREFIX}:ad_multi_open:{chat_id}:{ad_id}",
             ),
         ])
-    if len(ads) < MAX_GROUP_ADS:
-        rows.append([InlineKeyboardButton("➕ 新增广告", callback_data=f"{CALLBACK_PREFIX}:ad_multi_add:{chat_id}")])
+    rows.append([InlineKeyboardButton("➕ 新增广告", callback_data=f"{CALLBACK_PREFIX}:ad_multi_add:{chat_id}")])
     rows.append([InlineKeyboardButton("⬅️ 返回群设置", callback_data=f"{CALLBACK_PREFIX}:open:{chat_id}")])
     return InlineKeyboardMarkup(rows)
 
@@ -1544,12 +1543,10 @@ def _build_group_ad_detail_keyboard(chat_id: str, ad: dict) -> InlineKeyboardMar
             ),
             InlineKeyboardButton("🚀 立即发送", callback_data=f"{CALLBACK_PREFIX}:ad_multi_send_now:{chat_id}:{ad_id}"),
         ],
+        [InlineKeyboardButton("👁 预览广告", callback_data=f"{CALLBACK_PREFIX}:ad_multi_preview:{chat_id}:{ad_id}")],
         [InlineKeyboardButton("🗑 删除此广告", callback_data=f"{CALLBACK_PREFIX}:ad_multi_delete:{chat_id}:{ad_id}")],
         [InlineKeyboardButton("⬅️ 返回广告列表", callback_data=f"{CALLBACK_PREFIX}:ad_push_menu:{chat_id}")],
     ])
-
-
-MAX_GLOBAL_ADS = 20
 
 
 def _default_global_ad(ad_id: int) -> dict:
@@ -1627,7 +1624,7 @@ def _get_global_ad_push_config() -> dict:
 
     normalized_ads = []
     used_ids = set()
-    for index, raw_ad in enumerate(ads[:MAX_GLOBAL_ADS], start=1):
+    for index, raw_ad in enumerate(ads, start=1):
         if not isinstance(raw_ad, dict):
             changed = True
             continue
@@ -1658,7 +1655,7 @@ def _save_global_ad_push_config(cfg: dict):
     ads = cfg.get("ads") if isinstance(cfg.get("ads"), list) else []
     normalized = {"ads": [], "next_id": 1}
     used_ids = set()
-    for index, raw_ad in enumerate(ads[:MAX_GLOBAL_ADS], start=1):
+    for index, raw_ad in enumerate(ads, start=1):
         if not isinstance(raw_ad, dict):
             continue
         try:
@@ -1719,7 +1716,7 @@ def _build_global_ad_push_settings_text(cfg: dict, groups: dict) -> str:
     active_groups = _active_global_ad_groups(groups)
     lines = [
         "📢 全群广告推送",
-        f"广告数量：{len(ads)} / {MAX_GLOBAL_ADS}",
+        f"广告数量：{len(ads)}（不限）",
         f"可发送群：{len(active_groups)} 个",
         "",
         "选择下方广告进行编辑；每条广告可独立开关、设置模式和排除群。",
@@ -1748,8 +1745,7 @@ def _build_global_ad_push_settings_keyboard(cfg: dict) -> InlineKeyboardMarkup:
                 callback_data=f"{CALLBACK_PREFIX}:global_ad_open:{ad_id}",
             ),
         ])
-    if len(cfg.get("ads", [])) < MAX_GLOBAL_ADS:
-        rows.append([InlineKeyboardButton("➕ 新增广告", callback_data=f"{CALLBACK_PREFIX}:global_ad_add")])
+    rows.append([InlineKeyboardButton("➕ 新增广告", callback_data=f"{CALLBACK_PREFIX}:global_ad_add")])
     rows.append([InlineKeyboardButton("⬅️ 返回", callback_data="start:back")])
     return InlineKeyboardMarkup(rows)
 
@@ -1817,7 +1813,10 @@ def _build_global_ad_detail_keyboard(ad: dict) -> InlineKeyboardMarkup:
                 callback_data=f"{CALLBACK_PREFIX}:global_ad_pin:{ad_id}",
             ),
         ],
-        [InlineKeyboardButton("🚀 立即发送", callback_data=f"{CALLBACK_PREFIX}:global_ad_send_now:{ad_id}")],
+        [
+            InlineKeyboardButton("👁 预览广告", callback_data=f"{CALLBACK_PREFIX}:global_ad_preview:{ad_id}"),
+            InlineKeyboardButton("🚀 立即发送", callback_data=f"{CALLBACK_PREFIX}:global_ad_send_now:{ad_id}"),
+        ],
         [InlineKeyboardButton("🗑 删除此广告", callback_data=f"{CALLBACK_PREFIX}:global_ad_delete:{ad_id}")],
         [InlineKeyboardButton("⬅️ 返回广告列表", callback_data=f"{CALLBACK_PREFIX}:global_ad_menu")],
     ])
@@ -1888,6 +1887,29 @@ async def _send_global_ad_now(
             failed += 1
             print(f"⚠️ 全群广告立即发送失败 ad={ad.get('id')} chat={chat_id}: {exc}")
     return sent, failed, ""
+
+
+async def _preview_ad_for_user(
+    context: ContextTypes.DEFAULT_TYPE, user_id: int, ad: dict, message_key: str
+) -> str:
+    """Send an ad only to its editor, without pinning or broadcasting it."""
+    payload = ad.get(message_key)
+    if not isinstance(payload, dict):
+        text = str(ad.get("text", "")).strip()
+        payload = {"type": "text", "text": text} if text else None
+    if not payload:
+        return "请先设置广告文案或推送消息。"
+    try:
+        await send_message_payload(
+            context.bot,
+            chat_id=user_id,
+            record=ad,
+            payload=payload,
+            reply_markup=_global_ad_reply_markup(ad),
+        )
+    except Exception as exc:
+        return f"预览发送失败：{exc}"
+    return ""
 
 
 async def _open_global_ad_push_settings_panel(query, context: ContextTypes.DEFAULT_TYPE):
@@ -3382,8 +3404,6 @@ async def group_setting_callback(update: Update, context: ContextTypes.DEFAULT_T
             )
 
         if action == "global_ad_add":
-            if len(cfg.get("ads", [])) >= MAX_GLOBAL_ADS:
-                return await query.answer(f"最多只能设置 {MAX_GLOBAL_ADS} 条广告。", show_alert=True)
             ad_id = int(cfg.get("next_id", 1) or 1)
             cfg.setdefault("ads", []).append(_default_global_ad(ad_id))
             cfg["next_id"] = ad_id + 1
@@ -3498,6 +3518,14 @@ async def group_setting_callback(update: Update, context: ContextTypes.DEFAULT_T
                 return await query.message.reply_text(f"❌ {reason}")
             return await query.message.reply_text(
                 f"🚀 广告 #{ad_id} 已立即发送：成功 {sent} 个群，失败 {failed} 个群。"
+            )
+        if action == "global_ad_preview":
+            await query.answer("正在发送预览…")
+            reason = await _preview_ad_for_user(
+                context, user_id, ad, GLOBAL_AD_PUSH_MESSAGE_KEY
+            )
+            return await query.message.reply_text(
+                f"❌ {reason}" if reason else "👁 已将广告预览发送给你。"
             )
         if action == "global_ad_cover":
             context.user_data["group_setting_stage"] = {
@@ -4592,8 +4620,6 @@ async def group_setting_callback(update: Update, context: ContextTypes.DEFAULT_T
         ads = _get_group_ads(cfg)
 
         if action == "ad_multi_add":
-            if len(ads) >= MAX_GROUP_ADS:
-                return await query.answer(f"最多只能设置 {MAX_GROUP_ADS} 条广告。", show_alert=True)
             ad_id = int(cfg.get("ad_push_next_id", 1) or 1)
             ads.append(_default_group_ad(ad_id))
             cfg["ad_push_ads"] = ads
@@ -4682,6 +4708,14 @@ async def group_setting_callback(update: Update, context: ContextTypes.DEFAULT_T
             except Exception as exc:
                 return await query.answer(f"发送失败：{exc}", show_alert=True)
             return await query.answer("🚀 已立即发送。", show_alert=True)
+        if action == "ad_multi_preview":
+            await query.answer("正在发送预览…")
+            reason = await _preview_ad_for_user(
+                context, user_id, ad, AD_PUSH_MESSAGE_KEY
+            )
+            return await query.message.reply_text(
+                f"❌ {reason}" if reason else "👁 已将广告预览发送给你。"
+            )
         if action == "ad_multi_ad_cover":
             context.user_data["group_setting_stage"] = {
                 "kind": "group_ad",
@@ -5999,8 +6033,11 @@ async def handle_group_setting_text(update: Update, context: ContextTypes.DEFAUL
                 ad[AD_PUSH_MESSAGE_KEY] = None
                 ad["text"] = ""
             else:
-                ad[AD_PUSH_MESSAGE_KEY] = build_message_payload(update.message)
-                ad["text"] = ""
+                try:
+                    ad[AD_PUSH_MESSAGE_KEY] = build_message_payload(update.message)
+                    ad["text"] = ""
+                except Exception as exc:
+                    return await update.message.reply_text(f"❌ 广告文案保存失败：{exc}")
         elif field == "interval":
             if not text_value.isdigit():
                 return await update.message.reply_text("❗ 请输入数字分钟。")
@@ -6157,8 +6194,11 @@ async def handle_group_setting_text(update: Update, context: ContextTypes.DEFAUL
                 ad[GLOBAL_AD_PUSH_MESSAGE_KEY] = None
                 ad["text"] = ""
             else:
-                ad[GLOBAL_AD_PUSH_MESSAGE_KEY] = build_message_payload(update.message)
-                ad["text"] = ""
+                try:
+                    ad[GLOBAL_AD_PUSH_MESSAGE_KEY] = build_message_payload(update.message)
+                    ad["text"] = ""
+                except Exception as exc:
+                    return await update.message.reply_text(f"❌ 广告文案保存失败：{exc}")
         elif field == "interval":
             if not text_value.isdigit():
                 return await update.message.reply_text("❗ 请输入数字分钟。")
@@ -6960,7 +7000,8 @@ def register_group_setting_handlers(app):
             filters.ChatType.PRIVATE & (~filters.COMMAND),
             handle_group_setting_text,
         ),
-        # Run immediately after the global keyword-search guard, before the
-        # generic private-forward handler can consume a configuration value.
-        group=-19,
+        # Must run before the relay-channel private-message archiver (-20).
+        # Otherwise an enabled relay would consume advertisement text before
+        # this configuration flow can save it.
+        group=-26,
     )

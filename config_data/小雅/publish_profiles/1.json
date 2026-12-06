@@ -78,7 +78,7 @@
         "telethon_manage": true,
         "bot_channel_config": false,
         "group_config": true,
-        "global_ad_config": false,
+        "global_ad_config": true,
         "keyword_post_search": true
     },
     "discussion_mapping_session": "main",

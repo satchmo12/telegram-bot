@@ -406,6 +406,7 @@ async def _channel_config_entry_core(
         return
 
     _record_bot_user(update.effective_user)
+    context.user_data["channel_config_admin_user_id"] = update.effective_user.id
 
     sessions = _list_accessible_sessions(context, update.effective_user)
     if sessions:
@@ -891,6 +892,11 @@ def _build_main_menu_keyboard(context: ContextTypes.DEFAULT_TYPE) -> InlineKeybo
     ]
     if _show_session(context):
         rows.append([InlineKeyboardButton("🔁 切换小号", callback_data=f"{CALLBACK_PREFIX}:choose_session")])
+    # This is deliberately a separate callback prefix: the all-channel ad
+    # panel manages channels joined by the bot, rather than forwarding rules.
+    user_id = context.user_data.get("channel_config_admin_user_id")
+    if user_id and has_admin_permission(context, int(user_id), "global_ad_config"):
+        rows.append([InlineKeyboardButton("📣 全频道广告推送", callback_data="chad:menu")])
     return InlineKeyboardMarkup(rows)
 
 
@@ -1240,6 +1246,7 @@ async def _handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await query.answer()
 
     user_id = update.effective_user.id if update.effective_user else 0
+    context.user_data["channel_config_admin_user_id"] = user_id
     if not _require_access(update) and not any(
         has_admin_permission(context, user_id, permission)
         for permission in ("channel_config", "bot_channel_config")

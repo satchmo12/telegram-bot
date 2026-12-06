@@ -5,6 +5,7 @@ from telegram.ext import CommandHandler, ContextTypes
 from farm.farm_manager import auto_farm_tasks
 
 from chat.my_bot import ad_push_to
+from channel.channel_ad_push import scheduled_channel_ad_push
 from group.online_baby_scheduler import schedule_online_babies, schedule_teachers
 from slave.guard_system import charge_guard_fees
 from game.red_packet import send_system_packet
@@ -35,6 +36,7 @@ async def hour_master_job(context: ContextTypes.DEFAULT_TYPE):
 
 async def ten_minute_master_job(context: ContextTypes.DEFAULT_TYPE):
     await _run_timed_job("定时广告", ad_push_to(context))
+    await _run_timed_job("全频道广告", scheduled_channel_ad_push(context))
     await _run_timed_job("在线宝宝", schedule_online_babies(context))
     await _run_timed_job("老师列表", schedule_teachers(context))
     
