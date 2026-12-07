@@ -3351,6 +3351,83 @@ def _load_comment_reports() -> dict:
     return data
 
 
+_OPTIONAL_REPORT_COMMENT_LOCATION_KEYS = (
+    "forward_channel_id",
+    "forward_message_id",
+    "main_discussion_chat_id",
+    "main_discussion_message_id",
+    "backup_discussion_chat_id",
+    "backup_discussion_message_id",
+    "source_channel_id",
+    "source_message_id",
+)
+
+
+def _compact_comment_report_storage(data: dict) -> None:
+    """Remove values that can be recovered without losing report history.
+
+    A report's root fields describe its current post.  ``posts`` is the
+    historical-post collection, but older writes also inserted the same current
+    post there.  Keeping both copies made the report file grow quickly while
+    adding no information.  The read helper already combines the root post with
+    historical posts, so persist only historical entries here.
+
+    JSON has no practical distinction between missing optional locations and
+    locations explicitly set to ``null`` in this store.  Omitting those values,
+    along with empty collections, keeps the file compact while all existing
+    ``.get()`` readers remain backward compatible.
+    """
+    reports = data.get("reports") if isinstance(data, dict) else None
+    if not isinstance(reports, dict):
+        return
+
+    for report in reports.values():
+        if not isinstance(report, dict):
+            continue
+
+        current_key = _report_post_key(
+            report.get("channel_id"), report.get("message_id")
+        )
+        posts = report.get("posts")
+        if isinstance(posts, list):
+            historical_posts = []
+            for post in posts:
+                if (
+                    isinstance(post, dict)
+                    and current_key[0] is not None
+                    and _report_post_key(post.get("channel_id"), post.get("message_id"))
+                    == current_key
+                ):
+                    # The root record is authoritative for the current post.
+                    continue
+                if isinstance(post, dict) and post.get("subjects") == []:
+                    post.pop("subjects", None)
+                historical_posts.append(post)
+            if historical_posts:
+                report["posts"] = historical_posts
+            else:
+                report.pop("posts", None)
+
+        if report.get("subjects") == []:
+            report.pop("subjects", None)
+        if report.get("comments") == []:
+            report.pop("comments", None)
+        if report.get("updated_at") == report.get("created_at"):
+            # Every reader already falls back to created_at when updated_at is
+            # absent, so the identical duplicate timestamp is unnecessary.
+            report.pop("updated_at", None)
+
+        comments = report.get("comments")
+        if not isinstance(comments, list):
+            continue
+        for comment in comments:
+            if not isinstance(comment, dict):
+                continue
+            for key in _OPTIONAL_REPORT_COMMENT_LOCATION_KEYS:
+                if comment.get(key) is None:
+                    comment.pop(key, None)
+
+
 def _save_comment_reports(data: dict) -> None:
     """Persist reports without discarding historical comments.
 
@@ -3376,6 +3453,7 @@ def _save_comment_reports(data: dict) -> None:
         remove_count = min(len(reports) - MAX_COMMENT_REPORTS, len(empty_report_ids))
         for report_id in empty_report_ids[:remove_count]:
             reports.pop(report_id, None)
+    _compact_comment_report_storage(data)
     save_json(COMMENT_REPORTS_FILE, data)
 
 
@@ -3459,10 +3537,27 @@ def _report_post_refs(report: dict) -> list[dict]:
 def _store_report_post_refs(report: dict, refs: list[dict]) -> bool:
     """Save normalized source references and report whether storage changed."""
     normalized = _report_post_refs({"posts": refs})
-    previous = report.get("posts") if isinstance(report, dict) else None
+    current_key = _report_post_key(
+        report.get("channel_id"), report.get("message_id")
+    )
+    # The root record stores the current post.  ``posts`` only needs the
+    # remaining historical posts; _report_post_refs() combines both on read.
+    if current_key[0] is not None:
+        normalized = [
+            ref
+            for ref in normalized
+            if _report_post_key(ref.get("channel_id"), ref.get("message_id"))
+            != current_key
+        ]
+    previous = report.get("posts", []) if isinstance(report, dict) else []
+    if not isinstance(previous, list):
+        previous = []
     if previous == normalized:
         return False
-    report["posts"] = normalized
+    if normalized:
+        report["posts"] = normalized
+    else:
+        report.pop("posts", None)
     return True
 
 
@@ -3487,6 +3582,14 @@ def _add_report_post_ref(
         ):
             continue
         changed = False
+        if (
+            _report_post_key(report.get("channel_id"), report.get("message_id"))
+            == (channel_id, message_id)
+            and normalized_subjects
+            and report.get("subjects") != normalized_subjects
+        ):
+            report["subjects"] = normalized_subjects
+            changed = True
         if normalized_subjects and ref.get("subjects") != normalized_subjects:
             ref["subjects"] = normalized_subjects
             changed = True
@@ -3535,13 +3638,6 @@ def _create_comment_report(
     # comments from all publications of that username rather than only the
     # latest post.
     report = dict(existing) if isinstance(existing, dict) else {}
-    _add_report_post_ref(
-        report,
-        channel_id,
-        message_id,
-        subjects=subject_entries,
-        created_at=int(time.time()),
-    )
     report.update({
         "channel_id": int(channel_id),
         "message_id": message_id,
@@ -3550,6 +3646,13 @@ def _create_comment_report(
         "subjects": _report_subject_entries(subject_entries),
         "comments": comments,
     })
+    _add_report_post_ref(
+        report,
+        channel_id,
+        message_id,
+        subjects=subject_entries,
+        created_at=int(time.time()),
+    )
     # Retain the current fields for compatibility while ``posts`` preserves
     # the complete publication history.
     report.pop("previous_channel_id", None)
