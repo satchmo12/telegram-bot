@@ -3913,22 +3913,33 @@ def _merge_report_username(old_username: str, new_username: str) -> tuple[bool, 
 
 
 async def _handle_username_report_lookup(update: Update, context: ContextTypes.DEFAULT_TYPE) -> bool:
-    """Open the latest report when a user sends an exact @username in private."""
+    """Open the latest report when a user sends an exact Telegram username.
+
+    Operators commonly paste the username without its ``@`` prefix.  Treat
+    both forms as a report lookup, while requiring the entire private message
+    to be one valid username so ordinary sentences still pass through.
+    """
     msg = update.message
     chat = update.effective_chat
     if not msg or not msg.text or not chat or chat.type != "private":
         return False
-    username = _normalize_report_username(msg.text)
-    if not username or not msg.text.strip().startswith("@"):
+    raw_username = msg.text.strip()
+    username = _normalize_report_username(raw_username)
+    visible_username = (
+        raw_username[1:] if raw_username.startswith("@") else raw_username
+    )
+    if not username or visible_username.lower() != username:
         return False
     report_id = _find_report_id_by_username(username)
     if not report_id and _create_report_from_indexed_username_posts(username):
         report_id = _find_report_id_by_username(username)
     if not report_id:
-        return False
+        await msg.reply_text(f"❗ 未找到 @{username} 的报告。")
+        return True
     report = _get_comment_report(report_id)
     if not report:
-        return False
+        await msg.reply_text(f"❗ @{username} 的报告暂时无法读取，请稍后重试。")
+        return True
     text, markup = _report_list_view(report_id, report, 1)
     await msg.reply_text(text, reply_markup=markup, disable_web_page_preview=True)
     return True
@@ -5621,10 +5632,33 @@ async def _start_historical_post_migration(
 
 
 def _report_subjects(report: dict) -> list[dict]:
-    """Return only the fields saved for the report's current post."""
+    """Return report fields in the configured keyword-label order.
+
+    Report fields are usually recorded in extraction order.  Older reports and
+    reports reconstructed from the keyword index, however, are assembled by
+    iterating JSON index buckets, whose order is unrelated to the order set in
+    “关键词设置”.  Sort only for display so historical data stays intact while
+    every report consistently follows the active channel's configuration.
+    """
     if not isinstance(report, dict):
         return []
-    return _report_subject_entries(report.get("subjects", []))
+    subjects = _report_subject_entries(report.get("subjects", []))
+    if len(subjects) < 2:
+        return subjects
+
+    config = load_publish_config_for_channel(report.get("channel_id"))
+    if not isinstance(config, dict):
+        config = load_publish_config()
+    order = {
+        label: position
+        for position, label in enumerate(_keyword_labels(config))
+    }
+    # Keep multiple values under the same label and unknown/legacy labels in
+    # their stored order.  Python's stable sort preserves this tie-breaker.
+    return sorted(
+        subjects,
+        key=lambda item: order.get(str(item.get("label") or "").strip(), len(order)),
+    )
 
 
 def _report_subject_text(report: dict) -> str:
@@ -15077,8 +15111,10 @@ def register_publish_setting_handlers(app):
         ),
         group=-16,
     )
-    # Keyword search must run before bot.py's group=0 private-forward handlers.
-    # If it does not consume the message, processing falls through normally.
+    # Keyword/report lookup must run before bot.py's group=0 private-forward
+    # handlers.  Do not share group=-20 with relay_forwarded_content: PTB runs
+    # at most one matching handler per group, and the broad relay filter would
+    # otherwise prevent every username report lookup from being reached.
     app.add_handler(
         MessageHandler(
             filters.ChatType.PRIVATE
@@ -15086,7 +15122,7 @@ def register_publish_setting_handlers(app):
             & ~filters.UpdateType.BUSINESS_MESSAGE,
             _keyword_search_interceptor,
         ),
-        group=-20,
+        group=-21,
     )
     app.add_handler(
         MessageHandler(

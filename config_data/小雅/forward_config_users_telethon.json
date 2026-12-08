@@ -95,6 +95,41 @@
                     "speed": "",
                     "submit_to_bot": true,
                     "session_name": "main"
+                },
+                {
+                    "name": "新闻频道",
+                    "sources": [
+                        -1002155057858
+                    ],
+                    "targets": [
+                        -1005627548767
+                    ],
+                    "source_title": "【李老师不是你老师】官方电报",
+                    "target_title": "1",
+                    "enabled": true,
+                    "mode": "listen",
+                    "filter": "all",
+                    "exclude_channels": [],
+                    "show_contact": true,
+                    "replace_channel_user": "",
+                    "replace_group_name": "",
+                    "replace_submit_user": "",
+                    "clear_links": true,
+                    "skip_links": false,
+                    "listen_outgoing": true,
+                    "start_id": "",
+                    "end_id": "",
+                    "history_daily_limit": 0,
+                    "history_auto_listen": true,
+                    "include_words": [],
+                    "replace_words": [],
+                    "block_words": [],
+                    "cut_words": "",
+                    "suffix": "",
+                    "media_replace": "",
+                    "speed": "5000",
+                    "submit_to_bot": false,
+                    "session_name": "main"
                 }
             ]
         }

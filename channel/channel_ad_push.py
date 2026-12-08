@@ -1,6 +1,7 @@
 """All-channel advertisement delivery and channel membership tracking."""
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import html
 import time
@@ -91,6 +92,9 @@ def _default_ad(ad_id: int) -> dict:
         "media": [],
         "buttons": [],
         "exclude_channel_ids": [],
+        # An empty list retains the original all-channel behaviour. A
+        # non-empty list makes this an advertisement for only those channels.
+        "target_channel_ids": [],
         "pin": False,
     }
 
@@ -117,6 +121,9 @@ def _normalize_ad(raw: dict, ad_id: int) -> dict:
     ad["buttons"] = normalize_buttons(ad.get("buttons"), limit=MAX_AD_BUTTONS)
     ad["exclude_channel_ids"] = list(dict.fromkeys(
         str(item) for item in (ad.get("exclude_channel_ids") or []) if str(item).strip()
+    ))
+    ad["target_channel_ids"] = list(dict.fromkeys(
+        str(item) for item in (ad.get("target_channel_ids") or []) if str(item).strip()
     ))
     ad["pin"] = bool(ad.get("pin"))
     return ad
@@ -193,6 +200,125 @@ def _channel_name(chat_id: str, info: dict) -> str:
     return str(info.get("title") or info.get("username") or chat_id)
 
 
+def _can_post_in_channel(member) -> bool:
+    """Whether the bot currently has the permission required to send ads."""
+    status = str(getattr(member, "status", "") or "").lower()
+    if status in {"creator", "owner"}:
+        return True
+    return status == "administrator" and bool(
+        getattr(member, "can_post_messages", False)
+    )
+
+
+async def _manageable_channels(
+    context: ContextTypes.DEFAULT_TYPE, channels: dict
+) -> list[tuple[str, dict]]:
+    """Return recorded channels where this bot can currently post messages."""
+    bot_id = getattr(context.bot, "id", None)
+    if not bot_id:
+        return []
+
+    async def _check(chat_id: str, info: dict):
+        try:
+            member = await context.bot.get_chat_member(int(chat_id), bot_id)
+        except Exception as exc:
+            # A stale membership record or a channel that no longer grants the
+            # bot access must never appear as configurable.
+            print(f"⚠️ 无法检查频道广告权限 channel={chat_id}: {exc}")
+            return None
+        return (chat_id, info) if _can_post_in_channel(member) else None
+
+    checks = [_check(chat_id, info) for chat_id, info in _active_channels(channels)]
+    checked = await asyncio.gather(*checks) if checks else []
+    return sorted(
+        (item for item in checked if item is not None),
+        key=lambda item: _channel_name(*item).lower(),
+    )
+
+
+def _delivery_channels(ad: dict, channels: dict) -> list[tuple[str, dict]]:
+    """Resolve the channels an ad is configured to target."""
+    target_ids = set(ad.get("target_channel_ids") or [])
+    if target_ids:
+        return [item for item in _active_channels(channels) if item[0] in target_ids]
+    excluded = set(ad.get("exclude_channel_ids") or [])
+    return [item for item in _active_channels(channels) if item[0] not in excluded]
+
+
+def _channel_ads(cfg: dict, channel_id: str) -> list[dict]:
+    """Return explicitly configured ads for one channel."""
+    return [
+        ad for ad in cfg.get("ads", [])
+        if str(channel_id) in set(ad.get("target_channel_ids") or [])
+    ]
+
+
+def _channel_ad_menu_text(channel_id: str, info: dict, cfg: dict) -> str:
+    ads = _channel_ads(cfg, channel_id)
+    lines = [f"📣 {_channel_name(channel_id, info)}", "", f"本频道广告：{len(ads)} 条"]
+    for ad in ads:
+        lines.append(
+            f"#{ad['id']} {ad.get('name') or '未命名'} · "
+            f"{'✅ 已启用' if ad.get('enabled') else '🚫 已关闭'}"
+        )
+    if not ads:
+        lines.append("\n尚未设置广告，点击下方按钮新增。")
+    return "\n".join(lines)
+
+
+def _channel_ad_menu_markup(channel_id: str, cfg: dict) -> InlineKeyboardMarkup:
+    rows = []
+    for ad in _channel_ads(cfg, channel_id):
+        rows.append([
+            InlineKeyboardButton(
+                f"{'✅' if ad.get('enabled') else '🚫'} 编辑 #{ad['id']}",
+                callback_data=f"{CALLBACK_PREFIX}:channel_open:{channel_id}:{ad['id']}",
+            )
+        ])
+    rows.append([
+        InlineKeyboardButton("➕ 新增本频道广告", callback_data=f"{CALLBACK_PREFIX}:channel_add:{channel_id}")
+    ])
+    rows.append([
+        InlineKeyboardButton("⬅️ 返回频道列表", callback_data=f"{CALLBACK_PREFIX}:channel_menu:1")
+    ])
+    return InlineKeyboardMarkup(rows)
+
+
+def _channel_selector_text(total: int, page: int, total_pages: int) -> str:
+    return "\n".join([
+        "📣 频道广告设置",
+        "仅展示机器人当前拥有发帖权限的频道。",
+        f"可设置频道：{total} 个 · 第 {page}/{total_pages} 页",
+    ])
+
+
+def _channel_selector_markup(items: list[tuple[str, dict]], page: int = 1) -> InlineKeyboardMarkup:
+    total = len(items)
+    total_pages = max(1, (total + CHANNEL_LIST_PAGE_SIZE - 1) // CHANNEL_LIST_PAGE_SIZE)
+    page = max(1, min(page, total_pages))
+    start = (page - 1) * CHANNEL_LIST_PAGE_SIZE
+    rows = [
+        [
+            InlineKeyboardButton(
+                f"📣 {_channel_name(channel_id, info)[:58]}",
+                callback_data=f"{CALLBACK_PREFIX}:channel:{channel_id}",
+            )
+        ]
+        for channel_id, info in items[start:start + CHANNEL_LIST_PAGE_SIZE]
+    ]
+    if not rows:
+        rows.append([InlineKeyboardButton("暂无可设置频道", callback_data=f"{CALLBACK_PREFIX}:menu")])
+    nav = []
+    if page > 1:
+        nav.append(InlineKeyboardButton("⬅️ 上一页", callback_data=f"{CALLBACK_PREFIX}:channel_menu:{page - 1}"))
+    if page < total_pages:
+        nav.append(InlineKeyboardButton("➡️ 下一页", callback_data=f"{CALLBACK_PREFIX}:channel_menu:{page + 1}"))
+    if nav:
+        rows.append(nav)
+    rows.append([InlineKeyboardButton("⬅️ 返回", callback_data="start:back")])
+    return InlineKeyboardMarkup(rows)
+
+
 def _channel_list_text(channels: dict, page: int = 1) -> str:
     items = sorted(_active_channels(channels), key=lambda item: _channel_name(*item).lower())
     total = len(items)
@@ -236,6 +362,12 @@ def _payload(ad: dict) -> Optional[dict]:
 
 def _detail_text(ad: dict, channels: dict) -> str:
     total = len(_active_channels(channels))
+    target_ids = list(ad.get("target_channel_ids") or [])
+    delivery_total = len(_delivery_channels(ad, channels))
+    if target_ids:
+        target_label = f"指定频道 {delivery_total} / {len(target_ids)} 个"
+    else:
+        target_label = f"全部频道（已排除 {len(ad.get('exclude_channel_ids', []))} 个）"
     return "\n".join([
         f"📣 全频道广告 #{ad['id']}",
         f"名称：{ad.get('name') or '未命名'}",
@@ -245,7 +377,8 @@ def _detail_text(ad: dict, channels: dict) -> str:
         f"间隔：每 {ad.get('interval_min')} 分钟",
         f"定时：{ad.get('times') or '未设置'}",
         f"消息：{'已设置' if _payload(ad) else '未设置'}",
-        f"可发送频道：{max(0, total - len(ad.get('exclude_channel_ids', [])))} / {total}",
+        f"投放范围：{target_label}",
+        f"可发送频道：{delivery_total} / {total}",
         f"置顶：{'✅ 开启' if ad.get('pin') else '🚫 关闭'}（机器人有权限时执行）",
     ])
 
@@ -273,6 +406,13 @@ def _menu_markup(cfg: dict) -> InlineKeyboardMarkup:
 def _detail_markup(ad: dict) -> InlineKeyboardMarkup:
     ad_id = ad["id"]
     interval = ad.get("mode") == "interval"
+    targets = list(ad.get("target_channel_ids") or [])
+    back_callback = (
+        f"{CALLBACK_PREFIX}:channel:{targets[0]}"
+        if len(targets) == 1
+        else f"{CALLBACK_PREFIX}:menu"
+    )
+    back_label = "⬅️ 返回频道广告" if len(targets) == 1 else "⬅️ 返回广告列表"
     return InlineKeyboardMarkup([
         [InlineKeyboardButton(f"{'✅' if ad.get('enabled') else '🚫'} 启用此广告", callback_data=f"{CALLBACK_PREFIX}:toggle:{ad_id}")],
         [InlineKeyboardButton("🏷 广告名称", callback_data=f"{CALLBACK_PREFIX}:name:{ad_id}"), InlineKeyboardButton("📝 文案", callback_data=f"{CALLBACK_PREFIX}:text:{ad_id}")],
@@ -287,7 +427,7 @@ def _detail_markup(ad: dict) -> InlineKeyboardMarkup:
         [InlineKeyboardButton(f"{'✅' if ad.get('pin') else '🚫'} 发送后置顶", callback_data=f"{CALLBACK_PREFIX}:pin:{ad_id}"), InlineKeyboardButton("👁 预览广告", callback_data=f"{CALLBACK_PREFIX}:preview:{ad_id}")],
         [InlineKeyboardButton("🚀 立即发送", callback_data=f"{CALLBACK_PREFIX}:send:{ad_id}")],
         [InlineKeyboardButton("🗑 删除此广告", callback_data=f"{CALLBACK_PREFIX}:delete:{ad_id}")],
-        [InlineKeyboardButton("⬅️ 返回广告列表", callback_data=f"{CALLBACK_PREFIX}:menu")],
+        [InlineKeyboardButton(back_label, callback_data=back_callback)],
     ])
 
 
@@ -389,11 +529,8 @@ async def _send_now(context: ContextTypes.DEFAULT_TYPE, ad: dict, channels: dict
     payload = _payload(ad)
     if not payload:
         return 0, 0, "请先设置广告文案或推送消息。"
-    excluded = set(ad.get("exclude_channel_ids") or [])
     sent = failed = 0
-    for chat_id, _ in _active_channels(channels):
-        if chat_id in excluded:
-            continue
+    for chat_id, _ in _delivery_channels(ad, channels):
         try:
             message = await send_message_payload(
                 context.bot,
@@ -449,6 +586,64 @@ async def channel_ad_callback(update: Update, context: ContextTypes.DEFAULT_TYPE
         context.user_data.pop("channel_ad_stage", None)
         await query.answer()
         return await query.edit_message_text(_menu_text(cfg, channels), reply_markup=_menu_markup(cfg))
+    if action == "channel_menu":
+        try:
+            page = int(parts[2])
+        except (IndexError, ValueError):
+            page = 1
+        context.user_data.pop("channel_ad_stage", None)
+        manageable = await _manageable_channels(context, channels)
+        total_pages = max(1, (len(manageable) + CHANNEL_LIST_PAGE_SIZE - 1) // CHANNEL_LIST_PAGE_SIZE)
+        page = max(1, min(page, total_pages))
+        await query.answer()
+        return await query.edit_message_text(
+            _channel_selector_text(len(manageable), page, total_pages),
+            reply_markup=_channel_selector_markup(manageable, page),
+        )
+    if action == "channel":
+        try:
+            channel_id = str(int(parts[2]))
+        except (IndexError, ValueError):
+            return await query.answer("频道参数无效。", show_alert=True)
+        manageable = dict(await _manageable_channels(context, channels))
+        info = manageable.get(channel_id)
+        if not info:
+            return await query.answer("机器人目前没有该频道的发帖权限。", show_alert=True)
+        context.user_data.pop("channel_ad_stage", None)
+        await query.answer()
+        return await query.edit_message_text(
+            _channel_ad_menu_text(channel_id, info, cfg),
+            reply_markup=_channel_ad_menu_markup(channel_id, cfg),
+        )
+    if action == "channel_add":
+        try:
+            channel_id = str(int(parts[2]))
+        except (IndexError, ValueError):
+            return await query.answer("频道参数无效。", show_alert=True)
+        manageable = dict(await _manageable_channels(context, channels))
+        if channel_id not in manageable:
+            return await query.answer("机器人目前没有该频道的发帖权限。", show_alert=True)
+        ad_id = int(cfg.get("next_id", 1))
+        ad = _default_ad(ad_id)
+        ad["target_channel_ids"] = [channel_id]
+        cfg["ads"].append(ad)
+        _save_config(cfg)
+        ad = _find_ad(_load_config(), ad_id)
+        await query.answer("已新增本频道广告，请继续设置内容。")
+        return await query.edit_message_text(_detail_text(ad, channels), reply_markup=_detail_markup(ad))
+    if action == "channel_open":
+        try:
+            channel_id, ad_id = str(int(parts[2])), int(parts[3])
+        except (IndexError, ValueError):
+            return await query.answer("广告参数无效。", show_alert=True)
+        manageable = dict(await _manageable_channels(context, channels))
+        if channel_id not in manageable:
+            return await query.answer("机器人目前没有该频道的发帖权限。", show_alert=True)
+        ad = _find_ad(cfg, ad_id)
+        if not ad or channel_id not in set(ad.get("target_channel_ids") or []):
+            return await query.answer("该频道广告不存在或已删除。", show_alert=True)
+        await query.answer()
+        return await query.edit_message_text(_detail_text(ad, channels), reply_markup=_detail_markup(ad))
     if action == "channels":
         try:
             page = int(parts[2])

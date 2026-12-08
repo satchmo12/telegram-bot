@@ -1162,6 +1162,7 @@ def _build_start_panel_rows(
         if  show_custom_button("bot_channel_config"):
             channel_row.append(InlineKeyboardButton("📣机器人频道配置", callback_data="chcfg:bot"))
         if can_use("global_ad_config"):
+            channel_row.append(InlineKeyboardButton("📢频道广告设置", callback_data="chad:channel_menu:1"))
             channel_row.append(InlineKeyboardButton("📣全频道广告推送", callback_data="chad:menu"))
         if  show_custom_button("telethon_manage"):
             channel_row.append(InlineKeyboardButton("📱管理协议号(可群发)", callback_data="tlogin:list"))

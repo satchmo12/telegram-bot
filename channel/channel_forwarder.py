@@ -101,10 +101,22 @@ def _clear_links(text: str) -> str:
     t = text
     t = re.sub(r"(?i)https?://\S+", "", t)
     t = re.sub(r"(?i)t\.me/\S+", "", t)
+    t = re.sub(r"(?i)www\.\S+", "", t)
     t = re.sub(r"@[\w_]{3,}", "", t)
     t = re.sub(r"\n{3,}", "\n\n", t)
     t = re.sub(r"[ \t]{2,}", " ", t)
     return t.strip()
+
+
+def _is_link_entity(entity) -> bool:
+    """Whether a Bot API entity makes text clickable or opens a profile."""
+    entity_type = str(getattr(entity, "type", "") or "").lower()
+    return entity_type in {"url", "text_link", "mention", "text_mention"}
+
+
+def _remove_link_entities(entities):
+    """Keep non-link formatting when the clear-links rule is enabled."""
+    return [entity for entity in (entities or []) if not _is_link_entity(entity)]
 
 
 def _apply_replace(text: str, pairs) -> str:
@@ -278,6 +290,8 @@ def _process_text_with_entities(text: str, rule: dict, entities):
 
     processed = _processed_text_or_original(text, rule)
     if processed == text:
+        if rule.get("clear_links"):
+            return text, _remove_link_entities(entities)
         return text, list(entities or [])
     return processed, []
 

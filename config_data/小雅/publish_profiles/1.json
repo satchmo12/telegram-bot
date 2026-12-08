@@ -74,9 +74,9 @@
     "continuous_submission_enabled": true,
     "custom_bot_button_visible": true,
     "custom_menu_buttons": {
-        "channel_clone": false,
+        "channel_clone": true,
         "telethon_manage": true,
-        "bot_channel_config": false,
+        "bot_channel_config": true,
         "group_config": true,
         "global_ad_config": true,
         "keyword_post_search": true

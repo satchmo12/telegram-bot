@@ -68,8 +68,8 @@
         "艺名",
         "联系",
         "区域",
-        "标签",
-        "课费"
+        "课费",
+        "标签"
     ],
     "keyword_group_reply_enabled": true,
     "keyword_group_reply_rules": [

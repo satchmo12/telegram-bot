@@ -4,7 +4,7 @@ import json
 import os
 import sqlite3
 from types import SimpleNamespace
-from typing import Dict, List, Any, TYPE_CHECKING
+from typing import Dict, List, Any, Optional, TYPE_CHECKING
 import re
 import time
 import warnings
@@ -184,9 +184,46 @@ def _normalize_entities(entities):
         return None
 
 
+def _has_text_url_entities(entities) -> bool:
+    """Whether the payload contains named/inline hyperlink entities.
+
+    A ``MessageEntityTextUrl`` is different from a visible URL: its text is a
+    label and the actual destination exists only in the entity.  If an older
+    Telethon sender path falls back to plain text, that destination is lost.
+    """
+    return bool(
+        MessageEntityTextUrl
+        and any(
+            isinstance(entity, MessageEntityTextUrl)
+            for entity in (entities or [])
+        )
+    )
+
+
+def _html_with_inline_links(text: str, entities) -> Optional[str]:
+    """Serialize named links to Telegram HTML for reliable clone delivery."""
+    normalized = _normalize_entities(entities)
+    if not text or not normalized or not _has_text_url_entities(normalized):
+        return None
+    if telethon_html is None:
+        return None
+    try:
+        payload = telethon_html.unparse(text, normalized)
+        return payload or None
+    except Exception as exc:
+        if DEBUG_FORWARD:
+            print(f"⚠️ 文字超链接转 HTML 失败，改用原实体发送: {exc}")
+        return None
+
+
 async def _send_message_safe(client, target_id, text: str, *, entities=None, file=None):
     normalized = _normalize_entities(entities)
     try:
+        html_payload = _html_with_inline_links(text, normalized)
+        if html_payload:
+            return await client.send_message(
+                target_id, html_payload, file=file, parse_mode="html"
+            )
         if normalized:
             return await client.send_message(
                 target_id, text, file=file, formatting_entities=normalized
@@ -201,6 +238,11 @@ async def _send_message_safe(client, target_id, text: str, *, entities=None, fil
 async def _send_file_safe(client, target_id, files, *, caption: str = "", entities=None):
     normalized = _normalize_entities(entities)
     try:
+        html_caption = _html_with_inline_links(caption, normalized)
+        if html_caption:
+            return await client.send_file(
+                target_id, files, caption=html_caption, parse_mode="html"
+            )
         if normalized:
             return await client.send_file(
                 target_id, files, caption=caption, formatting_entities=normalized
@@ -229,7 +271,15 @@ async def _send_album_with_caption(client, target_id, files, *, caption: str = "
     All other album captions use their source entities directly.
     """
     normalized = _normalize_entities(entities)
-    if caption and normalized and _has_custom_emoji_entities(normalized) and telethon_html:
+    if (
+        caption
+        and normalized
+        and telethon_html
+        and (
+            _has_custom_emoji_entities(normalized)
+            or _has_text_url_entities(normalized)
+        )
+    ):
         try:
             html_caption = telethon_html.unparse(caption, normalized)
             if html_caption:
@@ -421,11 +471,36 @@ def _clear_links(text: str) -> str:
     t = text
     t = re.sub(r"(?i)https?://\S+", "", t)
     t = re.sub(r"(?i)t\.me/\S+", "", t)
+    t = re.sub(r"(?i)www\.\S+", "", t)
     t = re.sub(r"@[\w_]{3,}", "", t)
     # 压缩多余空白
     t = re.sub(r"\n{3,}", "\n\n", t)
     t = re.sub(r"[ \t]{2,}", " ", t)
     return t.strip()
+
+
+def _is_link_entity(entity) -> bool:
+    """Whether an entity itself makes otherwise plain text clickable.
+
+    Named links (``MessageEntityTextUrl``) are the important case here: their
+    destination is not present in the message text, so removing visible URLs
+    alone leaves the label as a working hyperlink.
+    """
+    if MessageEntityUrl and isinstance(entity, MessageEntityUrl):
+        return True
+    if MessageEntityTextUrl and isinstance(entity, MessageEntityTextUrl):
+        return True
+    # Do not depend on optional Telethon entity imports for these two
+    # Telegram-specific clickable mention types.
+    return entity.__class__.__name__ in {
+        "MessageEntityMention",
+        "MessageEntityMentionName",
+    }
+
+
+def _remove_link_entities(entities) -> List[Any]:
+    """Preserve formatting while removing every clickable-link entity."""
+    return [entity for entity in (entities or []) if not _is_link_entity(entity)]
 
 
 def _apply_replace(text: str, pairs: List[dict]) -> str:
@@ -584,12 +659,17 @@ def _process_text_with_entities(text: str, rule: dict, entities) -> tuple[str, L
             return "", []
     if rule.get("replace_words") or rule.get("clear_links"):
         processed = _process_text(t, rule)
-        # If text unchanged, keep original entities to preserve formatting.
-        if processed == t:
-            return t, list(entities or [])
         if processed is None:
             return None, []
-        new_entities = _remap_entities_by_diff(t, processed, entities)
+        # A text-link label has no URL in ``text``.  Its text can therefore be
+        # unchanged after clear-links processing, but its entity must still be
+        # removed or Telegram will keep the label clickable.
+        if processed == t:
+            new_entities = list(entities or [])
+        else:
+            new_entities = _remap_entities_by_diff(t, processed, entities)
+        if rule.get("clear_links"):
+            new_entities = _remove_link_entities(new_entities)
         if processed is not None:
             processed, new_entities = _truncate_with_entities(
                 processed, new_entities, max_len=len(processed)
@@ -816,11 +896,15 @@ def _process_text_preserve_folds(text: str, rule: dict, entities) -> tuple[str, 
             if rule.get("clear_links"):
                 seg = _clear_links(seg)
             new_parts.append(seg)
-        # protected (fold/spoiler) — only apply replace words
+        # Protected (fold/spoiler) text still needs link removal. Otherwise a
+        # URL inside a quote/spoiler survives the rule and Telegram recreates
+        # it as a clickable URL on delivery.
         protected_text = text[start:end]
         protected_text = _apply_replace(protected_text, rule.get("replace_words") or [])
         if not did_cut:
             protected_text = _apply_cut(protected_text, cut_rule)
+        if rule.get("clear_links"):
+            protected_text = _clear_links(protected_text)
         new_parts.append(protected_text)
         cursor = end
     # tail
@@ -839,6 +923,8 @@ def _process_text_preserve_folds(text: str, rule: dict, entities) -> tuple[str, 
     if t == "" and not include_words and not block_words and not rule.get("clear_links") and not rule.get("cut_words") and not rule.get("replace_words") and not suffix:
         return None, []
     new_entities = _remap_entities_by_diff(original_text, t, entities)
+    if rule.get("clear_links"):
+        new_entities = _remove_link_entities(new_entities)
     if t is not None:
         t, new_entities = _truncate_with_entities(t, new_entities, max_len=len(t))
     return t, new_entities
@@ -1073,6 +1159,15 @@ async def _edit_message_safe(client, target_id, message_id: int, text: str, *, e
     """Edit a copied text or media caption while preserving entities when possible."""
     normalized = _normalize_entities(entities)
     try:
+        html_payload = _html_with_inline_links(text, normalized)
+        if html_payload:
+            return await client.edit_message(
+                target_id,
+                message_id,
+                html_payload,
+                parse_mode="html",
+                link_preview=False,
+            )
         if normalized:
             return await client.edit_message(
                 target_id,

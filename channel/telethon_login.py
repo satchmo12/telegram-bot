@@ -1182,6 +1182,7 @@ async def handle_telethon_login_text(update: Update, context: ContextTypes.DEFAU
             return True
         try:
             from telethon import TelegramClient
+            from telethon.errors import UserAlreadyParticipantError
             from telethon.tl.functions.channels import JoinChannelRequest
             from telethon.tl.functions.messages import ImportChatInviteRequest
         except Exception:
@@ -1212,11 +1213,28 @@ async def handle_telethon_login_text(update: Update, context: ContextTypes.DEFAU
             await _plain_reply(update, context, "❗ 请输入正确的群号、@用户名，或邀请链接。")
             return True
 
-        session_path = get_session_path(context, session_name)
-        client = TelegramClient(session_path, api_id, api_hash)
-        await client.connect()
+        # A raw -100… ID has no access hash. Telegram can resolve it only when
+        # this account has seen the chat before, so an @username or invite link
+        # is required for joining an otherwise unknown public/private chat.
+        if is_numeric_target:
+            await _plain_reply(
+                update,
+                context,
+                "⏳ 正在尝试加入已识别的群/频道…\n"
+                "提示：若这是未加入过的频道，请改发 @用户名 或邀请链接。",
+            )
+        else:
+            await _plain_reply(update, context, "⏳ 正在加入群/频道，请稍候…")
+
+        client = _get_running_forwarder_client(context, session_name)
+        owns_client = client is None
+        if owns_client:
+            session_path = get_session_path(context, session_name)
+            client = TelegramClient(session_path, api_id, api_hash)
         try:
-            if not await client.is_user_authorized():
+            if owns_client:
+                await asyncio.wait_for(client.connect(), timeout=20)
+            if not await asyncio.wait_for(client.is_user_authorized(), timeout=15):
                 _JOIN_STATE.pop(uid, None)
                 await _plain_reply(update, context, "该小号未登录，请重新登录。")
                 return True
@@ -1225,27 +1243,49 @@ async def handle_telethon_login_text(update: Update, context: ContextTypes.DEFAU
                 invite_hash = raw.split("/")[-1]
                 if invite_hash.startswith("+"):
                     invite_hash = invite_hash[1:]
-                await client(ImportChatInviteRequest(invite_hash))
+                await asyncio.wait_for(client(ImportChatInviteRequest(invite_hash)), timeout=30)
             else:
                 target = normalized
                 if target.lstrip("-").isdigit():
-                    entity = await client.get_entity(int(target))
-                    await client(JoinChannelRequest(entity))
+                    try:
+                        entity = await asyncio.wait_for(
+                            client.get_input_entity(int(target)), timeout=20
+                        )
+                    except (asyncio.TimeoutError, ValueError) as exc:
+                        raise ValueError(
+                            "无法仅凭频道 ID 定位目标。请发送 @频道用户名或邀请链接。"
+                        ) from exc
+                    await asyncio.wait_for(client(JoinChannelRequest(entity)), timeout=30)
                 else:
-                    await client(JoinChannelRequest(target))
+                    entity = await asyncio.wait_for(client.get_input_entity(target), timeout=20)
+                    await asyncio.wait_for(client(JoinChannelRequest(entity)), timeout=30)
 
             _JOIN_STATE.pop(uid, None)
-            await _plain_reply(update, context, "✅ 已尝试加入群/频道。")
+            _GROUP_LIST_CACHE.pop(_group_cache_key(uid, session_name), None)
+            _GROUP_LIST_CACHE_AT.pop(_group_cache_key(uid, session_name), None)
+            await _plain_reply(update, context, "✅ 已加入群/频道。可在“群组管理”中刷新查看。")
+            return True
+        except UserAlreadyParticipantError:
+            _JOIN_STATE.pop(uid, None)
+            _GROUP_LIST_CACHE.pop(_group_cache_key(uid, session_name), None)
+            _GROUP_LIST_CACHE_AT.pop(_group_cache_key(uid, session_name), None)
+            await _plain_reply(update, context, "✅ 该协议号已在此群/频道中。")
+            return True
+        except asyncio.TimeoutError:
+            _JOIN_STATE.pop(uid, None)
+            await _plain_reply(
+                update,
+                context,
+                "❗ 加群请求超时。请稍后重试；公开频道请使用 @用户名，私密频道请使用邀请链接。",
+            )
             return True
         except Exception as e:
             _JOIN_STATE.pop(uid, None)
-            await _plain_reply(update, context, f"❗ 加群失败：{e}")
+            await _plain_reply(update, context, f"❗ 加群失败：{str(e)[:300]}")
             return True
         finally:
-            try:
-                await client.disconnect()
-            except Exception:
-                pass
+            if owns_client:
+                await _disconnect_temporary_client(client, session_name)
 
 
     step = state.get("step")
