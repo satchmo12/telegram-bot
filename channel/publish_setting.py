@@ -229,11 +229,12 @@ async def _retry_flood_control(operation, *, action: str):
 
 
 # Telegram delivers every item in a photo/video album as an individual update.
-# Debounce those updates briefly so a 投稿 album is reviewed and copied as one
-# post.  Twenty seconds made every forwarded album look stalled; three seconds
-# still tolerates delayed album updates while keeping normal publication prompt.
+# Normal 投稿 albums keep a long quiet-period debounce for clone/upload
+# compatibility.  Proof albums are already saved server-side and need only a
+# short wait before they are forwarded to reviewers.
 MEDIA_GROUP_BUFFER_KEY = "publish_pending_media_groups"
 MEDIA_GROUP_WAIT_SECONDS = 30.0
+PROOF_MEDIA_GROUP_WAIT_SECONDS = 3.0
 PUBLISH_SOURCE_DEDUP_KEY = "publish_source_dedup"
 PUBLISH_SOURCE_DEDUP_TTL_SECONDS = 600
 BOT_RULE_POST_GUARD_KEY = "bot_publish_rule_post_guard"
@@ -252,7 +253,17 @@ CHANNEL_POST_WRITE_REPORT_SKIP_KEY = "channel_post_write_report_skip"
 # delay after the main channel finishes delivering the album—not a delay per
 # item.  Keep it long enough to avoid copying a partial album as two posts.
 MAIN_CHANNEL_MEDIA_GROUP_BACKUP_BUFFER_KEY = "publish_main_channel_media_group_backups"
-MAIN_CHANNEL_MEDIA_GROUP_BACKUP_WAIT_SECONDS = 8.0
+MAIN_CHANNEL_MEDIA_GROUP_BACKUP_WAIT_SECONDS = 30.0
+# A channel post may arrive directly and through its linked discussion group
+# nearly simultaneously.  This transient guard prevents both update paths from
+# creating duplicate backup copies before the persistent mapping is written.
+BACKUP_MIRROR_INFLIGHT_KEY = "publish_backup_mirror_inflight"
+# Keep protocol-account backup delivery reliable without falling back to the
+# Bot API, which can degrade premium/custom emoji. These are retry attempts in
+# addition to the original send.
+BACKUP_MIRROR_RETRY_KEY = "publish_backup_mirror_retries"
+BACKUP_MIRROR_RETRY_MAX_ATTEMPTS = 3
+BACKUP_MIRROR_RETRY_DELAY_SECONDS = 10.0
 
 # =========================
 # 多投稿频道（规则）
@@ -330,6 +341,9 @@ def load_publish_registry():
         # Optional mirror for every main-channel post. It is never used for
         # keyword indexing/search, which always stays on channel_id.
         "backup_channel_id": None,
+        # A second mirror target. It shares the backup transport/session
+        # settings with the first target so one bot can mirror to both.
+        "backup_channel_2_id": None,
         # Default mirror transport is the Bot API; optionally use a selected
         # protocol account when the backup channel requires that identity.
         "backup_channel_use_telethon": False,
@@ -530,6 +544,7 @@ def _new_publish_profile(root: dict, channel_id: int) -> dict:
     profile.pop(SUBMISSION_TARGET_NEXT_ID_KEY, None)
     profile["channel_id"] = int(channel_id)
     profile["backup_channel_id"] = None
+    profile["backup_channel_2_id"] = None
     profile["backup_channel_routes"] = {}
     profile["backup_channel_use_telethon"] = False
     profile["backup_channel_session"] = ""
@@ -705,6 +720,7 @@ def _change_main_channel_without_inheriting_backup(
     )
     config["channel_id"] = new_channel_id
     config["backup_channel_id"] = None
+    config["backup_channel_2_id"] = None
     _remove_backup_channel_route(config, new_channel_id)
     config["backup_channel_use_telethon"] = False
     config["backup_channel_session"] = ""
@@ -736,6 +752,28 @@ def _backup_channel_id(config: dict, main_channel_id=None):
     return backup
 
 
+def _backup_channel_2_id(config: dict, main_channel_id=None):
+    """Return the optional second active mirror target for a main channel."""
+    config = config or {}
+    active_main = _as_int(config.get("channel_id"))
+    main = _as_int(main_channel_id if main_channel_id is not None else active_main)
+    if main is None or main != active_main:
+        return None
+    backup = _as_int(config.get("backup_channel_2_id"))
+    if backup is None or backup == main or backup == _backup_channel_id(config, main):
+        return None
+    return backup
+
+
+def _backup_channel_ids(config: dict, main_channel_id=None) -> list[int]:
+    """Return every configured mirror target, preserving their UI order."""
+    values = [
+        _backup_channel_id(config, main_channel_id),
+        _backup_channel_2_id(config, main_channel_id),
+    ]
+    return list(dict.fromkeys(value for value in values if value is not None))
+
+
 def _load_backup_post_map() -> dict:
     data = load_json(BACKUP_POST_MAP_FILE)
     if not isinstance(data, dict):
@@ -764,11 +802,14 @@ def _record_backup_post_mapping(
     main_message_id: int,
     backup_channel_id: int,
     backup_message_id: int,
+    *,
+    transport: str = "",
 ) -> None:
     _record_backup_post_mappings(
         main_channel_id,
         backup_channel_id,
         [(main_message_id, backup_message_id)],
+        transport=transport,
     )
 
 
@@ -776,24 +817,90 @@ def _record_backup_post_mappings(
     main_channel_id: int,
     backup_channel_id: int,
     message_pairs: list[tuple[int, int]],
+    *,
+    transport: str = "",
 ) -> None:
     """Persist all source→backup pairs from one copy operation together."""
     data = _load_backup_post_map()
     created_at = int(time.time())
+    normalized_transport = transport if transport in {"bot", "telethon"} else ""
     for main_message_id, backup_message_id in message_pairs:
-        data["mappings"][_comment_map_key(main_channel_id, main_message_id)] = {
+        target_mapping = {
             "backup_channel_id": int(backup_channel_id),
             "backup_message_id": int(backup_message_id),
             "created_at": created_at,
         }
+        if normalized_transport:
+            target_mapping["transport"] = normalized_transport
+        key = _comment_map_key(main_channel_id, main_message_id)
+        existing = data["mappings"].get(key)
+        mapping = dict(existing) if isinstance(existing, dict) else {}
+        mirrors = mapping.get("mirrors")
+        mirrors = dict(mirrors) if isinstance(mirrors, dict) else {}
+        mirrors[str(int(backup_channel_id))] = target_mapping
+        mapping["mirrors"] = mirrors
+        # Preserve the first mirror in legacy fields so existing search,
+        # discussion and promotion code remains backward compatible.
+        if _as_int(mapping.get("backup_channel_id")) is None:
+            mapping.update(target_mapping)
+        data["mappings"][key] = mapping
     _save_backup_post_map(data)
 
 
-def _backup_post_mapping(main_channel_id: int, main_message_id: int) -> dict:
+def _backup_post_mapping(
+    main_channel_id: int, main_message_id: int, backup_channel_id: Optional[int] = None
+) -> dict:
     mapping = _load_backup_post_map().get("mappings", {}).get(
         _comment_map_key(main_channel_id, main_message_id)
     )
-    return mapping if isinstance(mapping, dict) else {}
+    if not isinstance(mapping, dict):
+        return {}
+    target = _as_int(backup_channel_id)
+    if target is None:
+        return mapping
+    mirrors = mapping.get("mirrors")
+    item = mirrors.get(str(target)) if isinstance(mirrors, dict) else None
+    if isinstance(item, dict):
+        return item
+    # Records created before a second backup channel existed use only the
+    # legacy top-level fields.
+    return mapping if _as_int(mapping.get("backup_channel_id")) == target else {}
+
+
+def _remove_backup_post_mappings(
+    main_channel_id: int,
+    message_ids: list[int],
+    backup_channel_id: Optional[int] = None,
+) -> None:
+    """Drop unusable source→backup links before creating replacement copies."""
+    data = _load_backup_post_map()
+    mappings = data["mappings"]
+    changed = False
+    for message_id in message_ids:
+        key = _comment_map_key(main_channel_id, message_id)
+        mapping = mappings.get(key)
+        if not isinstance(mapping, dict):
+            continue
+        target = _as_int(backup_channel_id)
+        if target is None:
+            mappings.pop(key, None)
+            changed = True
+            continue
+        mirrors = mapping.get("mirrors")
+        if isinstance(mirrors, dict) and str(target) in mirrors:
+            mirrors = dict(mirrors)
+            mirrors.pop(str(target), None)
+            mapping["mirrors"] = mirrors
+            changed = True
+        if _as_int(mapping.get("backup_channel_id")) == target:
+            remaining = next((item for item in (mapping.get("mirrors") or {}).values() if isinstance(item, dict)), None)
+            if isinstance(remaining, dict):
+                mapping.update(remaining)
+            else:
+                mappings.pop(key, None)
+                changed = True
+    if changed:
+        _save_backup_post_map(data)
 
 
 def _copied_message_ids(copied) -> list[int]:
@@ -807,6 +914,42 @@ def _copied_message_ids(copied) -> list[int]:
         if message_id is not None:
             result.append(message_id)
     return result
+
+
+async def _discard_partial_backup_copy(
+    context: ContextTypes.DEFAULT_TYPE,
+    config: dict,
+    backup_channel_id: int,
+    backup_message_ids: list[int],
+    *,
+    transport: str,
+) -> None:
+    """Remove only messages returned by a failed, incomplete copy attempt."""
+    message_ids = [message_id for message_id in backup_message_ids if message_id > 0]
+    if not message_ids:
+        return
+    try:
+        if transport == "telethon":
+            client = await _get_backup_telethon_client(context, config, role="forward")
+            target = await _resolve_backup_telethon_target(client, backup_channel_id)
+            await client.delete_messages(target, message_ids)
+        else:
+            for message_id in message_ids:
+                await context.bot.delete_message(
+                    chat_id=backup_channel_id,
+                    message_id=message_id,
+                )
+        print(
+            "已清理备用频道不完整相册残片 "
+            f"backup={backup_channel_id} messages={message_ids} transport={transport}"
+        )
+    except Exception as exc:
+        # Do not hide the original delivery failure if Telegram refuses a
+        # cleanup. The retry below can still restore the complete album.
+        print(
+            "清理备用频道不完整相册残片失败 "
+            f"backup={backup_channel_id} messages={message_ids}: {exc}"
+        )
 
 
 def _infer_legacy_album_backup_mapping(
@@ -846,6 +989,44 @@ def _infer_legacy_album_backup_mapping(
         if best is None or distance < best[0]:
             best = (distance, candidate)
     return best[1] if best else {}
+
+
+async def _backup_repair_source_message_ids(
+    context: ContextTypes.DEFAULT_TYPE,
+    config: dict,
+    main_channel_id: int,
+    main_message_id: int,
+    source_message,
+) -> list[int]:
+    """Find every item in an edited source album for a safe full re-mirror.
+
+    A missing mapping must never be guessed from nearby message IDs: channels
+    may contain manual posts between album messages.  When possible, read the
+    source album's actual grouped IDs through the configured listener account.
+    """
+    media_group_id = str(getattr(source_message, "media_group_id", None) or "")
+    if not media_group_id:
+        return [main_message_id]
+    try:
+        client = await _get_backup_telethon_client(context, config, role="listen")
+        nearby_ids = range(max(1, main_message_id - 9), main_message_id + 10)
+        messages = await client.get_messages(main_channel_id, ids=list(nearby_ids))
+        values = messages if isinstance(messages, (list, tuple)) else [messages]
+        album_ids = sorted({
+            int(message.id)
+            for message in values
+            if message is not None
+            and str(getattr(message, "grouped_id", None) or "") == media_group_id
+            and getattr(message, "id", None) is not None
+        })
+        if album_ids:
+            return album_ids
+    except Exception as exc:
+        print(
+            "备用频道相册补发无法读取完整主频道相册，改为补发当前消息 "
+            f"main={main_channel_id}/{main_message_id}: {exc}"
+        )
+    return [main_message_id]
 
 
 def _edited_message_media(source_message):
@@ -951,21 +1132,34 @@ async def _resolve_backup_telethon_target(client, channel_id: int):
             get_peer_id = None
         async for dialog in client.iter_dialogs():
             entity = getattr(dialog, "entity", None)
-            candidates = {
-                getattr(dialog, "id", None),
-                getattr(entity, "id", None),
-            }
+            dialog_id = _as_int(getattr(dialog, "id", None))
+            peer_id = None
             if get_peer_id and entity is not None:
                 try:
-                    candidates.add(get_peer_id(entity))
+                    peer_id = _as_int(get_peer_id(entity))
                 except Exception:
                     pass
-            # Channel entities expose a positive bare ID; Bot API uses -100…
-            # for the same peer, so accept either representation.
+            # ``entity.id`` is only a bare peer ID, which is not globally
+            # unique across Telegram peer types. Matching a Bot API ``-100…``
+            # channel ID against it can select an unrelated user or group,
+            # successfully send there, and then persist that message ID as a
+            # false backup-channel mapping. Prefer Telethon's marked peer ID
+            # (or the dialog's marked ID) for an exact channel match.
             raw_id = str(channel_id)
-            bare_id = int(raw_id[4:]) if raw_id.startswith("-100") else abs(int(channel_id))
-            if int(channel_id) in candidates or bare_id in candidates:
+            expected_peer_id = int(channel_id)
+            if peer_id == expected_peer_id or dialog_id == expected_peer_id:
                 return getattr(dialog, "input_entity", None) or await client.get_input_entity(entity)
+            # A legacy caller may supply a positive bare channel ID. Accept it
+            # only for a channel-shaped entity; never use this relaxed match
+            # for the normal Bot API ``-100…`` form.
+            if not raw_id.startswith("-100"):
+                bare_id = abs(expected_peer_id)
+                is_channel = bool(
+                    getattr(entity, "broadcast", False)
+                    or getattr(entity, "megagroup", False)
+                )
+                if is_channel and _as_int(getattr(entity, "id", None)) == bare_id:
+                    return getattr(dialog, "input_entity", None) or await client.get_input_entity(entity)
         raise RuntimeError(
             f"协议号无法识别备用频道 {channel_id}。请确认所选转发协议号已加入该频道，"
             "并用该账号打开过频道/刷新一次协议号频道列表后重试。"
@@ -1142,33 +1336,146 @@ async def _edit_backup_post_via_telethon(
     )
 
 
+def _schedule_backup_mirror_retry(
+    context: ContextTypes.DEFAULT_TYPE,
+    main_channel_id: int,
+    backup_channel_id: int,
+    source_message_ids: list[int],
+    *,
+    attempt: int,
+) -> None:
+    """Queue one deduplicated protocol-only retry for a backup mirror."""
+    if attempt > BACKUP_MIRROR_RETRY_MAX_ATTEMPTS:
+        return
+    key = f"{main_channel_id}:{backup_channel_id}:{','.join(map(str, source_message_ids))}"
+    retries = context.application.bot_data.setdefault(BACKUP_MIRROR_RETRY_KEY, {})
+    if not isinstance(retries, dict):
+        retries = {}
+        context.application.bot_data[BACKUP_MIRROR_RETRY_KEY] = retries
+    if key in retries:
+        return
+    retries[key] = attempt
+    delay = BACKUP_MIRROR_RETRY_DELAY_SECONDS * attempt
+    context.job_queue.run_once(
+        _retry_backup_mirror,
+        when=delay,
+        data={
+            "key": key,
+            "attempt": attempt,
+            "main_channel_id": int(main_channel_id),
+            "backup_channel_id": int(backup_channel_id),
+            "source_message_ids": list(source_message_ids),
+        },
+        name=f"publish-backup-mirror-retry:{key}:{attempt}",
+    )
+    print(
+        "备用频道协议号同步将自动重试 "
+        f"main={main_channel_id}/{source_message_ids[0]} backup={backup_channel_id} "
+        f"attempt={attempt}/{BACKUP_MIRROR_RETRY_MAX_ATTEMPTS} delay={delay:g}s"
+    )
+
+
+async def _retry_backup_mirror(context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Retry a failed protocol-account backup send using the original IDs."""
+    data = context.job.data if context.job else {}
+    if not isinstance(data, dict):
+        return
+    key = str(data.get("key") or "")
+    retries = context.application.bot_data.get(BACKUP_MIRROR_RETRY_KEY, {})
+    if isinstance(retries, dict):
+        retries.pop(key, None)
+    main_channel_id = _as_int(data.get("main_channel_id"))
+    backup_channel_id = _as_int(data.get("backup_channel_id"))
+    source_message_ids = [
+        message_id
+        for message_id in (_as_int(value) for value in data.get("source_message_ids", []))
+        if message_id is not None
+    ]
+    attempt = int(data.get("attempt") or 0)
+    if main_channel_id is None or backup_channel_id is None or not source_message_ids:
+        return
+    config = load_publish_config_for_channel(main_channel_id)
+    if (
+        config is None
+        or not _backup_channel_use_telethon(config)
+        or backup_channel_id not in _backup_channel_ids(config, main_channel_id)
+    ):
+        return
+    await _mirror_main_post_to_backup(
+        context,
+        config,
+        main_channel_id,
+        source_message_ids[0],
+        backup_channel_id=backup_channel_id,
+        main_message_ids=source_message_ids,
+        _retry_attempt=attempt,
+    )
+
+
 async def _mirror_main_post_to_backup(
     context: ContextTypes.DEFAULT_TYPE,
     config: dict,
     main_channel_id: int,
     main_message_id: int,
     *,
+    backup_channel_id: Optional[int] = None,
     main_message_ids: Optional[list[int]] = None,
+    _retry_attempt: int = 0,
 ):
     """Copy a finalized main post to its optional backup channel.
 
     A backup failure must not roll back the successfully published primary post.
     Keyword/report routing remains bound to the primary channel only.
     """
-    backup_channel_id = _backup_channel_id(config, main_channel_id)
+    backup_channel_id = _as_int(backup_channel_id) if backup_channel_id is not None else _backup_channel_id(config, main_channel_id)
     if backup_channel_id is None:
         return None
-    try:
-        source_message_ids = main_message_ids or [main_message_id]
-        source_message_ids = [
-            message_id
-            for message_id in (_as_int(value) for value in source_message_ids)
-            if message_id is not None
-        ]
-        if not source_message_ids:
-            raise RuntimeError("主频道同步缺少消息 ID")
+    source_message_ids = main_message_ids or [main_message_id]
+    source_message_ids = [
+        message_id
+        for message_id in (_as_int(value) for value in source_message_ids)
+        if message_id is not None
+    ]
+    if not source_message_ids:
+        print("备用频道同步跳过：主频道消息 ID 无效")
+        return None
 
+    existing_backup_ids = []
+    for source_message_id in source_message_ids:
+        mapping = _backup_post_mapping(main_channel_id, source_message_id, backup_channel_id)
+        backup_message_id = _as_int(mapping.get("backup_message_id"))
+        if (
+            _as_int(mapping.get("backup_channel_id")) == backup_channel_id
+            and backup_message_id is not None
+        ):
+            existing_backup_ids.append(backup_message_id)
+    if len(existing_backup_ids) == len(source_message_ids):
+        return SimpleNamespace(
+            message_id=existing_backup_ids[0],
+            message_ids=existing_backup_ids,
+        )
+    if existing_backup_ids:
+        # Do not guess an album's missing source→target pairing. Re-copying a
+        # partial group would duplicate the existing backup messages.
+        print(
+            "备用频道同步跳过：检测到不完整的相册镜像映射 "
+            f"main={main_channel_id}/{main_message_id}"
+        )
+        return None
+
+    inflight = context.application.bot_data.setdefault(
+        BACKUP_MIRROR_INFLIGHT_KEY, set()
+    )
+    if not isinstance(inflight, set):
+        inflight = set()
+        context.application.bot_data[BACKUP_MIRROR_INFLIGHT_KEY] = inflight
+    mirror_key = (int(main_channel_id), tuple(source_message_ids), int(backup_channel_id))
+    if mirror_key in inflight:
+        return None
+    inflight.add(mirror_key)
+    try:
         copied = None
+        copied_via_telethon = False
         if _backup_channel_use_telethon(config):
             try:
                 copied = await _mirror_main_post_via_telethon(
@@ -1179,16 +1486,24 @@ async def _mirror_main_post_to_backup(
                     backup_channel_id,
                     main_message_ids=source_message_ids,
                 )
+                copied_via_telethon = copied is not None
             except Exception as exc:
-                # A protocol account can be temporarily unavailable after a
-                # restart, lose its channel access hash, or be rate-limited.
-                # The bot is already an administrator in both configured
-                # channels to receive channel_post updates, so retry via Bot
-                # API instead of silently abandoning the mirror.
+                # A selected protocol account is the authoritative transport:
+                # falling back to the Bot API can lose premium/custom emoji
+                # and leaves a backup post owned by a different sender. Do
+                # not create a mapping unless the configured sender succeeds.
                 print(
-                    "备用频道协议号同步失败，改用机器人同步 "
+                    "备用频道协议号同步失败，已跳过机器人兜底以保留会员表情 "
                     f"main={main_channel_id}/{main_message_id} backup={backup_channel_id}: {exc}"
                 )
+                _schedule_backup_mirror_retry(
+                    context,
+                    int(main_channel_id),
+                    int(backup_channel_id),
+                    source_message_ids,
+                    attempt=_retry_attempt + 1,
+                )
+                return None
 
         if copied is None and len(source_message_ids) == 1:
             copied = await _retry_flood_control(
@@ -1218,14 +1533,39 @@ async def _mirror_main_post_to_backup(
         # Never guess a partial pairing: a wrong mapping would make a later
         # edit replace an unrelated backup post.
         if len(source_message_ids) != len(backup_message_ids):
-            raise RuntimeError(
-                "主、备用频道复制消息数量不一致 "
+            # Telegram can occasionally accept only part of an album. Those
+            # returned IDs are known to belong to this exact attempt, so clean
+            # them up before retrying the whole album. Leaving them behind was
+            # the cause of duplicate, image-missing backup posts.
+            await _discard_partial_backup_copy(
+                context,
+                config,
+                backup_channel_id,
+                backup_message_ids,
+                transport="telethon" if copied_via_telethon else "bot",
+            )
+            detail = (
+                "主、备用频道复制消息数量不一致，已清理残片并准备重试 "
                 f"source={len(source_message_ids)} backup={len(backup_message_ids)}"
             )
+            print(
+                f"{detail} main={main_channel_id}/{main_message_id} "
+                f"target={backup_channel_id}"
+            )
+            if copied_via_telethon:
+                _schedule_backup_mirror_retry(
+                    context,
+                    int(main_channel_id),
+                    int(backup_channel_id),
+                    source_message_ids,
+                    attempt=_retry_attempt + 1,
+                )
+            return None
         _record_backup_post_mappings(
             main_channel_id,
             backup_channel_id,
             list(zip(source_message_ids, backup_message_ids)),
+            transport="telethon" if copied_via_telethon else "bot",
         )
         return copied_items[0] if copied_items else None
     except Exception as exc:
@@ -1234,6 +1574,34 @@ async def _mirror_main_post_to_backup(
             f"main={main_channel_id}/{main_message_id} backup={backup_channel_id}: {exc}"
         )
         return None
+    finally:
+        inflight.discard(mirror_key)
+
+
+async def _mirror_main_post_to_backups(
+    context: ContextTypes.DEFAULT_TYPE,
+    config: dict,
+    main_channel_id: int,
+    main_message_id: int,
+    *,
+    main_message_ids: Optional[list[int]] = None,
+) -> bool:
+    """Mirror a source post to every configured backup channel."""
+    targets = _backup_channel_ids(config, main_channel_id)
+    if not targets:
+        return False
+    results = []
+    for backup_channel_id in targets:
+        result = await _mirror_main_post_to_backup(
+            context,
+            config,
+            main_channel_id,
+            main_message_id,
+            backup_channel_id=backup_channel_id,
+            main_message_ids=main_message_ids,
+        )
+        results.append(result is not None)
+    return any(results)
 
 
 async def _flush_main_channel_media_group_backup(context: ContextTypes.DEFAULT_TYPE):
@@ -1274,7 +1642,7 @@ async def _flush_main_channel_media_group_backup(context: ContextTypes.DEFAULT_T
         await _append_comment_submission_link_to_original_post(
             context, source_message, main_channel_id, message_ids[0]
         )
-    await _mirror_main_post_to_backup(
+    await _mirror_main_post_to_backups(
         context,
         config,
         main_channel_id,
@@ -1286,10 +1654,28 @@ async def _flush_main_channel_media_group_backup(context: ContextTypes.DEFAULT_T
 async def _queue_main_channel_media_group_backup(
     context: ContextTypes.DEFAULT_TYPE,
     msg,
+    *,
+    main_channel_id=None,
+    main_message_id=None,
+    source_message=None,
 ) -> None:
-    """Collect direct main-channel album updates before mirroring them."""
-    main_channel_id = _as_int(getattr(getattr(msg, "chat", None), "id", None))
-    message_id = _as_int(getattr(msg, "message_id", None))
+    """Collect a main-channel album before mirroring it to the backup.
+
+    Most albums reach us as ``channel_post`` updates, but some bot/channel
+    combinations only expose the linked-discussion automatic forwards.  The
+    latter carry the source channel/message IDs separately, so callers can
+    supply those IDs here while sharing the same album debounce.
+    """
+    main_channel_id = _as_int(
+        main_channel_id
+        if main_channel_id is not None
+        else getattr(getattr(msg, "chat", None), "id", None)
+    )
+    message_id = _as_int(
+        main_message_id
+        if main_message_id is not None
+        else getattr(msg, "message_id", None)
+    )
     media_group_id = str(getattr(msg, "media_group_id", None) or "")
     if main_channel_id is None or message_id is None or not media_group_id:
         return
@@ -1303,15 +1689,21 @@ async def _queue_main_channel_media_group_backup(
         {
             "main_channel_id": main_channel_id,
             "message_ids": [],
-            "source_message": msg,
+            # Only direct main-channel updates can safely be edited to add a
+            # report link. A linked-discussion auto-forward is not the source
+            # channel message, so deliberately keep this unset for that path.
+            "source_message": source_message,
             "revision": 0,
         },
     )
     if message_id not in entry["message_ids"]:
         entry["message_ids"].append(message_id)
-    current_source_id = _as_int(getattr(entry.get("source_message"), "message_id", None))
-    if current_source_id is None or message_id < current_source_id:
-        entry["source_message"] = msg
+    if source_message is not None:
+        current_source_id = _as_int(
+            getattr(entry.get("source_message"), "message_id", None)
+        )
+        if current_source_id is None or message_id < current_source_id:
+            entry["source_message"] = source_message
     entry["revision"] = int(entry.get("revision") or 0) + 1
 
     context.job_queue.run_once(
@@ -1322,13 +1714,59 @@ async def _queue_main_channel_media_group_backup(
     )
 
 
-async def _sync_main_post_edit_to_backup(
+async def _edit_backup_post_via_bot(
+    context: ContextTypes.DEFAULT_TYPE,
+    backup_channel_id: int,
+    backup_message_id: int,
+    source_message,
+) -> None:
+    """Edit a backup post that was originally created by this bot."""
+    if (media := _edited_message_media(source_message)) is not None:
+        await context.bot.edit_message_media(
+            chat_id=backup_channel_id,
+            message_id=backup_message_id,
+            media=media,
+        )
+    elif getattr(source_message, "text", None) is not None:
+        await context.bot.edit_message_text(
+            chat_id=backup_channel_id,
+            message_id=backup_message_id,
+            text=source_message.text or "",
+            entities=getattr(source_message, "entities", None),
+            disable_web_page_preview=True,
+        )
+    elif getattr(source_message, "caption", None) is not None:
+        await context.bot.edit_message_caption(
+            chat_id=backup_channel_id,
+            message_id=backup_message_id,
+            caption=source_message.caption or "",
+            caption_entities=getattr(source_message, "caption_entities", None),
+        )
+    else:
+        raise RuntimeError("主频道编辑不包含可同步的文本、说明或媒体")
+
+
+def _message_has_custom_emoji(source_message) -> bool:
+    """Whether a Bot API message contains Telegram custom-emoji entities."""
+    for entities in (
+        getattr(source_message, "entities", None),
+        getattr(source_message, "caption_entities", None),
+    ):
+        for entity in entities or ():
+            entity_type = getattr(entity, "type", None)
+            if entity_type == MessageEntity.CUSTOM_EMOJI or str(entity_type) == "custom_emoji":
+                return True
+    return False
+
+
+async def _sync_main_post_edit_to_one_backup(
     context: ContextTypes.DEFAULT_TYPE,
     source_message,
     config: dict,
     *,
     main_channel_id=None,
     main_message_id=None,
+    backup_channel_id: Optional[int] = None,
 ) -> bool:
     """Synchronize an edited primary post's text/caption to its backup copy."""
     main_channel_id = _as_int(
@@ -1337,47 +1775,34 @@ async def _sync_main_post_edit_to_backup(
     main_message_id = _as_int(
         main_message_id if main_message_id is not None else getattr(source_message, "message_id", None)
     )
-    backup_channel_id = _backup_channel_id(config, main_channel_id)
+    backup_channel_id = _as_int(backup_channel_id) if backup_channel_id is not None else _backup_channel_id(config, main_channel_id)
     if main_channel_id is None or main_message_id is None or backup_channel_id is None:
         return False
-    mapping = _backup_post_mapping(main_channel_id, main_message_id)
+    mapping = _backup_post_mapping(main_channel_id, main_message_id, backup_channel_id)
     if (
         _as_int(mapping.get("backup_channel_id")) != backup_channel_id
         or _as_int(mapping.get("backup_message_id")) is None
     ):
         # Posts cloned by the protocol forwarder before backup mirroring was
         # added already have their exact old→new IDs in history_forward_state.
-        # Recover that mapping on demand so their future edits can sync too.
+        # Recover only those exact IDs. Do not infer a backup message from a
+        # nearby post: manual posts can break the sequence and point an edit at
+        # an unrelated B-channel message.
         historic = _collect_cloned_history_mappings(backup_channel_id, main_channel_id)
         historic_item = historic.get((main_channel_id, main_message_id), {})
         historic_backup_message_id = _as_int(historic_item.get("target_message_id"))
         resolved_backup_message_id = historic_backup_message_id
-        if resolved_backup_message_id is None:
-            legacy_album_mapping = _infer_legacy_album_backup_mapping(
-                main_channel_id,
-                main_message_id,
-                backup_channel_id,
-            )
-            resolved_backup_message_id = _as_int(
-                legacy_album_mapping.get("backup_message_id")
-            )
 
         if resolved_backup_message_id is None:
-            if getattr(source_message, "media_group_id", None):
-                # Do not turn an edited old album item into a new standalone
-                # backup post when its old mapping is genuinely unavailable.
-                print(
-                    "备用频道相册编辑跳过：未找到对应图片映射 "
-                    f"main={main_channel_id}/{main_message_id}"
-                )
-                return False
-            copied = await _mirror_main_post_to_backup(
-                context,
-                config,
-                main_channel_id,
-                main_message_id,
+            # An edit must only ever target the existing mirrored message.
+            # There is no safe way to identify it without an exact mapping;
+            # publishing another copy here makes every image edit look like a
+            # new post in the backup channel.
+            print(
+                "备用频道主帖编辑跳过：未找到原帖映射，不会重新发布 "
+                f"main={main_channel_id}/{main_message_id} backup={backup_channel_id}"
             )
-            return copied is not None
+            return False
 
         _record_backup_post_mapping(
             main_channel_id,
@@ -1390,46 +1815,116 @@ async def _sync_main_post_edit_to_backup(
             "backup_message_id": resolved_backup_message_id,
         }
     backup_message_id = int(mapping["backup_message_id"])
+    mapping_transport = str(mapping.get("transport") or "")
+    attempted_transports = []
     try:
-        if _backup_channel_use_telethon(config):
-            await _edit_backup_post_via_telethon(
+        # A protocol-account mirror can fall back to the Bot API if that
+        # account is temporarily unavailable. Record the actual sender for
+        # new posts. For older mappings without that field, prefer the
+        # configured protocol account, then try the bot once: only the
+        # original sender can edit a channel post.
+        prefer_telethon = (
+            mapping_transport == "telethon"
+            or (not mapping_transport and _backup_channel_use_telethon(config))
+        )
+        if prefer_telethon:
+            attempted_transports.append("协议号")
+            try:
+                await _edit_backup_post_via_telethon(
+                    context,
+                    config,
+                    backup_channel_id,
+                    backup_message_id,
+                    source_message,
+                )
+                _record_backup_post_mapping(
+                    main_channel_id,
+                    main_message_id,
+                    backup_channel_id,
+                    backup_message_id,
+                    transport="telethon",
+                )
+                return True
+            except Exception as telethon_exc:
+                # A legacy mapping does not say whether a prior protocol
+                # mirror fell back to Bot API. For ordinary content, try the
+                # bot below before reporting an edit failure.
+                last_exc = telethon_exc
+        else:
+            last_exc = None
+
+        if _message_has_custom_emoji(source_message):
+            # The protocol sender is required to retain premium/custom emoji
+            # reliably. Leave the existing backup post intact rather than
+            # silently replacing its entities through the Bot API fallback.
+            detail = f"协议号编辑失败：{last_exc}" if last_exc is not None else "原帖由机器人发送"
+            print(
+                "备用频道主帖编辑跳过：帖子含会员表情，不会改用机器人以免表情丢失 "
+                f"main={main_channel_id}/{main_message_id} "
+                f"backup={backup_channel_id}/{backup_message_id}: {detail}"
+            )
+            return False
+
+        attempted_transports.append("机器人")
+        try:
+            await _edit_backup_post_via_bot(
                 context,
-                config,
                 backup_channel_id,
                 backup_message_id,
                 source_message,
             )
-        elif (media := _edited_message_media(source_message)) is not None:
-            await context.bot.edit_message_media(
-                chat_id=backup_channel_id,
-                message_id=backup_message_id,
-                media=media,
+            _record_backup_post_mapping(
+                main_channel_id,
+                main_message_id,
+                backup_channel_id,
+                backup_message_id,
+                transport="bot",
             )
-        elif getattr(source_message, "text", None) is not None:
-            await context.bot.edit_message_text(
-                chat_id=backup_channel_id,
-                message_id=backup_message_id,
-                text=source_message.text or "",
-                entities=getattr(source_message, "entities", None),
-                disable_web_page_preview=True,
-            )
-        elif getattr(source_message, "caption", None) is not None:
-            await context.bot.edit_message_caption(
-                chat_id=backup_channel_id,
-                message_id=backup_message_id,
-                caption=source_message.caption or "",
-                caption_entities=getattr(source_message, "caption_entities", None),
-            )
-        else:
-            return False
-        return True
+            return True
+        except Exception as bot_exc:
+            if last_exc is not None:
+                raise RuntimeError(
+                    f"协议号编辑失败：{last_exc}; 机器人编辑失败：{bot_exc}"
+                ) from bot_exc
+            raise
     except Exception as exc:
+        # Do not delete a mapping or create a replacement post after an edit
+        # failure. The existing backup message is still the only valid target;
+        # re-sending would duplicate a photo/video instead of editing it.
         if "message is not modified" not in str(exc).lower():
             print(
-                "备用频道主帖编辑同步失败 "
-                f"main={main_channel_id}/{main_message_id} backup={backup_channel_id}/{backup_message_id}: {exc}"
+                "备用频道主帖编辑同步失败，已保留原帖且不会重新发布 "
+                f"main={main_channel_id}/{main_message_id} backup={backup_channel_id}/{backup_message_id} "
+                f"transports={'→'.join(attempted_transports)}: {exc}"
             )
         return False
+
+
+async def _sync_main_post_edit_to_backup(
+    context: ContextTypes.DEFAULT_TYPE,
+    source_message,
+    config: dict,
+    *,
+    main_channel_id=None,
+    main_message_id=None,
+) -> bool:
+    """Synchronize a primary-post edit to every configured backup channel."""
+    resolved_main = _as_int(
+        main_channel_id if main_channel_id is not None else config.get("channel_id")
+    )
+    if resolved_main is None:
+        return False
+    results = []
+    for backup_channel_id in _backup_channel_ids(config, resolved_main):
+        results.append(await _sync_main_post_edit_to_one_backup(
+            context,
+            source_message,
+            config,
+            main_channel_id=resolved_main,
+            main_message_id=main_message_id,
+            backup_channel_id=backup_channel_id,
+        ))
+    return any(results)
 
 
 async def _publish_comment_to_backup_discussion(
@@ -3090,8 +3585,9 @@ def _promotable_backup_post_pairs(old_channel_id: int, backup_channel_id: int) -
             continue
         source_channel_id = _as_int(source_channel_text)
         source_message_id = _as_int(source_message_text)
-        target_channel_id = _as_int(mapping.get("backup_channel_id"))
-        target_message_id = _as_int(mapping.get("backup_message_id"))
+        mirror = _backup_post_mapping(source_channel_id, source_message_id, backup_channel_id)
+        target_channel_id = _as_int(mirror.get("backup_channel_id"))
+        target_message_id = _as_int(mirror.get("backup_message_id"))
         if (
             source_channel_id == old_channel_id
             and target_channel_id == backup_channel_id
@@ -3190,7 +3686,7 @@ def _relocate_checkin_posts(
     return moved
 
 
-def _promote_backup_channel_to_main(config: dict) -> dict:
+def _promote_backup_channel_to_main(config: dict, backup_slot: int = 1) -> dict:
     """Promote the configured mirror and migrate all locally mirrored indexes.
 
     This is intentionally local-file only: when a main channel is sealed we
@@ -3198,7 +3694,11 @@ def _promote_backup_channel_to_main(config: dict) -> dict:
     of the current-main index rather than leaving users with dead links.
     """
     old_channel_id = _as_int(config.get("channel_id"))
-    backup_channel_id = _backup_channel_id(config, old_channel_id)
+    backup_channel_id = (
+        _backup_channel_2_id(config, old_channel_id)
+        if backup_slot == 2
+        else _backup_channel_id(config, old_channel_id)
+    )
     if old_channel_id is None or backup_channel_id is None:
         raise ValueError("没有可提升的备用频道")
 
@@ -3266,9 +3766,13 @@ def _promote_backup_channel_to_main(config: dict) -> dict:
                 config[SUBMISSION_TARGETS_KEY] = targets
                 break
 
-    # The promoted channel cannot also remain the backup. Keep the existing
-    # transport/session choices so setting the next backup is a one-step action.
-    config["backup_channel_id"] = None
+    # The promoted channel cannot also remain a backup. When backup 2 is
+    # promoted, backup 1 remains the mirror for the new main channel.
+    if backup_slot == 2:
+        config["backup_channel_2_id"] = None
+    else:
+        config["backup_channel_id"] = _as_int(config.get("backup_channel_2_id"))
+        config["backup_channel_2_id"] = None
     save_publish_config(config)
     return {
         "old_channel_id": old_channel_id,
@@ -3925,10 +4429,7 @@ async def _handle_username_report_lookup(update: Update, context: ContextTypes.D
         return False
     raw_username = msg.text.strip()
     username = _normalize_report_username(raw_username)
-    visible_username = (
-        raw_username[1:] if raw_username.startswith("@") else raw_username
-    )
-    if not username or visible_username.lower() != username:
+    if not raw_username.startswith("@") or not username:
         return False
     report_id = _find_report_id_by_username(username)
     if not report_id and _create_report_from_indexed_username_posts(username):
@@ -4356,7 +4857,7 @@ async def _finalize_queued_main_publication(
             )
 
         if bool(publication.get("mirror_to_backup", False)):
-            await _mirror_main_post_to_backup(
+            await _mirror_main_post_to_backups(
                 context,
                 config,
                 channel_id,
@@ -5365,6 +5866,25 @@ def _apply_discussion_mapping_to_keyword_data(
     return changed
 
 
+def _discussion_mapping_unavailable(exc: Exception) -> bool:
+    """Whether Telegram reports that a channel post has no discussion parent.
+
+    ``GetDiscussionMessageRequest`` uses ``MESSAGE_ID_INVALID`` / “message ID
+    used in the peer was invalid” when the post has no linked-discussion copy.
+    That is an expected state for historical posts created before comments were
+    enabled, or for a backup channel without a linked discussion group.
+    """
+    detail = str(exc).lower()
+    return any(
+        marker in detail
+        for marker in (
+            "message id used in the peer was invalid",
+            "message_id_invalid",
+            "msg_id_invalid",
+        )
+    )
+
+
 async def _restore_cloned_discussion_mappings(
     context: ContextTypes.DEFAULT_TYPE,
     config: dict,
@@ -5444,10 +5964,19 @@ async def _restore_cloned_discussion_mappings(
             changed = True
         except Exception as exc:
             failed += 1
-            print(
-                "[历史主帖关联] 获取新频道讨论组映射失败 "
-                f"channel={target_channel_id} message={message_id}: {exc}"
-            )
+            if _discussion_mapping_unavailable(exc):
+                # This is not a transport or permission failure.  Leave the
+                # mapping absent so callers can safely skip only the optional
+                # backup-discussion copy instead of posting it standalone.
+                print(
+                    "[历史主帖关联] 帖子没有可用讨论组映射，已跳过 "
+                    f"channel={target_channel_id} message={message_id}"
+                )
+            else:
+                print(
+                    "[历史主帖关联] 获取新频道讨论组映射失败 "
+                    f"channel={target_channel_id} message={message_id}: {exc}"
+                )
     return resolved, failed, changed
 
 
@@ -8283,18 +8812,22 @@ async def _capture_comment_source_message(
                 if (
                     not submission_owns_write_report_link
                     and (
-                        _backup_channel_id(config, main_channel_id) is not None
+                        bool(_backup_channel_ids(config, main_channel_id))
                         or add_write_report_link
                     )
                 ):
-                    await _queue_main_channel_media_group_backup(context, msg)
+                    await _queue_main_channel_media_group_backup(
+                        context,
+                        msg,
+                        source_message=msg,
+                    )
             else:
                 if add_write_report_link and not submission_owns_write_report_link:
                     await _append_comment_submission_link_to_original_post(
                         context, msg, main_channel_id, msg.message_id
                     )
                 # A non-album post can be mirrored immediately.
-                await _mirror_main_post_to_backup(
+                await _mirror_main_post_to_backups(
                     context,
                     config,
                     main_channel_id,
@@ -8412,6 +8945,26 @@ async def _capture_comment_source_message(
     _save_comment_map(records)
     _update_keyword_comment_mapping(channel_id, channel_message_id, msg.chat_id, msg.message_id)
     print(f"✅ 已通过 Bot API 写入 discussion 映射 {channel_id}/{channel_message_id} -> {msg.chat_id}/{msg.message_id}")
+
+    # Some Telegram setups deliver a new channel post to this bot only as the
+    # linked discussion group's automatic forward.  An album still arrives as
+    # one update per item on this fallback path; copying each immediately
+    # destroys its media-group relationship in the backup channel.  Buffer by
+    # the source channel's IDs and copy the completed album in one operation.
+    if getattr(msg, "media_group_id", None):
+        await _queue_main_channel_media_group_backup(
+            context,
+            msg,
+            main_channel_id=channel_id,
+            main_message_id=channel_message_id,
+        )
+    else:
+        await _mirror_main_post_to_backups(
+            context,
+            config,
+            int(channel_id),
+            int(channel_message_id),
+        )
 
 
 
@@ -10485,6 +11038,7 @@ def _bot_publish_rule_keyboard(config: dict) -> InlineKeyboardMarkup:
 
 def publish_channel_keyboard(config: dict):
     backup_channel_id = _backup_channel_id(config)
+    backup_channel_2_id = _backup_channel_2_id(config)
     rows = [
         [InlineKeyboardButton("📚 投稿频道规则", callback_data="publish:submission_targets")],
         [InlineKeyboardButton("🤖 机器人发布规则", callback_data="publish:bot_publish_rule")],
@@ -10493,6 +11047,10 @@ def publish_channel_keyboard(config: dict):
             "✏️ 设置备用频道" if backup_channel_id is None else "✏️ 修改备用频道",
             callback_data="publish:set_backup_channel",
         )],
+        [InlineKeyboardButton(
+            "✏️ 设置备用频道 2" if backup_channel_2_id is None else "✏️ 修改备用频道 2",
+            callback_data="publish:set_backup_channel_2",
+        )],
     ]
     if backup_channel_id is not None:
         rows.append([InlineKeyboardButton(
@@ -10500,6 +11058,13 @@ def publish_channel_keyboard(config: dict):
             callback_data="publish:promote_backup_channel",
         )])
         rows.append([InlineKeyboardButton("🗑 清除备用频道", callback_data="publish:clear_backup_channel")])
+    if backup_channel_2_id is not None:
+        rows.append([InlineKeyboardButton(
+            "🚨 备用频道 2 升为主频道",
+            callback_data="publish:promote_backup_channel_2",
+        )])
+        rows.append([InlineKeyboardButton("🗑 清除备用频道 2", callback_data="publish:clear_backup_channel_2")])
+    if backup_channel_id is not None or backup_channel_2_id is not None:
         rows.append([InlineKeyboardButton(
             f"备用同步方式：{_backup_transport_label(config)}",
             callback_data="publish:backup_transport_toggle",
@@ -11345,7 +11910,7 @@ async def _handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 channel_id_int,
                 published.message_id,
             )
-        await _mirror_main_post_to_backup(
+        await _mirror_main_post_to_backups(
             context,
             config,
             channel_id_int,
@@ -12049,14 +12614,16 @@ async def _handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if action == "channel":
         main_channel_id = _as_int(config.get("channel_id"))
         backup_channel_id = _backup_channel_id(config, main_channel_id)
+        backup_channel_2_id = _backup_channel_2_id(config, main_channel_id)
         text = "\n".join([
             "📢 发布频道设置",
             "",
             f"主频道：{main_channel_id if main_channel_id is not None else '未设置'}",
             f"备用频道：{backup_channel_id if backup_channel_id is not None else '未设置'}",
-            f"备用同步方式：{_backup_transport_label(config) if backup_channel_id is not None else '未设置'}",
+            f"备用频道 2：{backup_channel_2_id if backup_channel_2_id is not None else '未设置'}",
+            f"备用同步方式：{_backup_transport_label(config) if backup_channel_id is not None or backup_channel_2_id is not None else '未设置'}",
             "",
-            "发布主帖时会先发到主频道，再自动镜像到备用频道。",
+            "发布主帖时会先发到主频道，再自动镜像到全部已设置的备用频道。",
             "关键词搜索、评论定位和报告仍只使用主频道。",
         ])
         return await query.edit_message_text(
@@ -12084,6 +12651,14 @@ async def _handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return await query.edit_message_text(
             "✏️ 设置备用频道\n\n请输入备用频道 ID，例如：\n-1001234567890\n\n"
             "之后每条主帖会自动镜像到备用频道；备用频道不会参与关键词搜索或评论定位。",
+            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ 返回频道设置", callback_data="publish:channel")]]),
+        )
+
+    if action == "set_backup_channel_2":
+        context.user_data["waiting_backup_channel_2_id"] = True
+        return await query.edit_message_text(
+            "✏️ 设置备用频道 2\n\n请输入备用频道 2 的频道 ID，例如：\n-1001234567890\n\n"
+            "主帖会同时镜像到备用频道和备用频道 2；两者共用当前同步方式与协议号设置。",
             reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ 返回频道设置", callback_data="publish:channel")]]),
         )
 
@@ -12146,21 +12721,74 @@ async def _handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
             ]),
         )
 
+    if action == "promote_backup_channel_2":
+        old_channel_id = _as_int(config.get("channel_id"))
+        backup_channel_id = _backup_channel_2_id(config, old_channel_id)
+        if old_channel_id is None or backup_channel_id is None:
+            return await query.answer("请先设置备用频道 2。", show_alert=True)
+        pair_count = len(_promotable_backup_post_pairs(old_channel_id, backup_channel_id))
+        return await query.edit_message_text(
+            "🚨 备用频道 2 升为主频道\n\n"
+            f"当前主频道：{old_channel_id}\n"
+            f"将提升的备用频道 2：{backup_channel_id}\n"
+            f"可直接接管的镜像帖子：{pair_count} 条\n\n"
+            "确认后会将备用频道 2 设为新主频道，并迁移已镜像帖索引。"
+            "原备用频道会保留，继续作为新主频道的备用频道。",
+            reply_markup=InlineKeyboardMarkup([
+                [InlineKeyboardButton("✅ 确认提升", callback_data="publish:confirm_promote_backup_channel_2")],
+                [InlineKeyboardButton("⬅️ 取消", callback_data="publish:channel")],
+            ]),
+        )
+
+    if action == "confirm_promote_backup_channel_2":
+        try:
+            result = _promote_backup_channel_to_main(config, backup_slot=2)
+        except ValueError as exc:
+            return await query.answer(str(exc), show_alert=True)
+        except Exception as exc:
+            print(f"备用频道 2 提升失败: {exc}")
+            return await query.answer("提升失败，配置未完成切换，请稍后重试。", show_alert=True)
+        target_message_ids = [target_id for _source_id, target_id in result["message_pairs"]]
+        if target_message_ids:
+            notify_chat_id = query.message.chat_id if query.message else query.from_user.id
+            context.application.create_task(
+                _resolve_promoted_discussions_task(
+                    context, result["new_channel_id"], target_message_ids, notify_chat_id
+                ),
+                name=f"promoted-backup-2-discussions:{result['new_channel_id']}",
+            )
+        return await query.edit_message_text(
+            "✅ 已完成备用频道 2 升主频道\n\n"
+            f"新主频道：{result['new_channel_id']}\n"
+            f"已迁移镜像帖子索引：{len(result['message_pairs'])} 条\n\n"
+            "原备用频道已保留，会继续同步新主频道内容。",
+            reply_markup=publish_channel_keyboard(config),
+        )
+
     if action == "clear_backup_channel":
         _remove_backup_channel_route(config, _as_int(config.get("channel_id")))
         config["backup_channel_id"] = None
-        config["backup_channel_use_telethon"] = False
-        config["backup_channel_session"] = ""
-        config["backup_channel_listen_session"] = ""
-        config["backup_channel_forward_session"] = ""
+        if _backup_channel_2_id(config) is None:
+            config["backup_channel_use_telethon"] = False
+            config["backup_channel_session"] = ""
+            config["backup_channel_listen_session"] = ""
+            config["backup_channel_forward_session"] = ""
         save_publish_config(config)
         return await query.edit_message_text(
             "✅ 已清除备用频道。",
             reply_markup=publish_channel_keyboard(config),
         )
 
+    if action == "clear_backup_channel_2":
+        config["backup_channel_2_id"] = None
+        save_publish_config(config)
+        return await query.edit_message_text(
+            "✅ 已清除备用频道 2。",
+            reply_markup=publish_channel_keyboard(config),
+        )
+
     if action == "backup_transport_toggle":
-        if _backup_channel_id(config) is None:
+        if not _backup_channel_ids(config):
             return await query.answer("请先设置备用频道。", show_alert=True)
         enabled = not _backup_channel_use_telethon(config)
         config["backup_channel_use_telethon"] = enabled
@@ -13285,9 +13913,17 @@ async def _queue_media_group_submission(update, context: ContextTypes.DEFAULT_TY
     entry["message_ids"].sort()
     entry["revision"] = int(entry.get("revision") or 0) + 1
 
+    # Proof albums are review-only and do not go through the clone/upload
+    # path that needs the longer debounce for ordinary 投稿 media groups.
+    wait_seconds = (
+        PROOF_MEDIA_GROUP_WAIT_SECONDS
+        if context.user_data.get(PENDING_PROOF_KEY)
+        else MEDIA_GROUP_WAIT_SECONDS
+    )
+
     context.job_queue.run_once(
         _flush_media_group_submission,
-        when=MEDIA_GROUP_WAIT_SECONDS,
+        when=wait_seconds,
         data={"key": key, "revision": entry["revision"]},
         name=f"publish-media-group:{key}",
         chat_id=msg.chat_id,
@@ -14723,6 +15359,23 @@ async def _handle_text_input(update: Update, context: ContextTypes.DEFAULT_TYPE)
         save_publish_config(config)
         return await update.message.reply_text(
             f"✅ 已保存备用频道：{backup_channel_id}\n主帖将同步镜像到该频道。",
+            reply_markup=publish_channel_keyboard(config),
+        )
+
+    if context.user_data.get("waiting_backup_channel_2_id"):
+        context.user_data["waiting_backup_channel_2_id"] = False
+        try:
+            backup_channel_id = int(update.message.text.strip())
+        except (TypeError, ValueError):
+            return await update.message.reply_text("❗ 频道 ID 格式错误，例如：-1001234567890")
+        main_channel_id = _as_int(config.get("channel_id"))
+        backup_channel_1_id = _backup_channel_id(config, main_channel_id)
+        if backup_channel_id in {main_channel_id, backup_channel_1_id}:
+            return await update.message.reply_text("❗ 备用频道 2 不能与主频道或备用频道相同，请重新输入。")
+        config["backup_channel_2_id"] = backup_channel_id
+        save_publish_config(config)
+        return await update.message.reply_text(
+            f"✅ 已保存备用频道 2：{backup_channel_id}\n主帖将同时镜像到两个备用频道。",
             reply_markup=publish_channel_keyboard(config),
         )
 

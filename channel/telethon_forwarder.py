@@ -1599,9 +1599,10 @@ async def _ensure_client_unlocked(
                                 f"{chat_id}/{message.id} -> {target_id}/{target_message_id}"
                             )
                     except Exception as exc:
-                        # Telegram reports an error when an edit has no actual
-                        # change; it is harmless and should not flood logs.
-                        if "message is not modified" not in str(exc).lower():
+                        # Telethon variants use both “message is not modified”
+                        # and “content of the message was not modified” for an
+                        # idempotent edit.  Neither indicates a sync failure.
+                        if "not modified" not in str(exc).lower():
                             print(
                                 f"⚠️ 同步频道编辑失败: {exc} "
                                 f"(来源: {chat_id}/{message.id} → 目标: {target_id}/{target_message_id})"

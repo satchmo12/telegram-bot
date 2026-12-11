@@ -23,6 +23,7 @@ from telegram.ext import (
     filters,
 )
 
+from admin_permissions import is_owner_or_super_admin
 from forward.message_forward import build_message_payload
 from group.grouplist import load_users
 from group.verification_challenge import (
@@ -106,6 +107,9 @@ def _new_lottery(chat_id: int, owner_id: int) -> dict:
         "draw_at": 0,
         "minimum_participants": 1,
         "prizes": [],
+        # Winners explicitly assigned to a prize before the draw. This is
+        # intentionally never rendered in public lottery cards.
+        "preset_winners": [],
         "requirements": {
             "username": False,
             "min_messages": 0,
@@ -696,6 +700,11 @@ def _format_draw_result(
             prize = html.escape(str(item.get("prize") or "未命名奖品"))
             winner_name = html.escape(str(item.get("name") or "用户"))
             lines.append(f"{index}. 🎁 {prize}：{winner_name}")
+        if threshold_unmet:
+            lines.append(
+                f"\n达标参与者未达到开奖条件（{qualified_count}/{_required_participants(record)}），"
+                "仅内定奖品已开奖，其余奖品不开奖。"
+            )
     elif threshold_unmet:
         lines.append(
             f"达标参与者未达到开奖条件（{qualified_count}/{_required_participants(record)}），本次全部不中奖。"
@@ -816,6 +825,120 @@ def _prizes_keyboard(record: dict) -> InlineKeyboardMarkup:
     if len(record.get("prizes", [])) < MAX_PRIZES:
         rows.append([InlineKeyboardButton("➕ 添加奖品", callback_data=f"{CALLBACK_PREFIX}:prize_add:{lid}")])
     rows.append([InlineKeyboardButton("⬅️ 返回编辑", callback_data=f"{CALLBACK_PREFIX}:edit:{lid}")])
+    return InlineKeyboardMarkup(rows)
+
+
+def _preset_winners(record: dict) -> list[dict]:
+    """Return the private, prize-specific winners configured for a lottery."""
+    raw = record.get("preset_winners") if isinstance(record, dict) else None
+    if not isinstance(raw, list):
+        raw = []
+        if isinstance(record, dict):
+            record["preset_winners"] = raw
+    return raw
+
+
+def _usable_preset_winners(record: dict) -> list[dict]:
+    """Keep at most one valid preset per physical prize slot and user."""
+    prizes = record.get("prizes", []) or []
+    used_by_prize: dict[int, int] = {}
+    seen_users: set[int] = set()
+    result = []
+    for item in _preset_winners(record):
+        if not isinstance(item, dict):
+            continue
+        try:
+            prize_index = int(item.get("prize_index"))
+            user_id = int(item.get("user_id"))
+        except (TypeError, ValueError):
+            continue
+        if not 0 <= prize_index < len(prizes) or user_id <= 0:
+            continue
+        prize = prizes[prize_index]
+        if not isinstance(prize, dict):
+            continue
+        capacity = max(0, int(prize.get("count", 1) or 1))
+        if used_by_prize.get(prize_index, 0) >= capacity or user_id in seen_users:
+            continue
+        used_by_prize[prize_index] = used_by_prize.get(prize_index, 0) + 1
+        seen_users.add(user_id)
+        result.append(item)
+    return result
+
+
+def _preset_winners_text(record: dict) -> str:
+    prizes = record.get("prizes", []) or []
+    winners = _usable_preset_winners(record)
+    lines = [
+        "🎯 <b>内定中奖人</b>",
+        "仅机器人所有者或超级管理员可查看和修改。",
+        "开奖时将优先发放内定奖品，剩余奖品再从达标参与者中抽取。",
+    ]
+    if not winners:
+        lines.extend(["", "暂未设置内定中奖人。"])
+    else:
+        lines.append("")
+        for index, item in enumerate(winners, start=1):
+            prize_index = int(item["prize_index"])
+            prize = prizes[prize_index]
+            prize_name = html.escape(str(prize.get("name") or "未命名奖品"))
+            name = html.escape(str(item.get("name") or item.get("user_id") or "未知用户"))
+            username = str(item.get("username") or "").strip().lstrip("@")
+            username_text = f" ｜ @{html.escape(username)}" if username else ""
+            lines.append(
+                f"{index}. 🎁 {prize_name}：{name}{username_text} ｜ <code>{item.get('user_id')}</code>"
+            )
+    return "\n".join(lines)
+
+
+def _preset_winners_keyboard(record: dict) -> InlineKeyboardMarkup:
+    lid = record["id"]
+    rows = []
+    for index, item in enumerate(_preset_winners(record)):
+        if not isinstance(item, dict):
+            continue
+        label = str(item.get("name") or item.get("username") or item.get("user_id") or "未知用户")[:32]
+        rows.append([InlineKeyboardButton(
+            f"🗑 移除 {label}", callback_data=f"{CALLBACK_PREFIX}:preset_delete:{lid}:{index}"
+        )])
+    if _available_preset_prize_indexes(record):
+        rows.append([InlineKeyboardButton(
+            "➕ 增加内定中奖人", callback_data=f"{CALLBACK_PREFIX}:preset_add:{lid}"
+        )])
+    rows.append([InlineKeyboardButton("⬅️ 返回参与用户", callback_data=f"{CALLBACK_PREFIX}:participants:{lid}:1")])
+    return InlineKeyboardMarkup(rows)
+
+
+def _available_preset_prize_indexes(record: dict) -> list[int]:
+    assigned: dict[int, int] = {}
+    for item in _usable_preset_winners(record):
+        prize_index = int(item["prize_index"])
+        assigned[prize_index] = assigned.get(prize_index, 0) + 1
+    available = []
+    for index, prize in enumerate(record.get("prizes", []) or []):
+        if not isinstance(prize, dict):
+            continue
+        if assigned.get(index, 0) < max(0, int(prize.get("count", 1) or 1)):
+            available.append(index)
+    return available
+
+
+def _preset_prize_selector_keyboard(record: dict) -> InlineKeyboardMarkup:
+    lid = record["id"]
+    assigned: dict[int, int] = {}
+    for item in _usable_preset_winners(record):
+        prize_index = int(item["prize_index"])
+        assigned[prize_index] = assigned.get(prize_index, 0) + 1
+    rows = []
+    for index in _available_preset_prize_indexes(record):
+        prize = record["prizes"][index]
+        label = str(prize.get("name") or "未命名奖品")[:36]
+        count = max(0, int(prize.get("count", 1) or 1))
+        rows.append([InlineKeyboardButton(
+            f"🎁 {label}（已内定 {assigned.get(index, 0)}/{count}）",
+            callback_data=f"{CALLBACK_PREFIX}:preset_select_prize:{lid}:{index}",
+        )])
+    rows.append([InlineKeyboardButton("⬅️ 返回内定中奖人", callback_data=f"{CALLBACK_PREFIX}:preset_winners:{lid}")])
     return InlineKeyboardMarkup(rows)
 
 
@@ -1512,13 +1635,35 @@ async def _draw_if_due(context: ContextTypes.DEFAULT_TYPE, record: dict) -> bool
     if mode == DRAW_MODE_FULL and len(participants) < required:
         return False
 
-    pool = [] if threshold_unmet else list(participants)
+    preset_by_prize: dict[int, list[dict]] = {}
+    for preset in _usable_preset_winners(record):
+        preset_by_prize.setdefault(int(preset["prize_index"]), []).append(preset)
+    preset_user_ids = {
+        int(item["user_id"])
+        for values in preset_by_prize.values()
+        for item in values
+    }
+    # A user preselected for one prize must not also receive a random prize.
+    pool = [] if threshold_unmet else [
+        participant for participant in participants
+        if int(participant.get("user_id", 0) or 0) not in preset_user_ids
+    ]
     random.shuffle(pool)
     winners = []
-    for prize in record.get("prizes", []):
+    for prize_index, prize in enumerate(record.get("prizes", [])):
         if not isinstance(prize, dict):
             continue
+        preset_for_prize = iter(preset_by_prize.get(prize_index, []))
         for _ in range(max(0, int(prize.get("count", 1) or 1))):
+            preset = next(preset_for_prize, None)
+            if preset:
+                winners.append({
+                    "prize": prize.get("name", "奖品"),
+                    "user_id": preset.get("user_id"),
+                    "name": preset.get("name", "用户"),
+                    "preset": True,
+                })
+                continue
             if not pool:
                 break
             winner = pool.pop()
@@ -2041,6 +2186,7 @@ def _participants_keyboard(
     *,
     eligible_only: bool = False,
     can_manage_delegates: bool = False,
+    can_manage_preset_winners: bool = False,
     return_to_manager_panel: bool = False,
 ) -> InlineKeyboardMarkup:
     all_entries = _participant_entries(record)
@@ -2062,6 +2208,8 @@ def _participants_keyboard(
     rows.append([InlineKeyboardButton("➕ 添加参与抽奖用户", callback_data=f"{CALLBACK_PREFIX}:manual_add:{record['id']}")])
     if can_manage_delegates:
         rows.append([InlineKeyboardButton("👮 添加用户管理人员", callback_data=f"{CALLBACK_PREFIX}:participant_managers:{record['id']}")])
+    if can_manage_preset_winners:
+        rows.append([InlineKeyboardButton("🎯 内定中奖人", callback_data=f"{CALLBACK_PREFIX}:preset_winners:{record['id']}")])
     back_action = "manager_panel" if return_to_manager_panel else "view"
     back_label = "⬅️ 返回管理面板" if return_to_manager_panel else "⬅️ 返回抽奖详情"
     rows.append([InlineKeyboardButton(back_label, callback_data=f"{CALLBACK_PREFIX}:{back_action}:{record['id']}")])
@@ -2296,6 +2444,7 @@ async def event_lottery_callback(update: Update, context: ContextTypes.DEFAULT_T
                 page,
                 eligible_only=eligible_only,
                 can_manage_delegates=is_group_manager,
+                can_manage_preset_winners=is_owner_or_super_admin(context, query.from_user.id),
                 return_to_manager_panel=not is_group_manager,
             ),
             disable_web_page_preview=True,
@@ -2308,6 +2457,69 @@ async def event_lottery_callback(update: Update, context: ContextTypes.DEFAULT_T
             _participant_manager_card_text(record),
             parse_mode="HTML",
             reply_markup=_participant_manager_card_keyboard(record),
+        )
+    if action == "preset_winners":
+        if not is_owner_or_super_admin(context, query.from_user.id):
+            return await query.answer("仅机器人所有者或超级管理员可查看内定中奖人。", show_alert=True)
+        await query.answer()
+        return await query.edit_message_text(
+            _preset_winners_text(record),
+            parse_mode="HTML",
+            reply_markup=_preset_winners_keyboard(record),
+        )
+    if action == "preset_add":
+        if not is_owner_or_super_admin(context, query.from_user.id):
+            return await query.answer("仅机器人所有者或超级管理员可设置内定中奖人。", show_alert=True)
+        if record.get("status") == "drawn":
+            return await query.answer("抽奖已开奖，不能再设置内定中奖人。", show_alert=True)
+        if not _available_preset_prize_indexes(record):
+            return await query.answer("没有可供内定的奖品名额，请先添加奖品或移除现有内定人选。", show_alert=True)
+        await query.answer()
+        return await query.edit_message_text(
+            "🎁 请选择要内定的奖品：",
+            reply_markup=_preset_prize_selector_keyboard(record),
+        )
+    if action == "preset_select_prize" and len(parts) >= 4:
+        if not is_owner_or_super_admin(context, query.from_user.id):
+            return await query.answer("仅机器人所有者或超级管理员可设置内定中奖人。", show_alert=True)
+        try:
+            prize_index = int(parts[3])
+        except (TypeError, ValueError):
+            return await query.answer("奖品无效。", show_alert=True)
+        if record.get("status") == "drawn" or prize_index not in _available_preset_prize_indexes(record):
+            return await query.answer("该奖品已无可内定名额，请重新选择。", show_alert=True)
+        prize = record.get("prizes", [])[prize_index]
+        _start_editor_input_stage(query, context, lottery_id, "preset_winner")
+        context.user_data[DRAFT_KEY]["preset_prize_index"] = prize_index
+        context.user_data[DRAFT_KEY]["return_to"] = "preset_winners"
+        await query.answer()
+        return await query.edit_message_text(
+            "请输入内定中奖人的用户ID或用户名。\n"
+            f"奖品：{html.escape(str(prize.get('name') or '未命名奖品'))}\n"
+            "用户名需是机器人已记录的抽奖发布群成员；使用用户ID可直接设置。",
+            parse_mode="HTML",
+            reply_markup=InlineKeyboardMarkup([[
+                InlineKeyboardButton("⬅️ 返回内定中奖人", callback_data=f"{CALLBACK_PREFIX}:preset_winners:{lottery_id}")
+            ]]),
+        )
+    if action == "preset_delete" and len(parts) >= 4:
+        if not is_owner_or_super_admin(context, query.from_user.id):
+            return await query.answer("仅机器人所有者或超级管理员可设置内定中奖人。", show_alert=True)
+        try:
+            index = int(parts[3])
+        except (TypeError, ValueError):
+            return await query.answer("内定中奖人无效。", show_alert=True)
+        winners = _preset_winners(record)
+        if not 0 <= index < len(winners):
+            return await query.answer("内定中奖人不存在。", show_alert=True)
+        winners.pop(index)
+        record["updated_at"] = int(time.time())
+        _save(context, data)
+        await query.answer("已移除内定中奖人")
+        return await query.edit_message_text(
+            _preset_winners_text(record),
+            parse_mode="HTML",
+            reply_markup=_preset_winners_keyboard(record),
         )
     if action == "manual_add":
         if not await _can_manage_participants(context, record, query.from_user.id):
@@ -2513,11 +2725,30 @@ async def event_lottery_callback(update: Update, context: ContextTypes.DEFAULT_T
         return await query.edit_message_text("请输入奖品，格式：奖品名称 x 数量\n例如：手机 x 2", reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ 返回奖品设置", callback_data=f"{CALLBACK_PREFIX}:prizes:{lottery_id}")]]))
     if action == "prize_delete" and len(parts) >= 4:
         index = int(parts[3])
+        removed_preset_count = 0
         if 0 <= index < len(record.get("prizes", [])):
             record["prizes"].pop(index)
+            adjusted_presets = []
+            for preset in _preset_winners(record):
+                if not isinstance(preset, dict):
+                    continue
+                try:
+                    preset_prize_index = int(preset.get("prize_index"))
+                except (TypeError, ValueError):
+                    continue
+                if preset_prize_index == index:
+                    removed_preset_count += 1
+                    continue
+                if preset_prize_index > index:
+                    preset = {**preset, "prize_index": preset_prize_index - 1}
+                adjusted_presets.append(preset)
+            record["preset_winners"] = adjusted_presets
             record["updated_at"] = int(time.time())
             _save(context, data)
-        await query.answer("已删除奖品")
+        notice = "已删除奖品"
+        if removed_preset_count:
+            notice += f"，同时移除了 {removed_preset_count} 位对应的内定中奖人"
+        await query.answer(notice)
         return await query.edit_message_text("🎁 奖品设置", reply_markup=_prizes_keyboard(record))
     if action == "requirements":
         await query.answer()
@@ -2781,14 +3012,18 @@ async def _handle_editor_input(update: Update, context: ContextTypes.DEFAULT_TYP
     record = _record(data, stage.get("id"))
     is_group_manager = bool(record) and await _can_manage(context, update.effective_user.id, int(record["chat_id"]))
     is_participant_manager = bool(record) and _is_participant_manager(record, update.effective_user.id)
-    can_handle_stage = is_group_manager or (
-        bool(stage.get("participant_manager_input")) and is_participant_manager
+    field = str(stage.get("field") or "")
+    can_handle_stage = (
+        is_owner_or_super_admin(context, update.effective_user.id)
+        if field == "preset_winner"
+        else is_group_manager or (
+            bool(stage.get("participant_manager_input")) and is_participant_manager
+        )
     )
     if not record or not can_handle_stage:
         context.user_data.pop(DRAFT_KEY, None)
         await update.message.reply_text("❌ 抽奖不存在或你没有管理权限。")
         return True
-    field = str(stage.get("field") or "")
     text = (update.message.text or "").strip()
     if text in {"取消", "返回"}:
         context.user_data.pop(DRAFT_KEY, None)
@@ -2815,6 +3050,13 @@ async def _handle_editor_input(update: Update, context: ContextTypes.DEFAULT_TYP
                     reply_markup=_target_requirements_keyboard(record, index),
                 )
                 return True
+        if stage.get("return_to") == "preset_winners":
+            await update.message.reply_text(
+                _preset_winners_text(record),
+                parse_mode="HTML",
+                reply_markup=_preset_winners_keyboard(record),
+            )
+            return True
         await update.message.reply_text(_editor_text(record, context), reply_markup=_editor_keyboard(record))
         return True
 
@@ -2906,6 +3148,27 @@ async def _handle_editor_input(update: Update, context: ContextTypes.DEFAULT_TYP
                 "added_by": _actor_snapshot(update.effective_user),
                 "added_at": int(time.time()),
             }
+        elif field == "preset_winner":
+            if record.get("status") == "drawn":
+                raise ValueError("抽奖已开奖，不能再设置内定中奖人。")
+            try:
+                prize_index = int(stage.get("preset_prize_index"))
+            except (TypeError, ValueError) as exc:
+                raise ValueError("未选择有效奖品，请重新设置。") from exc
+            if prize_index not in _available_preset_prize_indexes(record):
+                raise ValueError("该奖品已无可内定名额，请重新选择。")
+            target = _resolve_known_lottery_user(record, text)
+            if any(
+                int(item.get("user_id", 0) or 0) == int(target["user_id"])
+                for item in _usable_preset_winners(record)
+            ):
+                raise ValueError("该用户已经是本抽奖的内定中奖人。")
+            _preset_winners(record).append({
+                **target,
+                "prize_index": prize_index,
+                "set_by": _actor_snapshot(update.effective_user),
+                "set_at": int(time.time()),
+            })
         elif field == "target_follow":
             if len(record.get("follow_targets", [])) >= MAX_TARGETS:
                 raise ValueError(f"最多只能设置 {MAX_TARGETS} 个关注目标。")
@@ -2993,6 +3256,13 @@ async def _handle_editor_input(update: Update, context: ContextTypes.DEFAULT_TYP
                 reply_markup=_target_requirements_keyboard(record, index),
             )
             return True
+    if stage.get("return_to") == "preset_winners":
+        await update.message.reply_text(
+            _preset_winners_text(record),
+            parse_mode="HTML",
+            reply_markup=_preset_winners_keyboard(record),
+        )
+        return True
     if stage.get("return_to") == "participants":
         participants_text, page = _participants_text(record, context, 1)
         await update.message.reply_text(
@@ -3002,6 +3272,7 @@ async def _handle_editor_input(update: Update, context: ContextTypes.DEFAULT_TYP
                 record,
                 page,
                 can_manage_delegates=is_group_manager,
+                can_manage_preset_winners=is_owner_or_super_admin(context, update.effective_user.id),
                 return_to_manager_panel=not is_group_manager,
             ),
         )
@@ -3170,9 +3441,11 @@ def register_event_lottery_handlers(app):
         group=-100,
     )
     app.add_handler(CallbackQueryHandler(event_lottery_callback, pattern=rf"^{CALLBACK_PREFIX}:"))
-    # Take private lottery-management input before bot.py's group=0
-    # bidirectional-forward handler. Unrelated messages still fall through.
-    app.add_handler(MessageHandler(filters.ChatType.PRIVATE & (~filters.COMMAND), event_lottery_text), group=-18)
+    # Take private lottery-management input before username-report lookup
+    # (group -21) and bot.py's group=0 bidirectional-forward handler. In
+    # particular, a configured @username must be consumed as a lottery input,
+    # not opened as a user report. Unrelated messages still fall through.
+    app.add_handler(MessageHandler(filters.ChatType.PRIVATE & (~filters.COMMAND), event_lottery_text), group=-22)
     # This must run before the general group text interceptors. In particular,
     # member-tag handling also occupies group -19; PTB invokes only one matching
     # handler per group, which previously prevented lottery messages from being

@@ -10,7 +10,7 @@
                     "targets": [],
                     "source_title": "成都【女儿国】老师榜单",
                     "target_title": "",
-                    "enabled": false,
+                    "enabled": true,
                     "mode": "listen",
                     "filter": "all",
                     "exclude_channels": [],

@@ -36,6 +36,8 @@ from telegram.ext import ContextTypes
 
 _BACKGROUND_TASKS = set()
 SLOW_HANDLER_SECONDS = 0.8
+MAX_CONCURRENT_AI_REPLIES = 4
+_ACTIVE_AI_REPLIES = 0
 
 
 async def _run_background_task(label: str, coroutine):
@@ -67,7 +69,19 @@ async def _check_ads_then_run_ai_reply(
     is_ad = await check_for_ads(update, context)
     if is_ad:
         return
-    await ai_group_reply_handler(update, context)
+
+    # The per-chat AI guard prevents duplicate replies within one group, but a
+    # spike across many groups could still start a large number of expensive
+    # model requests at once.  Cap them globally so moderation and ordinary
+    # bot replies retain their connection-pool capacity and responsiveness.
+    global _ACTIVE_AI_REPLIES
+    if _ACTIVE_AI_REPLIES >= MAX_CONCURRENT_AI_REPLIES:
+        return
+    _ACTIVE_AI_REPLIES += 1
+    try:
+        await ai_group_reply_handler(update, context)
+    finally:
+        _ACTIVE_AI_REPLIES -= 1
 
 
 async def message_router(update: Update, context: ContextTypes.DEFAULT_TYPE):

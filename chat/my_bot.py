@@ -1078,7 +1078,7 @@ async def ad_push_to(context: ContextTypes.DEFAULT_TYPE):
                 print(f"⚠️ 群广告间隔发送失败 ad={ad_id} chat={chat_id}: {exc}")
 
 @group_allowed
-@register_command("叫", "说", "讲")
+# @register_command("叫", "说", "讲")
 async def speak_to_voice(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     # bot_name = str(context.application.bot_data.get("name", "")).strip()

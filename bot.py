@@ -291,6 +291,22 @@ REPLY_BOTTLE = "reply_bottle"
 
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 
+# PTB processes updates serially unless a concurrency value is supplied.  A
+# busy group can otherwise make unrelated chats wait behind a slow API call.
+# Keep the defaults deliberately bounded and allow deployment-specific tuning
+# without a code change.
+DEFAULT_UPDATE_CONCURRENCY = 32
+DEFAULT_CONNECTION_POOL_SIZE = 128
+
+
+def _bounded_env_int(name: str, default: int, *, minimum: int, maximum: int) -> int:
+    """Read a safe positive runtime limit from the environment."""
+    try:
+        value = int(str(os.getenv(name, default)).strip())
+    except (TypeError, ValueError):
+        value = default
+    return max(minimum, min(maximum, value))
+
 async def get_file_id(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     photo = update.message.photo[-1]
@@ -1377,14 +1393,36 @@ def create_app(bot_cfg: dict):
         f"features={','.join(bot_cfg.get('enabled_features', []))}"
     )
 
+    update_concurrency = _bounded_env_int(
+        "BOT_UPDATE_CONCURRENCY",
+        DEFAULT_UPDATE_CONCURRENCY,
+        minimum=1,
+        maximum=128,
+    )
+    connection_pool_size = _bounded_env_int(
+        "BOT_CONNECTION_POOL_SIZE",
+        DEFAULT_CONNECTION_POOL_SIZE,
+        minimum=update_concurrency + 8,
+        maximum=512,
+    )
     request = HTTPXRequest(
         connect_timeout=10.0,
         read_timeout=30.0,
-        connection_pool_size=100,
+        connection_pool_size=connection_pool_size,
         pool_timeout=20.0,
     )
 
-    app = ApplicationBuilder().token(token).request(request).build()
+    app = (
+        ApplicationBuilder()
+        .token(token)
+        .request(request)
+        .concurrent_updates(update_concurrency)
+        .build()
+    )
+    write_startup_debug(
+        f"[create_app] bot={bot_name} update_concurrency={update_concurrency} "
+        f"connection_pool_size={connection_pool_size}"
+    )
 
     app.bot_data["owner_id"] = owner_id  # ✅ 绑定到当前机器人
     app.bot_data["token"] = token

@@ -635,13 +635,6 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         if filter_type == "video" and not (msg.video or has_gif):
             continue
 
-        text = getattr(msg, "text", None) or getattr(msg, "caption", None) or ""
-        entities = getattr(msg, "entities", None) if getattr(msg, "text", None) else getattr(msg, "caption_entities", None)
-        if _should_skip_by_words(rule, text):
-            continue
-        if _should_skip_by_links(rule, text, entities):
-            continue
-
         bot_name = get_runtime_bot_name() or getattr(context.bot, "username", "")
         print(
             f"📥 监听到频道消息: bot={bot_name} source={list(source_channel_ids)} "
@@ -651,6 +644,11 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         # === MediaGroup 处理 ===
         media_group_id = getattr(msg, "media_group_id", None)
         if media_group_id:
+            # Telegram only puts an album caption on one item (normally the
+            # first).  Applying keyword/link rules per item would discard the
+            # caption-less images and turn a full album into a single photo.
+            # Cache every item first; _flush_media_group applies these rules
+            # once to the complete album.
             group_key = _get_media_group_key(msg, idx)
             MEDIA_GROUP_CACHE.setdefault(group_key, []).append(msg)
 
@@ -661,6 +659,13 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
             MEDIA_GROUP_TASKS[group_key] = asyncio.create_task(
                 _flush_media_group(group_key, rule.get("targets", []), rule, context)
                 )
+            continue
+
+        text = getattr(msg, "text", None) or getattr(msg, "caption", None) or ""
+        entities = getattr(msg, "entities", None) if getattr(msg, "text", None) else getattr(msg, "caption_entities", None)
+        if _should_skip_by_words(rule, text):
+            continue
+        if _should_skip_by_links(rule, text, entities):
             continue
 
         # === 单条消息处理 ===

@@ -215,5 +215,6 @@
     "backup_channel_routes": {},
     "checkin_auto_reaction_enabled": false,
     "checkin_auto_reaction_emoji": "",
-    "checkin_buttons": []
+    "checkin_buttons": [],
+    "backup_channel_2_id": null
 }
