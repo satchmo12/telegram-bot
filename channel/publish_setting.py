@@ -136,6 +136,11 @@ GROUP_KEYWORD_REPLY_PAGE_SIZE = 10
 GROUP_KEYWORD_REPLY_CACHE_TTL_SEC = 600
 GROUP_KEYWORD_REPLY_CACHE_MAX_ENTRIES = 100
 _GROUP_KEYWORD_REPLY_CACHE: dict[str, dict] = {}
+# A broad group-keyword match can contain hundreds of posts from one channel.
+# Keep the channel's public/private link prefix in app-local runtime state so
+# rendering those results does not make one ``getChat`` API request per post.
+CHANNEL_LINK_CACHE_KEY = "publish_channel_link_prefix_cache"
+CHANNEL_LINK_CACHE_TTL_SEC = 600
 # Discussion-parent recovery may involve protocol requests.  Do not make a
 # broad keyword search wait on every historical result before showing it.
 KEYWORD_DISCUSSION_MAPPING_RECOVERY_LIMIT = 20
@@ -258,6 +263,14 @@ MAIN_CHANNEL_MEDIA_GROUP_BACKUP_WAIT_SECONDS = 30.0
 # nearly simultaneously.  This transient guard prevents both update paths from
 # creating duplicate backup copies before the persistent mapping is written.
 BACKUP_MIRROR_INFLIGHT_KEY = "publish_backup_mirror_inflight"
+# Every route that can observe a newly published channel post (the approval
+# flow, channel_post, and a linked-discussion forward) may request the same
+# backup at nearly the same time.  The persistent source→backup mapping is
+# written only after Telegram accepts the copy, so the short-lived inflight
+# set alone cannot make a second caller see that first pending copy.  Keep one
+# app-local lock around the check-and-copy transaction to make the mapping an
+# effective deduplication barrier.
+BACKUP_MIRROR_LOCK_KEY = "publish_backup_mirror_lock"
 # Keep protocol-account backup delivery reliable without falling back to the
 # Bot API, which can degrade premium/custom emoji. These are retry attempts in
 # addition to the original send.
@@ -1412,7 +1425,7 @@ async def _retry_backup_mirror(context: ContextTypes.DEFAULT_TYPE) -> None:
     )
 
 
-async def _mirror_main_post_to_backup(
+async def _mirror_main_post_to_backup_once(
     context: ContextTypes.DEFAULT_TYPE,
     config: dict,
     main_channel_id: int,
@@ -1422,7 +1435,7 @@ async def _mirror_main_post_to_backup(
     main_message_ids: Optional[list[int]] = None,
     _retry_attempt: int = 0,
 ):
-    """Copy a finalized main post to its optional backup channel.
+    """Perform one checked copy while the caller owns the backup-mirror lock.
 
     A backup failure must not roll back the successfully published primary post.
     Keyword/report routing remains bound to the primary channel only.
@@ -1576,6 +1589,41 @@ async def _mirror_main_post_to_backup(
         return None
     finally:
         inflight.discard(mirror_key)
+
+
+async def _mirror_main_post_to_backup(
+    context: ContextTypes.DEFAULT_TYPE,
+    config: dict,
+    main_channel_id: int,
+    main_message_id: int,
+    *,
+    backup_channel_id: Optional[int] = None,
+    main_message_ids: Optional[list[int]] = None,
+    _retry_attempt: int = 0,
+):
+    """Copy a main post once per backup channel, despite concurrent updates.
+
+    One publication can be seen by several handlers at once.  Serialize the
+    map lookup and delivery for this bot: after the first handler saves the
+    source→backup mapping, every later handler re-checks it and returns
+    without making another Telegram post.
+    """
+    bot_data = context.application.bot_data
+    lock = bot_data.get(BACKUP_MIRROR_LOCK_KEY)
+    if lock is None:
+        lock = asyncio.Lock()
+        bot_data[BACKUP_MIRROR_LOCK_KEY] = lock
+
+    async with lock:
+        return await _mirror_main_post_to_backup_once(
+            context,
+            config,
+            main_channel_id,
+            main_message_id,
+            backup_channel_id=backup_channel_id,
+            main_message_ids=main_message_ids,
+            _retry_attempt=_retry_attempt,
+        )
 
 
 async def _mirror_main_post_to_backups(
@@ -7619,18 +7667,51 @@ def _fallback_channel_message_link(channel_id, message_id):
 
 
 async def _route_message_link(context: ContextTypes.DEFAULT_TYPE, route: dict):
-    """Build a public link when possible, otherwise use Telegram's private link."""
+    """Build a channel post link without repeatedly querying the same chat.
+
+    Group keyword replies can match many message IDs in one channel. The
+    previous implementation called ``get_chat`` for every message ID, making
+    a query such as a popular tag wait for hundreds of serial Bot API calls.
+    The channel link prefix is stable enough for a short in-memory cache; the
+    message ID is appended for each individual result.
+    """
     channel_id = route.get("channel_id")
     # Keyword routes use channel_message_id; check-in records use message_id.
     message_id = route.get("channel_message_id") or route.get("message_id")
+    message_id_text = str(message_id or "").strip()
+    if not channel_id or not message_id_text:
+        return _fallback_channel_message_link(channel_id, message_id)
+
+    cache = context.application.bot_data.setdefault(CHANNEL_LINK_CACHE_KEY, {})
+    if not isinstance(cache, dict):
+        cache = {}
+        context.application.bot_data[CHANNEL_LINK_CACHE_KEY] = cache
+    cache_key = str(channel_id)
+    now = time.monotonic()
+    cached = cache.get(cache_key)
+    if isinstance(cached, dict) and float(cached.get("expires_at", 0) or 0) > now:
+        prefix = str(cached.get("prefix") or "").rstrip("/")
+        return f"{prefix}/{message_id_text}" if prefix else None
+
+    prefix = ""
     try:
         chat = await context.bot.get_chat(channel_id)
         username = str(getattr(chat, "username", "") or "").strip().lstrip("@")
-        if username and message_id:
-            return f"https://t.me/{username}/{message_id}"
+        if username:
+            prefix = f"https://t.me/{username}"
     except Exception:
         pass
-    return _fallback_channel_message_link(channel_id, message_id)
+
+    if not prefix:
+        fallback_link = _fallback_channel_message_link(channel_id, message_id)
+        if fallback_link:
+            prefix = fallback_link.rsplit("/", 1)[0]
+
+    cache[cache_key] = {
+        "prefix": prefix,
+        "expires_at": now + CHANNEL_LINK_CACHE_TTL_SEC,
+    }
+    return f"{prefix}/{message_id_text}" if prefix else None
 
 
 def _keyword_result_page(routes: list[dict], page: int) -> tuple[list[dict], int, int, int]:

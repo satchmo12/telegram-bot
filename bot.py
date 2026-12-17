@@ -32,7 +32,7 @@ from telegram.ext import (
 )
 
 from telegram.request import HTTPXRequest
-from telegram.error import NetworkError, TimedOut, InvalidToken
+from telegram.error import Forbidden, NetworkError, TimedOut, InvalidToken
 
 from group.group_logger import GROUPS_FILE
 from forward.message_forward import (
@@ -234,6 +234,18 @@ async def error_handler(update, context):
     # 2️⃣ 过滤已知错误
     if err and _is_stale_callback_query_error(err):
         logging.info("忽略过期按钮回调 | %s | %s", base_info, err)
+        return
+
+    # A user may block the bot after sending an update but before a restart
+    # resumes polling it.  Replying to that queued update then raises
+    # ``Forbidden``.  This only makes that one response undeliverable; it must
+    # not be reported as an unhandled application error.
+    if isinstance(err, Forbidden):
+        logging.warning(
+            "发送被 Telegram 拒绝（用户已屏蔽机器人或机器人无发言权限） | %s | ERROR: %s",
+            base_info,
+            err,
+        )
         return
 
     if isinstance(err, NetworkError):
@@ -1224,6 +1236,12 @@ def _build_start_panel_rows(
                 InlineKeyboardButton("🤖机器人帮助", url="https://t.me/bot_xiaoya"),
             ]
         )
+        
+        rows.append(
+            [
+                InlineKeyboardButton("榜单", url="https://t.me/laoshibangdan"),
+            ]
+        )
 
     return rows
 
@@ -1922,6 +1940,31 @@ async def main():
                 except Exception:
                     pass
                 unregister_running_app(app.bot_data.get("name"))
+                continue
+            except Exception as exc:
+                # Each bot has an independent token and polling connection.
+                # A transient Telegram/API failure for one bot must not tear
+                # down every bot that has already started successfully.
+                bot_name = app.bot_data.get("name")
+                write_startup_debug(
+                    f"[main] startup failed bot={bot_name} "
+                    f"error_type={type(exc).__name__} error={exc}"
+                )
+                logging.exception("❌ 启动机器人失败，已跳过 [%s]", bot_name)
+                try:
+                    if app.updater and app.updater.running:
+                        await app.updater.stop()
+                    if app.running:
+                        await app.stop()
+                    await app.shutdown()
+                except Exception as cleanup_exc:
+                    write_startup_debug(
+                        f"[main] failed-start cleanup failed bot={bot_name} "
+                        f"error_type={type(cleanup_exc).__name__} error={cleanup_exc}"
+                    )
+                    logging.exception("清理启动失败的机器人异常 [%s]", bot_name)
+                finally:
+                    unregister_running_app(bot_name)
                 continue
             # print(
             #     f"   ↳ 启用功能: {', '.join(sorted(app.bot_data.get('enabled_features', [])))}"

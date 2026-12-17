@@ -38,9 +38,9 @@
                         -1002667629429
                     ],
                     "targets": [],
-                    "source_title": "上海艺术展览会总榜单",
+                    "source_title": "上海艺术展【中转站1】",
                     "target_title": "",
-                    "enabled": false,
+                    "enabled": true,
                     "mode": "listen",
                     "filter": "all",
                     "exclude_channels": [],
@@ -60,8 +60,9 @@
                     "suffix": "",
                     "media_replace": "",
                     "speed": "",
-                    "submit_to_bot": false,
-                    "session_name": "main"
+                    "submit_to_bot": true,
+                    "session_name": "main",
+                    "history_auto_listen": false
                 },
                 {
                     "name": "未命名",
@@ -128,6 +129,78 @@
                     "suffix": "",
                     "media_replace": "",
                     "speed": "5000",
+                    "submit_to_bot": false,
+                    "session_name": "main"
+                },
+                {
+                    "name": "未命名",
+                    "sources": [
+                        -1001395839528
+                    ],
+                    "targets": [
+                        -1005627548767
+                    ],
+                    "source_title": "新天地 🌏 网海宝藏※家园群系",
+                    "target_title": "anbbc",
+                    "enabled": true,
+                    "mode": "listen",
+                    "filter": "all",
+                    "exclude_channels": [],
+                    "show_contact": true,
+                    "replace_channel_user": "",
+                    "replace_group_name": "",
+                    "replace_submit_user": "",
+                    "clear_links": false,
+                    "skip_links": false,
+                    "listen_outgoing": true,
+                    "start_id": "",
+                    "end_id": "",
+                    "history_daily_limit": 0,
+                    "history_auto_listen": true,
+                    "include_words": [],
+                    "replace_words": [],
+                    "block_words": [],
+                    "cut_words": [
+                        "纵览古今"
+                    ],
+                    "suffix": "",
+                    "media_replace": "",
+                    "speed": "",
+                    "submit_to_bot": false,
+                    "session_name": "main"
+                },
+                {
+                    "name": "未命名",
+                    "sources": [
+                        -1002243518199
+                    ],
+                    "targets": [
+                        -1005627548767
+                    ],
+                    "source_title": "吃瓜中心🍉内涵段子",
+                    "target_title": "anbbc",
+                    "enabled": true,
+                    "mode": "listen",
+                    "filter": "all",
+                    "exclude_channels": [],
+                    "show_contact": true,
+                    "replace_channel_user": "",
+                    "replace_group_name": "",
+                    "replace_submit_user": "",
+                    "clear_links": false,
+                    "skip_links": false,
+                    "listen_outgoing": true,
+                    "start_id": "",
+                    "end_id": "",
+                    "history_daily_limit": 0,
+                    "history_auto_listen": true,
+                    "include_words": [],
+                    "replace_words": [],
+                    "block_words": [],
+                    "cut_words": "",
+                    "suffix": "",
+                    "media_replace": "",
+                    "speed": "",
                     "submit_to_bot": false,
                     "session_name": "main"
                 }

@@ -729,10 +729,12 @@ async def recall_bot_message(update: Update, context: ContextTypes.DEFAULT_TYPE)
         return await safe_reply(update, context, f"❌ 撤回失败：{e}")
 
 def parse_duration(arg: str) -> datetime.timedelta:
-    if arg.endswith("h"):
+    if arg.endswith("h") or arg.endswith("时"):
         return datetime.timedelta(hours=int(arg[:-1]))
-    elif arg.endswith("d"):
+    elif arg.endswith("d") or arg.endswith("天"):
         return datetime.timedelta(days=int(arg[:-1]))
+    elif arg.endswith("m") or arg.endswith("分"):
+            return datetime.timedelta(days=int(arg[:-1]))
     else:
         return datetime.timedelta(minutes=int(arg))
 
